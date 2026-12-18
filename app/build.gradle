@@ -22,8 +22,12 @@ android {
             }
         }
         ndk {
-            abiFilters "armeabi-v7a", "x86", "arm64-v8a", "x86_64"
+            abiFilters "arm64-v8a", "armeabi-v7a"
         }
+    }
+
+    androidResources {
+        noCompress 'bin'
     }
 
     buildTypes {
@@ -43,19 +47,26 @@ android {
         }
     }
 
-    apply from: 'signingConfigs.gradle'
+    def hasSigningConfigs = file('signingConfigs.gradle').exists()
+    if (hasSigningConfigs) {
+        apply from: 'signingConfigs.gradle'
+    }
 
     flavorDimensions "server"
     productFlavors {
         master {
             dimension "server"
             // applicationIdSuffix ".master"
-            signingConfig signingConfigs.master
+            if (hasSigningConfigs) {
+                signingConfig signingConfigs.master
+            }
         }
         develop {
             dimension "server"
             // applicationIdSuffix ".develop"
-            signingConfig signingConfigs.develop
+            if (hasSigningConfigs) {
+                signingConfig signingConfigs.develop
+            }
         }
     }
 
@@ -75,4 +86,5 @@ dependencies {
     implementation 'androidx.documentfile:documentfile:1.0.1'
     implementation 'androidx.preference:preference:1.2.1'
     implementation "androidx.preference:preference-ktx:1.2.1"
+    testImplementation 'junit:junit:4.13.2'
 }

@@ -21,9 +21,11 @@ import android.content.res.Configuration;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
+import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 
 import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
@@ -33,6 +35,7 @@ import net.gorry.mydocument.MyDocumentTreeSelector;
 
 public class ActivityNicoWnnGSetting extends AppCompatActivity implements PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
 
+	private static final String ROOT_FRAGMENT_TAG = "root_setting_fragment";
 
 	public static ActivityNicoWnnGSetting me;
 	public static ActivityNicoWnnGSetting getInstance() {
@@ -45,6 +48,8 @@ public class ActivityNicoWnnGSetting extends AppCompatActivity implements Prefer
 
 
 	@Override public void onCreate(final Bundle savedInstanceState) {
+		DefaultPreferencesInitializer.ensureDefaultsInitialized(this);
+		ThemeHelper.applyActivityThemeMode(this);
 		super.onCreate(savedInstanceState);
 		me = this;
 
@@ -54,20 +59,50 @@ public class ActivityNicoWnnGSetting extends AppCompatActivity implements Prefer
 		setContentView(R.layout.activity_setting);
 		if (savedInstanceState == null) {
 			mFragment = new FragmentNicoWnnGSetting();
-			// mFragment.setParentActivity(me);
 			FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
 			transaction
-				.replace(R.id.fragment_setting, mFragment)
+				.replace(R.id.fragment_setting, mFragment, ROOT_FRAGMENT_TAG)
 				.commit();
+		} else {
+			final Fragment existing = getSupportFragmentManager().findFragmentByTag(ROOT_FRAGMENT_TAG);
+			if (existing instanceof FragmentNicoWnnGSetting) {
+				mFragment = (FragmentNicoWnnGSetting) existing;
+			}
+		}
+
+		getSupportFragmentManager().addOnBackStackChangedListener(new FragmentManager.OnBackStackChangedListener() {
+			@Override
+			public void onBackStackChanged() {
+				updateActionBarNavigation();
+			}
+		});
+		updateActionBarNavigation();
+	}
+
+	private void updateActionBarNavigation() {
+		final ActionBar bar = getSupportActionBar();
+		if (bar == null) {
+			return;
+		}
+		final boolean hasBackStack = getSupportFragmentManager().getBackStackEntryCount() > 0;
+		bar.setDisplayHomeAsUpEnabled(hasBackStack);
+		if (!hasBackStack) {
+			setTitle(R.string.preference_ime_setting_app);
 		}
 	}
 
 	public void copyInPreferences(final boolean sw, final SharedPreferences pref) {
-		mFragment.copyInPreferences(sw, pref);
+		final FragmentNicoWnnGSetting f = getFragment();
+		if (f != null) {
+			f.copyInPreferences(sw, pref);
+		}
 	}
 
 	public void copyOutPreferences(final boolean sw, final SharedPreferences pref) {
-		mFragment.copyOutPreferences(sw, pref);
+		final FragmentNicoWnnGSetting f = getFragment();
+		if (f != null) {
+			f.copyOutPreferences(sw, pref);
+		}
 	}
 
 	public MyDocumentTreeSelector getMyDocumentTreeSelector() {
@@ -96,6 +131,9 @@ public class ActivityNicoWnnGSetting extends AppCompatActivity implements Prefer
 		);
 		fragment.setArguments(args);
 		fragment.setTargetFragment(caller, 0);
+		if (pref.getTitle() != null) {
+			setTitle(pref.getTitle());
+		}
 		// Replace the existing Fragment with the new Fragment
 		getSupportFragmentManager()
 				.beginTransaction()
@@ -106,6 +144,12 @@ public class ActivityNicoWnnGSetting extends AppCompatActivity implements Prefer
 	}
 
 	public FragmentNicoWnnGSetting getFragment() {
+		if (mFragment == null) {
+			final Fragment existing = getSupportFragmentManager().findFragmentByTag(ROOT_FRAGMENT_TAG);
+			if (existing instanceof FragmentNicoWnnGSetting) {
+				mFragment = (FragmentNicoWnnGSetting) existing;
+			}
+		}
 		return mFragment;
 	}
 

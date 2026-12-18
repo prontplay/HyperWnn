@@ -102,9 +102,13 @@ implements View.OnClickListener, OnTouchListener, OnFocusChangeListener {
 	private final int WORD_TEXT_SIZE = 16;
 
 	/** The color of background (unfocused item) */
-	private final int UNFOCUS_BACKGROUND_COLOR = 0xFF242424;
+	private int mUnfocusBackgroundColor = 0xFFFFFFFF;
 	/** The color of background (focused item) */
-	private final int FOCUS_BACKGROUND_COLOR = 0xFFFF8500;
+	private int mFocusBackgroundColor = 0xFF1A73E8;
+	/** The color of text (unfocused item) */
+	private int mUnfocusTextColor = 0xFF1C1E21;
+	/** The color of text (focused item) */
+	private int mFocusTextColor = 0xFFFFFFFF;
 
 	/** The minimum count of registered words */
 	private final int MIN_WORD_COUNT = 0;
@@ -194,7 +198,13 @@ implements View.OnClickListener, OnTouchListener, OnFocusChangeListener {
 
 	/** @see android.app.Activity#onCreate */
 	@Override protected void onCreate(final Bundle savedInstanceState) {
+		ThemeHelper.applyActivityThemeMode(this);
 		super.onCreate(savedInstanceState);
+
+		mUnfocusBackgroundColor = getResources().getColor(R.color.theme_surface);
+		mFocusBackgroundColor = getResources().getColor(R.color.theme_list_focus_bg);
+		mUnfocusTextColor = getResources().getColor(R.color.theme_text_primary);
+		mFocusTextColor = getResources().getColor(R.color.theme_list_focus_text);
 
 		me = this;
 		mMyDocumentTreeSelector = new MyDocumentTreeSelector(this);
@@ -786,17 +796,17 @@ implements View.OnClickListener, OnTouchListener, OnFocusChangeListener {
 		sFocusingView = v;
 		sFocusingPairView = ((UserDictionaryToolsListFocus)v).getPairView();
 		if (hasFocus) {
-			((TextView)v).setTextColor(Color.BLACK);
-			v.setBackgroundColor(FOCUS_BACKGROUND_COLOR);
-			((TextView)sFocusingPairView).setTextColor(Color.BLACK);
-			sFocusingPairView.setBackgroundColor(FOCUS_BACKGROUND_COLOR);
+			((TextView)v).setTextColor(mFocusTextColor);
+			v.setBackgroundColor(mFocusBackgroundColor);
+			((TextView)sFocusingPairView).setTextColor(mFocusTextColor);
+			sFocusingPairView.setBackgroundColor(mFocusBackgroundColor);
 			mSelectedWords = true;
 		} else {
 			mSelectedWords = false;
-			((TextView)v).setTextColor(Color.LTGRAY);
-			v.setBackgroundColor(UNFOCUS_BACKGROUND_COLOR);
-			((TextView)sFocusingPairView).setTextColor(Color.LTGRAY);
-			sFocusingPairView.setBackgroundColor(UNFOCUS_BACKGROUND_COLOR);
+			((TextView)v).setTextColor(mUnfocusTextColor);
+			v.setBackgroundColor(mUnfocusBackgroundColor);
+			((TextView)sFocusingPairView).setTextColor(mUnfocusTextColor);
+			sFocusingPairView.setBackgroundColor(mUnfocusBackgroundColor);
 		}
 		if (mInitializedMenu) {
 			onCreateOptionsMenu(mMenu);
@@ -950,8 +960,8 @@ implements View.OnClickListener, OnTouchListener, OnFocusChangeListener {
 				stroke.setId(i);
 				stroke.setWidth(system_width/2);
 				stroke.setTextSize(WORD_TEXT_SIZE);
-				stroke.setTextColor(Color.LTGRAY);
-				stroke.setBackgroundColor(UNFOCUS_BACKGROUND_COLOR);
+				stroke.setTextColor(mUnfocusTextColor);
+				stroke.setBackgroundColor(mUnfocusBackgroundColor);
 				stroke.setSingleLine();
 				stroke.setPadding(1,0,1,1);
 				stroke.setEllipsize(TextUtils.TruncateAt.END);
@@ -965,8 +975,8 @@ implements View.OnClickListener, OnTouchListener, OnFocusChangeListener {
 				candidate.setId(i+MAX_WORD_COUNT);
 				candidate.setWidth(system_width/2);
 				candidate.setTextSize(WORD_TEXT_SIZE);
-				candidate.setTextColor(Color.LTGRAY);
-				candidate.setBackgroundColor(UNFOCUS_BACKGROUND_COLOR);
+				candidate.setTextColor(mUnfocusTextColor);
+				candidate.setBackgroundColor(mUnfocusBackgroundColor);
 				candidate.setSingleLine();
 				candidate.setPadding(1,0,1,1);
 				candidate.setEllipsize(TextUtils.TruncateAt.END);

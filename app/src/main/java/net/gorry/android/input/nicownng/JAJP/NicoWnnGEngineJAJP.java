@@ -24,7 +24,6 @@ import java.util.Arrays;
 
 import net.gorry.android.input.nicownng.CandidateFilter;
 import net.gorry.android.input.nicownng.ComposingText;
-import net.gorry.android.input.nicownng.NicoWnnG;
 import net.gorry.android.input.nicownng.NicoWnnGDictionaryImpl;
 import net.gorry.android.input.nicownng.StrSegmentClause;
 import net.gorry.android.input.nicownng.WnnClause;
@@ -35,6 +34,7 @@ import net.gorry.android.input.nicownng.WnnWord;
 
 
 import android.content.SharedPreferences;
+import android.content.res.AssetManager;
 import android.util.Log;
 
 /**
@@ -84,6 +84,9 @@ public class NicoWnnGEngineJAJP implements WnnEngine {
     /** OpenWnn dictionary */
     private WnnDictionary mDictionaryJP;
 
+    /** Optional modern Mozc-OSS-based binary system dictionary */
+    private BinarySystemDictionary mSystemDic;
+
     /** Word list */
     private ArrayList<WnnWord> mConvResult;
 
@@ -104,6 +107,9 @@ public class NicoWnnGEngineJAJP implements WnnEngine {
      * (0:prefix search from the dictionary, 1:single clause converter, 2:Kana converter)
      */
     private int mGetCandidateFrom;
+
+    /** Whether modern prediction candidates (binary dic / dynamic / live clause) were already populated */
+    private boolean mModernPredictPopulated;
     
     /** Previously selected word */
     private WnnWord mPreviousWord;
@@ -113,6 +119,9 @@ public class NicoWnnGEngineJAJP implements WnnEngine {
 
     /** Kana converter (for EISU-KANA conversion) */
     private KanaConverter mKanaConverter;
+
+    /** Dynamic rule converter (date/time/era/calculator) */
+    private DynamicCandidateConverter mDynamicConverter;
 
     /** Whether exact match search or prefix match search */
     private boolean mExactMatchMode;
@@ -135,6 +144,16 @@ public class NicoWnnGEngineJAJP implements WnnEngine {
      * @param writableDictionaryName    Writable dictionary file name(null if not use)
      */
     public NicoWnnGEngineJAJP(String writableDictionaryName) {
+        this(writableDictionaryName, (AssetManager) null);
+    }
+
+    /**
+     * Constructor with Android AssetManager for loading modern binary system dictionary.
+     *
+     * @param writableDictionaryName    Writable dictionary file name(null if not use)
+     * @param assets                    AssetManager to load sys_dic_ja.bin (nullable)
+     */
+    public NicoWnnGEngineJAJP(String writableDictionaryName, AssetManager assets) {
         /* load Japanese dictionary library */
         mDictionaryJP = new NicoWnnGDictionaryImpl(
                 // "/data/data/net.gorry.android.input.nicownng/lib/libnicoWnnGJpnDic.so",
@@ -151,13 +170,35 @@ public class NicoWnnGEngineJAJP implements WnnEngine {
         mDictionaryJP.clearApproxPattern();
         mDictionaryJP.setInUseState(false);
 
+        /* load optional modern binary system dictionary (zero-copy mmap) */
+        if (assets != null) {
+            mSystemDic = BinarySystemDictionary.loadFromAssets(assets, BinarySystemDictionary.ASSET_NAME);
+        }
+
+        initWorkBuffers();
+    }
+
+    /**
+     * Package-private constructor for JVM unit testing with injected dictionaries.
+     */
+    NicoWnnGEngineJAJP(WnnDictionary dictionary, BinarySystemDictionary systemDic) {
+        mDictionaryJP = dictionary;
+        mSystemDic = systemDic;
+        initWorkBuffers();
+    }
+
+    private void initWorkBuffers() {
         /* work buffers */
         mConvResult = new ArrayList<WnnWord>();
         mCandTable = new HashMap<String, WnnWord>();
 
         /* converters */
         mClauseConverter = new NicoWnnGClauseConverterJAJP();
+        if (mSystemDic != null) {
+            mClauseConverter.setSystemDictionary(mSystemDic);
+        }
         mKanaConverter = new KanaConverter();
+        mDynamicConverter = new DynamicCandidateConverter();
     }
 
     /**
@@ -195,6 +236,138 @@ public class NicoWnnGEngineJAJP implements WnnEngine {
     }
 
     /**
+     * Populate modern high-accuracy prediction candidates (dynamic rules, user/learn top hits,
+     * live consecutive-clause prediction, and Mozc-OSS-based binary dictionary).
+     */
+    private void populateModernPredictionCandidates() {
+        if (mModernPredictPopulated || mInputHiragana == null || mInputHiragana.isEmpty()) {
+            return;
+        }
+        mModernPredictPopulated = true;
+
+        // 1. Dynamic rule candidates (calculator / date / time / era / 4-digit shortcuts)
+        List<WnnWord> dynamicList = mDynamicConverter.generate(mInputHiragana, mInputRomaji);
+        List<WnnWord> deferredDynamic = null;
+        if (!dynamicList.isEmpty()) {
+            if (dynamicList.get(0).frequency >= 900) {
+                // Calculator result: surface at top immediately
+                for (WnnWord dw : dynamicList) {
+                    addCandidate(dw);
+                }
+            } else {
+                deferredDynamic = dynamicList;
+            }
+        }
+
+        // 2. Drain user/learn + top legacy JNI prediction hits BEFORE calling mClauseConverter
+        //    (because clause conversion resets mDictionaryJP's internal search cursor).
+        ArrayList<WnnWord> legacyBuffer = new ArrayList<WnnWord>();
+        WnnWord w;
+        int legacyLimit = (mSystemDic != null) ? 40 : PREDICT_LIMIT;
+        while (legacyBuffer.size() < legacyLimit && (w = mDictionaryJP.getNextWord()) != null) {
+            if (!mExactMatchMode || mInputHiragana.equals(w.stroke)) {
+                if (w.frequency >= FREQ_USER) {
+                    addCandidate(w);
+                } else {
+                    legacyBuffer.add(w);
+                }
+            }
+        }
+
+        // 3. Query modern binary system dictionary (exact + prefix + 12-key fuzzy)
+        List<WnnWord> modernList = null;
+        boolean hasExactModern = false;
+        boolean hasFuzzyExactModern = false;
+        String normInput = BinarySystemDictionary.normalize12KeyYomi(mInputHiragana);
+        boolean inputIsPlain = mInputHiragana.equals(normInput);
+        if (mSystemDic != null) {
+            boolean fuzzy12Key = (!mExactMatchMode)
+                    && (mSpecialCandidateOnKana12KeyToggleMode > 0 || mKeyboardType == KEYBOARD_KEYPAD12);
+            modernList = mSystemDic.searchPredict(mInputHiragana, mExactMatchMode, fuzzy12Key, 64);
+            for (WnnWord mw : modernList) {
+                if (mInputHiragana.equals(mw.stroke)) {
+                    hasExactModern = true;
+                } else if (fuzzy12Key && inputIsPlain && mw.frequency >= 650
+                        && normInput.equals(BinarySystemDictionary.normalize12KeyYomi(mw.stroke))) {
+                    hasFuzzyExactModern = true;
+                }
+            }
+        }
+
+        // 4. Add top exact matches from modern dictionary first
+        //    (when dynamic date/time candidates exist, show the #1 word like 今日 first,
+        //     then date/time formats immediately after so users don't scroll past rare 1-kanji hits)
+        int exactModernAdded = 0;
+        int exactCap = (deferredDynamic != null) ? 1 : 3;
+        if (modernList != null) {
+            for (WnnWord mw : modernList) {
+                if (mInputHiragana.equals(mw.stroke) && exactModernAdded < exactCap) {
+                    if (addCandidate(mw)) {
+                        exactModernAdded++;
+                    }
+                }
+            }
+            // Also promote high-confidence 12-key dakuten/small-kana omitted exact words
+            // (e.g. "かつこう" -> "学校", "ちよつと" -> "ちょっと", "はそこん" -> "パソコン")
+            // ahead of multi-clause splits so 10-key typing feels effortless.
+            if (hasFuzzyExactModern) {
+                int fuzzyPromoted = 0;
+                for (WnnWord mw : modernList) {
+                    if (!mInputHiragana.equals(mw.stroke) && mw.frequency >= 650
+                            && normInput.equals(BinarySystemDictionary.normalize12KeyYomi(mw.stroke))) {
+                        if (addCandidate(mw)) {
+                            fuzzyPromoted++;
+                            if (fuzzyPromoted >= 2) {
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 5. Insert deferred dynamic candidates (date/time/era) right after top exact word
+        if (deferredDynamic != null) {
+            for (WnnWord dw : deferredDynamic) {
+                addCandidate(dw);
+            }
+        }
+
+        // 6. Live consecutive-clause prediction for multi-char phrases (smartphone-style instant sentence conversion)
+        if (!mExactMatchMode && mInputHiragana.length() >= 2 && mInputHiragana.length() <= 30) {
+            WnnSentence liveSentence = mClauseConverter.consecutiveClauseConvert(mInputHiragana);
+            if (liveSentence != null && liveSentence.candidate != null
+                    && !liveSentence.candidate.equals(mInputHiragana)) {
+                boolean isMultiClause = (liveSentence.elements != null && liveSentence.elements.size() >= 2);
+                if (!hasFuzzyExactModern && (isMultiClause || !hasExactModern)) {
+                    addCandidate(liveSentence);
+                }
+            }
+        }
+
+        // 7. Add remaining modern dictionary prediction candidates
+        if (modernList != null) {
+            for (WnnWord mw : modernList) {
+                if (mConvResult.size() >= PREDICT_LIMIT) {
+                    break;
+                }
+                addCandidate(mw);
+            }
+        }
+
+        // 8. Add buffered legacy JNI dictionary hits as fallback
+        for (WnnWord lw : legacyBuffer) {
+            if (mConvResult.size() >= PREDICT_LIMIT) {
+                break;
+            }
+            addCandidate(lw);
+        }
+
+        // Dictionary phase is complete; move to single-clause conversion when caller scrolls further
+        mGetCandidateFrom = 1;
+    }
+
+    /**
      * Get a candidate.
      *
      * @param index     Index of a candidate.
@@ -210,20 +383,20 @@ public class NicoWnnGEngineJAJP implements WnnEngine {
             } else if (mSingleClauseMode) {
                 /* skip to single clause conversion if single clause conversion mode */
                 mGetCandidateFrom = 1;
+            } else if (mInputHiragana != null && !mInputHiragana.isEmpty()) {
+                populateModernPredictionCandidates();
             } else {
+                // Zero-query link prediction (len == 0): read directly from mDictionaryJP
                 if (mConvResult.size() < PREDICT_LIMIT) {
-                    /* get prefix matching words from the dictionaries */
                     while (index >= mConvResult.size()) {
                         if ((word = mDictionaryJP.getNextWord()) == null) {
                             mGetCandidateFrom = 1;
                             break;
                         }
-                        if (!mExactMatchMode || mInputHiragana.equals(word.stroke)) {
-                            addCandidate(word);
-                            if (mConvResult.size() >= PREDICT_LIMIT) {
-                                mGetCandidateFrom = 1;
-                                break;
-                            }
+                        addCandidate(word);
+                        if (mConvResult.size() >= PREDICT_LIMIT) {
+                            mGetCandidateFrom = 1;
+                            break;
                         }
                     }
                 } else {
@@ -296,6 +469,7 @@ public class NicoWnnGEngineJAJP implements WnnEngine {
         mInputHiragana = null;
         mInputRomaji = null;
         mGetCandidateFrom = 0;
+        mModernPredictPopulated = false;
         mSingleClauseMode = false;
     }
 
@@ -372,6 +546,7 @@ public class NicoWnnGEngineJAJP implements WnnEngine {
         clearPreviousWord();
         mClauseConverter.setDictionary(mDictionaryJP);
         mKanaConverter.setDictionary(mDictionaryJP);
+        mDynamicConverter.setDefaultPOS(mDictionaryJP.getPOS(WnnDictionary.POS_TYPE_MEISI));
     }
 
     /** @see net.gorry.android.input.nicownng.WnnEngine#close */

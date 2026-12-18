@@ -84,31 +84,49 @@ public class NicoWnnGDictionaryImpl implements WnnDictionary {
     protected static final String COLUMN_NAME_PREVIOUS_POS_LEFT  = "prevPosLeft";
     /** The column name of database  */
     protected static final String COLUMN_NAME_PREVIOUS_POS_RIGHT = "prevPosRight";
+    /** The column name of database (usage count for smart learning weight) */
+    protected static final String COLUMN_NAME_USE_COUNT          = "useCount";
+    /** The column name of database (last used timestamp in epoch millis) */
+    protected static final String COLUMN_NAME_LAST_USED          = "lastUsed";
 
-    /** Query for normal search */
+    /** Query for normal search (aggregates legacy duplicate rows into useCount) */
     protected static final String NORMAL_QUERY =
-        "select distinct " + COLUMN_NAME_STROKE + "," +
-                             COLUMN_NAME_CANDIDATE + "," +
-                             COLUMN_NAME_POS_LEFT + "," +
-                             COLUMN_NAME_POS_RIGHT + "," +
-                             COLUMN_NAME_TYPE +
-                  " from " + TABLE_NAME_DIC + " where %s order by " +
-                             COLUMN_NAME_TYPE + " DESC, %s";
+        "select " + COLUMN_NAME_STROKE + "," +
+                    COLUMN_NAME_CANDIDATE + "," +
+                    COLUMN_NAME_POS_LEFT + "," +
+                    COLUMN_NAME_POS_RIGHT + "," +
+                    COLUMN_NAME_TYPE + "," +
+                    "sum(coalesce(" + COLUMN_NAME_USE_COUNT + ",1)) as totalUse," +
+                    "max(coalesce(" + COLUMN_NAME_LAST_USED + ",0)) as maxLastUsed" +
+        " from " + TABLE_NAME_DIC + " where %s group by " +
+                    COLUMN_NAME_STROKE + "," +
+                    COLUMN_NAME_CANDIDATE + "," +
+                    COLUMN_NAME_POS_LEFT + "," +
+                    COLUMN_NAME_POS_RIGHT + "," +
+                    COLUMN_NAME_TYPE +
+        " order by " + COLUMN_NAME_TYPE + " DESC, %s";
 
     /** Query for link search */
     protected static final String LINK_QUERY =
-        "select distinct " + COLUMN_NAME_STROKE + "," +
-                             COLUMN_NAME_CANDIDATE + "," +
-                             COLUMN_NAME_POS_LEFT + "," +
-                             COLUMN_NAME_POS_RIGHT + "," +
-                             COLUMN_NAME_TYPE +
-                  " from " + TABLE_NAME_DIC + " where %s = ? and %s = ? and %s order by " +
-                             COLUMN_NAME_TYPE + " DESC, %s";
+        "select " + COLUMN_NAME_STROKE + "," +
+                    COLUMN_NAME_CANDIDATE + "," +
+                    COLUMN_NAME_POS_LEFT + "," +
+                    COLUMN_NAME_POS_RIGHT + "," +
+                    COLUMN_NAME_TYPE + "," +
+                    "sum(coalesce(" + COLUMN_NAME_USE_COUNT + ",1)) as totalUse," +
+                    "max(coalesce(" + COLUMN_NAME_LAST_USED + ",0)) as maxLastUsed" +
+        " from " + TABLE_NAME_DIC + " where %s = ? and %s = ? and %s group by " +
+                    COLUMN_NAME_STROKE + "," +
+                    COLUMN_NAME_CANDIDATE + "," +
+                    COLUMN_NAME_POS_LEFT + "," +
+                    COLUMN_NAME_POS_RIGHT + "," +
+                    COLUMN_NAME_TYPE +
+        " order by " + COLUMN_NAME_TYPE + " DESC, %s";
 
     /** The max words of user dictionary */
     protected static final int MAX_WORDS_IN_USER_DICTIONARY     = 10000;
     /** The max words of learning dictionary */
-    protected static final int MAX_WORDS_IN_LEARN_DICTIONARY    = 2000;
+    protected static final int MAX_WORDS_IN_LEARN_DICTIONARY    = 5000;
 
     /** The base frequency of user dictionary */
     protected static final int OFFSET_FREQUENCY_OF_USER_DICTIONARY  = 1000;
@@ -238,9 +256,12 @@ public class NicoWnnGDictionaryImpl implements WnnDictionary {
                     COLUMN_NAME_STROKE );
 
 
+            final String orderBySmartFreq = String.format(
+                "totalUse DESC, maxLastUsed DESC, max(%s) DESC", COLUMN_NAME_ID );
+
             mExactQuerySqlOrderByFreq = String.format(
                 NORMAL_QUERY,
-                String.format( "%s=?", COLUMN_NAME_STROKE ), String.format( "%s DESC", COLUMN_NAME_ID ) );
+                String.format( "%s=?", COLUMN_NAME_STROKE ), orderBySmartFreq );
 
             mExactQuerySqlOrderByKey = String.format(
                 NORMAL_QUERY,
@@ -249,11 +270,11 @@ public class NicoWnnGDictionaryImpl implements WnnDictionary {
 
             mFullPrefixQuerySqlOrderByFreq = String.format(
                 NORMAL_QUERY,
-                queryFullBaseString, String.format( "%s DESC", COLUMN_NAME_ID ) );
+                queryFullBaseString, orderBySmartFreq );
 
             mFastPrefixQuerySqlOrderByFreq = String.format(
                 NORMAL_QUERY,
-                queryFastBaseString, String.format( "%s DESC", COLUMN_NAME_ID ) );
+                queryFastBaseString, orderBySmartFreq );
 
             mFullPrefixQuerySqlOrderByKey = String.format(
                 NORMAL_QUERY,
@@ -266,11 +287,11 @@ public class NicoWnnGDictionaryImpl implements WnnDictionary {
 
             mFullLinkQuerySqlOrderByFreq = String.format(
                 LINK_QUERY, COLUMN_NAME_PREVIOUS_STROKE, COLUMN_NAME_PREVIOUS_CANDIDATE,
-                queryFullBaseString, String.format( "%s DESC", COLUMN_NAME_ID ) );
+                queryFullBaseString, orderBySmartFreq );
 
             mFastLinkQuerySqlOrderByFreq = String.format(
                 LINK_QUERY, COLUMN_NAME_PREVIOUS_STROKE, COLUMN_NAME_PREVIOUS_CANDIDATE,
-                queryFastBaseString, String.format( "%s DESC", COLUMN_NAME_ID ) );
+                queryFastBaseString, orderBySmartFreq );
 
             mFullLinkQuerySqlOrderByKey = String.format(
                 LINK_QUERY, COLUMN_NAME_PREVIOUS_STROKE, COLUMN_NAME_PREVIOUS_CANDIDATE,
@@ -310,7 +331,7 @@ public class NicoWnnGDictionaryImpl implements WnnDictionary {
     }
 
     /**
-     * Create the table of writable dictionary.
+     * Create the table of writable dictionary and migrate legacy schema if needed.
      *
      * @param tableName     The name of table
      */
@@ -325,10 +346,56 @@ public class NicoWnnGDictionaryImpl implements WnnDictionary {
                    COLUMN_NAME_PREVIOUS_STROKE    + " text, " + 
                    COLUMN_NAME_PREVIOUS_CANDIDATE + " text, " +
                    COLUMN_NAME_PREVIOUS_POS_LEFT  + " integer, " +
-                   COLUMN_NAME_PREVIOUS_POS_RIGHT + " integer)";
+                   COLUMN_NAME_PREVIOUS_POS_RIGHT + " integer, " +
+                   COLUMN_NAME_USE_COUNT          + " integer default 1, " +
+                   COLUMN_NAME_LAST_USED          + " integer default 0)";
 
         if( mDbDic != null ) {
             mDbDic.execSQL( sqlStr );
+            migrateDictionaryTable( tableName );
+            mDbDic.execSQL( "create index if not exists idx_" + tableName + "_type_stroke on "
+                    + tableName + "(" + COLUMN_NAME_TYPE + "," + COLUMN_NAME_STROKE + ")" );
+            mDbDic.execSQL( "create index if not exists idx_" + tableName + "_type_prev on "
+                    + tableName + "(" + COLUMN_NAME_TYPE + "," + COLUMN_NAME_PREVIOUS_STROKE
+                    + "," + COLUMN_NAME_PREVIOUS_CANDIDATE + ")" );
+        }
+    }
+
+    /**
+     * Safely add useCount / lastUsed columns to existing databases created by older versions.
+     */
+    private void migrateDictionaryTable( String tableName ) {
+        boolean hasUseCount = false;
+        boolean hasLastUsed = false;
+        SQLiteCursor c = null;
+        try {
+            c = (SQLiteCursor) mDbDic.rawQuery( "PRAGMA table_info(" + tableName + ")", null );
+            if ( c != null && c.moveToFirst() ) {
+                do {
+                    String col = c.getString( 1 );
+                    if ( COLUMN_NAME_USE_COUNT.equals( col ) ) {
+                        hasUseCount = true;
+                    } else if ( COLUMN_NAME_LAST_USED.equals( col ) ) {
+                        hasLastUsed = true;
+                    }
+                } while ( c.moveToNext() );
+            }
+        } catch ( SQLException e ) {
+            return;
+        } finally {
+            if ( c != null ) {
+                c.close();
+            }
+        }
+        try {
+            if ( !hasUseCount ) {
+                mDbDic.execSQL( "alter table " + tableName + " add column " + COLUMN_NAME_USE_COUNT + " integer default 1" );
+            }
+            if ( !hasLastUsed ) {
+                mDbDic.execSQL( "alter table " + tableName + " add column " + COLUMN_NAME_LAST_USED + " integer default 0" );
+            }
+        } catch ( SQLException e ) {
+            Log.w( TAG, "Schema migration warning", e );
         }
     }
 
@@ -748,7 +815,14 @@ public class NicoWnnGDictionaryImpl implements WnnDictionary {
                         if( mDbCursor.getInt( 4 ) == TYPE_NAME_USER ) {
                             ret.frequency        = mFrequencyOffsetOfUserDictionary;
                         } else {
-                            ret.frequency        = mFrequencyOffsetOfLearnDictionary;
+                            int useCount = 1;
+                            long lastUsed = 0L;
+                            if ( mDbCursor.getColumnCount() >= 7 ) {
+                                useCount = mDbCursor.getInt( 5 );
+                                lastUsed = mDbCursor.getLong( 6 );
+                            }
+                            ret.frequency = computeLearnFrequency(
+                                    mFrequencyOffsetOfLearnDictionary, useCount, lastUsed, System.currentTimeMillis() );
                         }
 
                         /* Move cursor to next result. If the next result is not exist, deactivate the cursor */
@@ -1167,6 +1241,13 @@ public class NicoWnnGDictionaryImpl implements WnnDictionary {
     }
 
     /**
+     * Compute dynamic learning score from base offset, repeated selection count, and recency.
+     */
+    public static int computeLearnFrequency( int baseOffset, int useCount, long lastUsedMillis, long nowMillis ) {
+        return LearningScoreCalculator.computeLearnFrequency( baseOffset, useCount, lastUsedMillis, nowMillis );
+    }
+
+    /**
      * Learn the word with connection.
      * 
      * @param word              The word to learn
@@ -1178,75 +1259,128 @@ public class NicoWnnGDictionaryImpl implements WnnDictionary {
         int ret = 0;
 
         if( mDbDic != null ) {
-            StringBuilder previousStrokeSQL    = new StringBuilder();
-            StringBuilder previousCandidateSQL = new StringBuilder();
-
-            if( previousWord != null &&
+            boolean hasPrev = ( previousWord != null &&
+                previousWord.stroke != null && previousWord.candidate != null &&
                 previousWord.stroke.length()    > 0 && previousWord.stroke.length()    <= MAX_STROKE_LENGTH &&
-                previousWord.candidate.length() > 0 && previousWord.candidate.length() <= MAX_CANDIDATE_LENGTH ) {
-                DatabaseUtils.appendEscapedSQLString( previousStrokeSQL, previousWord.stroke );
-                DatabaseUtils.appendEscapedSQLString( previousCandidateSQL, previousWord.candidate );
-                /* If the information of previous word is set, perform the link learning */
-            }
+                previousWord.candidate.length() > 0 && previousWord.candidate.length() <= MAX_CANDIDATE_LENGTH );
 
-            if( word.stroke.length()    > 0 && word.stroke.length()    <= MAX_STROKE_LENGTH &&
+            if( word != null && word.stroke != null && word.candidate != null &&
+                word.stroke.length()    > 0 && word.stroke.length()    <= MAX_STROKE_LENGTH &&
                 word.candidate.length() > 0 && word.candidate.length() <= MAX_CANDIDATE_LENGTH ) {
-                StringBuilder strokeSQL    = new StringBuilder();
-                StringBuilder candidateSQL = new StringBuilder();
-                DatabaseUtils.appendEscapedSQLString( strokeSQL, word.stroke );
-                DatabaseUtils.appendEscapedSQLString( candidateSQL, word.candidate );
+                long now = System.currentTimeMillis();
 
-                SQLiteCursor cursor;
+                // 1. Check if identical learning record already exists -> UPSERT (increment useCount)
+                String whereClause;
+                String[] whereArgs;
+                if ( hasPrev ) {
+                    whereClause = COLUMN_NAME_TYPE + "=? and " + COLUMN_NAME_STROKE + "=? and "
+                            + COLUMN_NAME_CANDIDATE + "=? and " + COLUMN_NAME_PREVIOUS_STROKE + "=? and "
+                            + COLUMN_NAME_PREVIOUS_CANDIDATE + "=?";
+                    whereArgs = new String[] {
+                            String.valueOf( TYPE_NAME_LEARN ),
+                            word.stroke, word.candidate,
+                            previousWord.stroke, previousWord.candidate
+                    };
+                } else {
+                    whereClause = COLUMN_NAME_TYPE + "=? and " + COLUMN_NAME_STROKE + "=? and "
+                            + COLUMN_NAME_CANDIDATE + "=? and " + COLUMN_NAME_PREVIOUS_STROKE + " is null";
+                    whereArgs = new String[] {
+                            String.valueOf( TYPE_NAME_LEARN ),
+                            word.stroke, word.candidate
+                    };
+                }
 
-                /* Count the number of registered words and retrieve that words ascending by the ID */
-                cursor = ( SQLiteCursor )mDbDic.query(
-                    TABLE_NAME_DIC,
-                    new String[] { COLUMN_NAME_STROKE, COLUMN_NAME_CANDIDATE },
-                    String.format( "%s=%d", COLUMN_NAME_TYPE, TYPE_NAME_LEARN ),
-                    null, null, null,
-                    String.format( "%s ASC", COLUMN_NAME_ID ) );
+                SQLiteCursor existCur = null;
+                long existingRowId = -1;
+                int existingUseCount = 0;
+                try {
+                    existCur = (SQLiteCursor) mDbDic.query(
+                            TABLE_NAME_DIC,
+                            new String[] { COLUMN_NAME_ID, COLUMN_NAME_USE_COUNT },
+                            whereClause, whereArgs, null, null, COLUMN_NAME_ID + " DESC", "1" );
+                    if ( existCur != null && existCur.moveToFirst() ) {
+                        existingRowId = existCur.getLong( 0 );
+                        existingUseCount = Math.max( 1, existCur.getInt( 1 ) );
+                    }
+                } catch ( SQLException e ) {
+                    existingRowId = -1;
+                } finally {
+                    if ( existCur != null ) {
+                        existCur.close();
+                    }
+                }
 
-                if( cursor.getCount( ) >= MAX_WORDS_IN_LEARN_DICTIONARY ) {
-                    /* If a registering space is short, delete the words that contain same stroke and candidate to the oldest word */
+                if ( existingRowId >= 0 ) {
                     mDbDic.beginTransaction();
                     try {
-                        cursor.moveToFirst( );
-
-                        StringBuilder oldestStrokeSQL    = new StringBuilder();
-                        StringBuilder oldestCandidateSQL = new StringBuilder();
-                        DatabaseUtils.appendEscapedSQLString( oldestStrokeSQL, cursor.getString( 0 ) );
-                        DatabaseUtils.appendEscapedSQLString( oldestCandidateSQL, cursor.getString( 1 ) );
-
-                        mDbDic.delete( TABLE_NAME_DIC,
-                            String.format( "%s=%d and %s=%s and %s=%s",
-                                           COLUMN_NAME_TYPE, TYPE_NAME_LEARN,
-                                           COLUMN_NAME_STROKE, oldestStrokeSQL.toString( ),
-                                           COLUMN_NAME_CANDIDATE, oldestCandidateSQL.toString( ) ),
-                            null );
-
+                        ContentValues upd = new ContentValues();
+                        upd.put( COLUMN_NAME_USE_COUNT, existingUseCount + 1 );
+                        upd.put( COLUMN_NAME_LAST_USED, now );
+                        upd.put( COLUMN_NAME_POS_LEFT, word.partOfSpeech.left );
+                        upd.put( COLUMN_NAME_POS_RIGHT, word.partOfSpeech.right );
+                        mDbDic.update( TABLE_NAME_DIC, upd, COLUMN_NAME_ID + "=?",
+                                new String[] { String.valueOf( existingRowId ) } );
                         mDbDic.setTransactionSuccessful();
-                    } catch( SQLException e ) {
+                    } catch ( SQLException e ) {
                         ret = -1;
-                        if (T) Log.v(TAG, M()+"@out: ret="+ret);
                         return ret;
                     } finally {
                         mDbDic.endTransaction();
+                    }
+                    if (T) Log.v(TAG, M()+"@out: ret="+ret);
+                    return ret;
+                }
+
+                // 2. Evict least-used oldest entry if capacity reached
+                SQLiteCursor cursor = null;
+                try {
+                    cursor = (SQLiteCursor) mDbDic.rawQuery(
+                            "select count(*) from " + TABLE_NAME_DIC + " where " + COLUMN_NAME_TYPE + "=" + TYPE_NAME_LEARN,
+                            null );
+                    int learnCount = ( cursor != null && cursor.moveToFirst() ) ? cursor.getInt( 0 ) : 0;
+                    if ( cursor != null ) {
+                        cursor.close();
+                        cursor = null;
+                    }
+                    if ( learnCount >= MAX_WORDS_IN_LEARN_DICTIONARY ) {
+                        cursor = (SQLiteCursor) mDbDic.query(
+                                TABLE_NAME_DIC,
+                                new String[] { COLUMN_NAME_ID },
+                                COLUMN_NAME_TYPE + "=" + TYPE_NAME_LEARN,
+                                null, null, null,
+                                COLUMN_NAME_USE_COUNT + " ASC, " + COLUMN_NAME_LAST_USED + " ASC, " + COLUMN_NAME_ID + " ASC",
+                                "1" );
+                        if ( cursor != null && cursor.moveToFirst() ) {
+                            long evictId = cursor.getLong( 0 );
+                            mDbDic.beginTransaction();
+                            try {
+                                mDbDic.delete( TABLE_NAME_DIC, COLUMN_NAME_ID + "=?",
+                                        new String[] { String.valueOf( evictId ) } );
+                                mDbDic.setTransactionSuccessful();
+                            } finally {
+                                mDbDic.endTransaction();
+                            }
+                        }
+                    }
+                } catch ( SQLException e ) {
+                    ret = -1;
+                    return ret;
+                } finally {
+                    if ( cursor != null ) {
                         cursor.close();
                     }
-                } else {
-                    cursor.close();
                 }
                 
-                /* learning the word */
+                /* learning the new word */
                 ContentValues content = new ContentValues();
-
-                content.clear();
                 content.put( COLUMN_NAME_TYPE,                   TYPE_NAME_LEARN );
                 content.put( COLUMN_NAME_STROKE,                 word.stroke );
                 content.put( COLUMN_NAME_CANDIDATE,              word.candidate );
                 content.put( COLUMN_NAME_POS_LEFT,               word.partOfSpeech.left );
                 content.put( COLUMN_NAME_POS_RIGHT,              word.partOfSpeech.right );
-                if( previousWord != null ) {
+                content.put( COLUMN_NAME_USE_COUNT,              1 );
+                content.put( COLUMN_NAME_LAST_USED,              now );
+                if( hasPrev ) {
                     content.put( COLUMN_NAME_PREVIOUS_STROKE,    previousWord.stroke );
                     content.put( COLUMN_NAME_PREVIOUS_CANDIDATE, previousWord.candidate );
                     content.put( COLUMN_NAME_PREVIOUS_POS_LEFT,  previousWord.partOfSpeech.left );
@@ -1258,7 +1392,6 @@ public class NicoWnnGDictionaryImpl implements WnnDictionary {
                     mDbDic.insert( TABLE_NAME_DIC, null, content );
                     mDbDic.setTransactionSuccessful();
                 } catch( SQLException e ) {
-                    mDbDic.endTransaction();
                     ret = -1;
                     if (T) Log.v(TAG, M()+"@out: ret="+ret);
                     return ret;

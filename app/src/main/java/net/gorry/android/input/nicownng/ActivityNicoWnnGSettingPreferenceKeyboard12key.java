@@ -44,6 +44,18 @@ public class ActivityNicoWnnGSettingPreferenceKeyboard12key extends PreferenceFr
 	public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
 		setPreferencesFromResource(R.xml.nicownng_pref_ja_keyboard_12key, rootKey);
 		PreferenceScreen prefScreen = getPreferenceScreen();
-		ActivityNicoWnnGSetting.getInstance().getFragment().onCreatePreferences_Keyboard_12key(prefScreen);
+		final ActivityNicoWnnGSetting activity = ActivityNicoWnnGSetting.getInstance();
+		if (activity != null && activity.getFragment() != null) {
+			activity.getFragment().onCreatePreferences_Keyboard_12key(prefScreen);
+		}
+	}
+
+	@Override
+	public void onPause() {
+		super.onPause();
+		final ActivityNicoWnnGSetting activity = ActivityNicoWnnGSetting.getInstance();
+		if (activity != null && activity.getFragment() != null) {
+			activity.getFragment().saveAndReloadPreferences();
+		}
 	}
 }

@@ -952,5 +952,66 @@
 	<string name="usersymbol_edit_additem_vertical">+</string>
 	<string name="usersymbol_edit_delitem_vertical">-</string>
 
+	<!-- IME Picker -->
+	<string name="preference_select_input_method_title">Select input method</string>
+	<string name="preference_select_input_method_summary">Tap to switch the active keyboard (IME)</string>
+
+	<!-- Auto-cursor timeout -->
+	<string name="preference_autoforward_toggle_12key_timeout_title">Auto cursor advance wait time</string>
+	<string name="preference_autoforward_toggle_12key_timeout_summary">Delay before advancing cursor automatically in 12-key toggle input</string>
+	<string name="preference_autoforward_toggle_12key_timeout_300">0.3s (300ms)</string>
+	<string name="preference_autoforward_toggle_12key_timeout_500">0.5s (500ms)</string>
+	<string name="preference_autoforward_toggle_12key_timeout_700">0.7s (700ms)</string>
+	<string name="preference_autoforward_toggle_12key_timeout_1000">1.0s (1000ms)</string>
+	<string name="preference_autoforward_toggle_12key_timeout_1500">1.5s (1500ms)</string>
+	<string name="preference_autoforward_toggle_12key_timeout_2000">2.0s (2000ms)</string>
+
+	<!-- Custom hard-key assignments -->
+	<string name="preference_custom_hardkey_category">Custom hard-key assignments</string>
+	<string name="preference_custom_hardkey_star_long_enter_title">[*] Long press -> Enter</string>
+	<string name="preference_custom_hardkey_star_long_enter_summary">Send Enter when holding the [*] physical key</string>
+	<string name="preference_custom_hardkey_back_short_del_title">[Back] Short press -> Clear / Delete</string>
+	<string name="preference_custom_hardkey_back_short_del_summary">Delete character on short press of [Back] (long press for normal Back)</string>
+	<string name="preference_custom_hardkey_menu_short_mode_title">[Menu] Short press -> Cycle input mode</string>
+	<string name="preference_custom_hardkey_menu_short_mode_summary">Cycle Hiragana / Alphabet / Number on short press of [Menu]</string>
+	<string name="preference_custom_hardkey_menu_long_shift_title">[Menu] Long press -> Shift</string>
+	<string name="preference_custom_hardkey_menu_long_shift_summary">Send Left Shift when holding the [Menu] physical key</string>
+	<string name="preference_custom_hardkey_zero_long_space_title">[0] Long press -> Space / Convert</string>
+	<string name="preference_custom_hardkey_zero_long_space_summary">Send Space / Convert when holding the [0] physical key</string>
+	<string name="preference_custom_hardkey_longpress_timeout_title">Long-press threshold (ms)</string>
+	<string name="preference_custom_hardkey_longpress_timeout_summary">Current: %1$dms (150-1000ms)</string>
+
+	<!-- Modernized 5-category settings & Theme mode -->
+	<string name="pref_cat_input_title">Input &amp; Conversion</string>
+	<string name="pref_cat_input_summary">Prediction, learning, auto cursor advance, English input</string>
+	<string name="pref_cat_keys_title">Key Operations &amp; Hardware Keypad</string>
+	<string name="pref_cat_keys_summary">Custom physical keys, 12-key/flick, QWERTY, sound &amp; vibration</string>
+	<string name="pref_cat_appearance_title">Appearance &amp; Theme</string>
+	<string name="pref_cat_appearance_summary">Light/Dark mode, keyboard height, candidate bar display</string>
+	<string name="pref_cat_dictionary_title">Dictionary &amp; Learning</string>
+	<string name="pref_cat_dictionary_summary">Japanese/English user dictionaries, custom symbols, reset learning</string>
+	<string name="pref_cat_other_title">Other &amp; Backup</string>
+	<string name="pref_cat_other_summary">Backup/restore settings, advanced options, version info</string>
+	<string name="pref_cat_advanced_title">Advanced &amp; Compatibility</string>
+	<string name="pref_cat_advanced_summary">Legacy emoji format, Mushroom, external sounds, diagnostics</string>
+
+	<string name="pref_group_conversion">Kana-Kanji Conversion &amp; Prediction</string>
+	<string name="pref_group_toggle_12key">Toggle &amp; 12-Key Input</string>
+	<string name="pref_group_english_input">Alphabet &amp; Number Input</string>
+	<string name="pref_group_input_layout">Input Mode &amp; Layouts</string>
+	<string name="pref_group_sound_vibe">Sound &amp; Vibration</string>
+	<string name="pref_group_theme">Theme</string>
+	<string name="pref_group_candidate_bar">Candidate Bar</string>
+	<string name="pref_group_keyboard_view">Keyboard Display</string>
+	<string name="pref_group_user_dict">User Dictionaries &amp; Symbols</string>
+	<string name="pref_group_learning_data">Learning Data</string>
+	<string name="pref_group_backup">Backup &amp; Restore</string>
+	<string name="pref_group_diagnostics">Diagnostics &amp; Legacy Options</string>
+
+	<string name="preference_app_theme_mode_title">Theme (Light / Dark)</string>
+	<string name="preference_app_theme_mode_system">Follow system (Recommended)</string>
+	<string name="preference_app_theme_mode_light">Light</string>
+	<string name="preference_app_theme_mode_dark">Dark</string>
+
 </resources>
 

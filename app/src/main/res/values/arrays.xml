@@ -348,5 +348,33 @@
     <item>4</item>
     <item>5</item>
   </string-array>
+
+  <string-array name="autoforward_toggle_12key_timeout_entries">
+    <item>@string/preference_autoforward_toggle_12key_timeout_300</item>
+    <item>@string/preference_autoforward_toggle_12key_timeout_500</item>
+    <item>@string/preference_autoforward_toggle_12key_timeout_700</item>
+    <item>@string/preference_autoforward_toggle_12key_timeout_1000</item>
+    <item>@string/preference_autoforward_toggle_12key_timeout_1500</item>
+    <item>@string/preference_autoforward_toggle_12key_timeout_2000</item>
+  </string-array>
+  <string-array name="autoforward_toggle_12key_timeout_values">
+    <item>300</item>
+    <item>500</item>
+    <item>700</item>
+    <item>1000</item>
+    <item>1500</item>
+    <item>2000</item>
+  </string-array>
+
+  <string-array name="app_theme_mode_entries">
+    <item>@string/preference_app_theme_mode_system</item>
+    <item>@string/preference_app_theme_mode_light</item>
+    <item>@string/preference_app_theme_mode_dark</item>
+  </string-array>
+  <string-array name="app_theme_mode_values">
+    <item>system</item>
+    <item>light</item>
+    <item>dark</item>
+  </string-array>
   
 </resources>

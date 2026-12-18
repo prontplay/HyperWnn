@@ -139,10 +139,10 @@
             android:layout_marginRight="1dip"
             android:layout_marginBottom="1dip"
             android:layout_weight="1"
-            android:background="@android:color/background_light"
+            android:background="@color/theme_surface_variant"
             android:focusable="false"
             android:text="@string/user_dictionary_title_read"
-            android:textColor="?android:attr/textColorPrimaryInverse"
+            android:textColor="@color/theme_text_primary"
             android:textSize="20dip" />
         <TextView
             android:layout_width="0dip"
@@ -154,8 +154,8 @@
             android:layout_marginBottom="1dip"
             android:text="@string/user_dictionary_title_candidate"
             android:textSize="20dip"
-            android:textColor="?android:attr/textColorPrimaryInverse"
-            android:background="@android:color/background_light"
+            android:textColor="@color/theme_text_primary"
+            android:background="@color/theme_surface_variant"
             android:focusable="false"/>
     </LinearLayout>
     <LinearLayout
@@ -170,7 +170,7 @@
 	            android:id="@+id/user_dictionary_tools_table" 
 	            android:layout_width="fill_parent" 
 	            android:layout_height="wrap_content"
-	            android:background="#FFFFFF"
+	            android:background="@color/theme_divider"
 	            android:padding="1dip">
 	        </TableLayout>
 	    </ScrollView>

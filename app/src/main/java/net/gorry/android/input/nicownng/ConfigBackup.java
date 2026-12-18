@@ -52,9 +52,26 @@ public class ConfigBackup {
 		return true;
 	}
 
+	private boolean copyElementInt(final String name, final int defparam, final boolean different_pl) {
+		if (different_pl) {
+			String name2;
+			name2 = name + "_landscape";
+			copyElementInt(name2, defparam, false);
+			name2 = name + "_portrait";
+			copyElementInt(name2, defparam, false);
+		}
+
+		final int tmp = mPrefFrom.getInt(name, defparam);
+		mEditor.putInt(name, tmp);
+
+		return true;
+	}
+
 	private boolean copyCore(Context context) {
+		copyElementString (ThemeHelper.PREF_THEME_MODE, ThemeHelper.MODE_SYSTEM, false);
 		copyElementBoolean("auto_caps", false, true);
 		copyElementBoolean("autoforward_toggle_12key", true, true);
+		copyElementString (DefaultPreferencesInitializer.KEY_AUTOFORWARD_TIMEOUT, DefaultPreferencesInitializer.DEFAULT_AUTOFORWARD_TIMEOUT_MS, true);
 		copyElementBoolean("can_flick_arrow_key", true, true);
 		copyElementBoolean("can_flick_mode_key", true, true);
 		copyElementString ("candidate_font_size", "2", true);
@@ -73,6 +90,12 @@ public class ConfigBackup {
 		copyElementBoolean("change_num_12key_onhardkey", false, true);
 		copyElementBoolean("change_onhardkey", false, false);
 		copyElementString ("convert_keymap_type", "0", true);
+		copyElementBoolean(CustomHardKeyHook.PREF_BACK_SHORT_DEL, true, false);
+		copyElementInt    (CustomHardKeyHook.PREF_LONGPRESS_TIMEOUT, CustomHardKeyHook.DEFAULT_LONGPRESS_TIMEOUT_MS, false);
+		copyElementBoolean(CustomHardKeyHook.PREF_MENU_LONG_SHIFT, true, false);
+		copyElementBoolean(CustomHardKeyHook.PREF_MENU_SHORT_MODE, true, false);
+		copyElementBoolean(CustomHardKeyHook.PREF_STAR_LONG_ENTER, true, false);
+		copyElementBoolean(CustomHardKeyHook.PREF_ZERO_LONG_SPACE, true, false);
 		copyElementString ("cutpasteaction_byime", "3", true);
 		copyElementBoolean("different_pl", true, false);
 		copyElementString ("emoji_type", "1", true);

@@ -218,4 +218,48 @@
 					app:defaultValue="3"
 					/>
 			</PreferenceCategory>
+			<PreferenceCategory
+				app:title="@string/preference_custom_hardkey_category"
+				>
+				<SwitchPreferenceCompat
+					app:key="custom_hardkey_star_long_enter"
+					app:title="@string/preference_custom_hardkey_star_long_enter_title"
+					app:summary="@string/preference_custom_hardkey_star_long_enter_summary"
+					app:defaultValue="true"
+					/>
+				<SwitchPreferenceCompat
+					app:key="custom_hardkey_back_short_del"
+					app:title="@string/preference_custom_hardkey_back_short_del_title"
+					app:summary="@string/preference_custom_hardkey_back_short_del_summary"
+					app:defaultValue="true"
+					/>
+				<SwitchPreferenceCompat
+					app:key="custom_hardkey_menu_short_mode"
+					app:title="@string/preference_custom_hardkey_menu_short_mode_title"
+					app:summary="@string/preference_custom_hardkey_menu_short_mode_summary"
+					app:defaultValue="true"
+					/>
+				<SwitchPreferenceCompat
+					app:key="custom_hardkey_menu_long_shift"
+					app:title="@string/preference_custom_hardkey_menu_long_shift_title"
+					app:summary="@string/preference_custom_hardkey_menu_long_shift_summary"
+					app:defaultValue="true"
+					/>
+				<SwitchPreferenceCompat
+					app:key="custom_hardkey_zero_long_space"
+					app:title="@string/preference_custom_hardkey_zero_long_space_title"
+					app:summary="@string/preference_custom_hardkey_zero_long_space_summary"
+					app:defaultValue="true"
+					/>
+				<SeekBarPreference
+					app:key="custom_hardkey_longpress_timeout"
+					app:title="@string/preference_custom_hardkey_longpress_timeout_title"
+					app:min="150"
+					android:max="1000"
+					app:seekBarIncrement="50"
+					app:showSeekBarValue="true"
+					app:updatesContinuously="true"
+					app:defaultValue="500"
+					/>
+			</PreferenceCategory>
 </PreferenceScreen>

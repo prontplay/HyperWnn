@@ -678,7 +678,7 @@ public class NicoWnnGJAJP extends NicoWnnG {
 	}
 
 	private void initConverter() {
-		mConverter = mConverterJAJP = new NicoWnnGEngineJAJP(writableDicJAJPFileName);
+		mConverter = mConverterJAJP = new NicoWnnGEngineJAJP(writableDicJAJPFileName, getAssets());
 		mConverter.init();
 		mConverterEN = new NicoWnnGEngineEN(writableDicENFileName);
 		final String delimiter = Pattern.quote(getResources().getString(R.string.en_word_separators));
@@ -988,10 +988,16 @@ public class NicoWnnGJAJP extends NicoWnnG {
 		mSemaphore_onUpdateSelection = false;
 	}
 
+	private int mLastUiModeNight = -1;
+
 	/** @see net.gorry.android.input.nicownng.NicoWnnG#onConfigurationChanged */
 	@Override public void onConfigurationChanged(final Configuration newConfig) {
 		try {
 			super.onConfigurationChanged(newConfig);
+
+			final int uiModeNight = newConfig.uiMode & Configuration.UI_MODE_NIGHT_MASK;
+			final boolean uiModeChanged = (mLastUiModeNight != -1 && mLastUiModeNight != uiModeNight);
+			mLastUiModeNight = uiModeNight;
 
 			if (mInputConnection != null) {
 				if (super.isInputViewShown()) {
@@ -1011,6 +1017,9 @@ public class NicoWnnGJAJP extends NicoWnnG {
 				final boolean hidden  = (hiddenState == Configuration.HARDKEYBOARDHIDDEN_YES);
 				//((DefaultSoftKeyboard) mInputViewManager).setHardKeyboardHidden(hidden, hardkey);
 				mEnableTutorial = hidden;
+			}
+			if (uiModeChanged) {
+				reloadFlags();
 			}
 			hideWindow();
 		} catch (final Exception ex) {
@@ -5739,6 +5748,30 @@ public class NicoWnnGJAJP extends NicoWnnG {
 		mEnablePredictionAfterEnter = pref.getBoolean("opt_prediction_afterenter", true);
     }
     
+	@Override
+	protected boolean cycleInputModeByHardKey() {
+		if (mInputViewManager instanceof DefaultSoftKeyboard) {
+			if (mPreConverter != null && mComposingText.size(0) > 0) {
+				mPreConverter.convert2(mComposingText);
+			}
+			if (mComposingText.size(0) > 0) {
+				commitAllText();
+			}
+			mHardAlt = 0;
+			mHardShift = 0;
+			mHardCtrl = 0;
+			updateMetaKeyStateDisplay();
+			((DefaultSoftKeyboard) mInputViewManager).nextKeyMode();
+			if (mCandidatesViewManager != null) {
+				mCandidatesViewManager.clearCandidates();
+			}
+			mDocomoEmojiCount = 0;
+			resetPrediction();
+			return true;
+		}
+		return false;
+	}
+
 	private int mLastInputMode = 0;
 	public int getLastInputMode() {
 		return mLastInputMode;

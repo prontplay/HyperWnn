@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+ Copyright (C) 2008,2009  OMRON SOFTWARE Co., Ltd.
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+      http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+-->
+<resources>
+    <!-- App DayNight Theme (Dark) -->
+    <color name="theme_primary">#8AB4F8</color>
+    <color name="theme_primary_dark">#121316</color>
+    <color name="theme_accent">#8AB4F8</color>
+    <color name="theme_window_bg">#121316</color>
+    <color name="theme_surface">#1E2024</color>
+    <color name="theme_surface_variant">#2B2D31</color>
+    <color name="theme_divider">#353840</color>
+    <color name="theme_text_primary">#ECEEF2</color>
+    <color name="theme_text_secondary">#9AA0A6</color>
+    <color name="theme_list_focus_bg">#284B7A</color>
+    <color name="theme_list_focus_text">#FFFFFF</color>
+    <color name="theme_link_text">#8AB4F8</color>
+
+    <!-- IME Surface & Keyboard (Dark) -->
+    <color name="ime_surface_bg">#121316</color>
+    <color name="ime_key_bg">#2B2D31</color>
+    <color name="ime_key_bg_pressed">#43474E</color>
+    <color name="ime_key_bg_checked">#284B7A</color>
+    <color name="ime_key_stroke">#3C4048</color>
+    <color name="ime_key_text">#F1F3F4</color>
+    <color name="ime_key_icon">#F1F3F4</color>
+    <color name="ime_key_shadow">#00000000</color>
+    <color name="ime_preview_bg">#30333A</color>
+    <color name="ime_preview_stroke">#5F6368</color>
+    <color name="ime_preview_text">#FFFFFF</color>
+    <color name="ime_icon_secondary">#C4C7C5</color>
+
+    <!-- Candidate Bar (Dark, high-contrast Blue highlight with bright stroke) -->
+    <color name="candidate_head">#2F3238</color>
+    <color name="candidate_tail">#1B1C1F</color>
+    <color name="candidate_base0">#1B1C1F</color>
+    <color name="candidate_back">#1B1C1F</color>
+    <color name="candidate_text">#ECEEF2</color>
+    <color name="candidate_textback">#00000000</color>
+    <color name="candidate_textback_select">#284B7A</color>
+    <color name="ime_cand_item_bg">#23252A</color>
+    <color name="ime_cand_item_stroke">#353840</color>
+    <color name="ime_cand_item_text">#ECEEF2</color>
+    <color name="ime_cand_selected_bg">#284B7A</color>
+    <color name="ime_cand_selected_stroke">#8AB4F8</color>
+    <color name="ime_cand_selected_text">#FFFFFF</color>
+    <color name="ime_cand_pressed_bg">#335C94</color>
+    <color name="ime_cand_pressed_text">#FFFFFF</color>
+
+    <!-- Indicator & Preview -->
+    <color name="indicator_textcolor_default">#0081C784</color>
+    <color name="indicator_textcolor_caps_off">#0081C784</color>
+    <color name="indicator_textcolor_caps_on">#9981C784</color>
+    <color name="indicator_textcolor_caps_lock">#FF81C784</color>
+    <color name="indicator_textcolor_alt_off">#00FFB74D</color>
+    <color name="indicator_textcolor_alt_on">#99FFB74D</color>
+    <color name="indicator_textcolor_alt_lock">#FFFFB74D</color>
+    <color name="indicator_textbackground_default">#1B1C1F</color>
+    <color name="indicator_background_lock_caps">#4481C784</color>
+    <color name="indicator_background_lock_alt">#44FFB74D</color>
+    <color name="bubble_text">#FFFFFF</color>
+</resources>

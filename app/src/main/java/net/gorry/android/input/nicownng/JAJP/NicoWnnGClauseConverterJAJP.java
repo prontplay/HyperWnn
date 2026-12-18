@@ -31,6 +31,12 @@ public class NicoWnnGClauseConverterJAJP {
     private static final int FREQ_LEARN = 600;
     /** Score(frequency value) of word in the user dictionary */
     private static final int FREQ_USER  = 500;
+    /** Upper bound of a single clause score for safe DP branch pruning */
+    private static final int MAX_CLAUSE_FREQ = 850;
+    /** Bonus for a grammatically connected stem + ancillary (fuzokugo) clause */
+    private static final int FZK_CLAUSE_BONUS = 45;
+    /** Penalty for standalone single-char low-frequency kanji to avoid fragmented splits */
+    private static final int SINGLE_CHAR_LOW_FREQ_PENALTY = -80;
 
     /** Maximum limit length of input */
     public static final int MAX_INPUT_LENGTH = 50;
@@ -47,6 +53,9 @@ public class NicoWnnGClauseConverterJAJP {
 
     /** dictionaries */
     private WnnDictionary mDictionary;
+
+    /** optional modern binary system dictionary (Mozc OSS based) */
+    private BinarySystemDictionary mSystemDic;
 
     /** candidates of conversion */
     private LinkedList mConvertResult;
@@ -79,6 +88,15 @@ public class NicoWnnGClauseConverterJAJP {
         mConvertResult = new LinkedList();
 
         mSentenceBuffer = new WnnSentence[MAX_INPUT_LENGTH];
+    }
+
+    /**
+     * Set optional modern binary system dictionary.
+     */
+    public void setSystemDictionary(BinarySystemDictionary sysDic) {
+        mSystemDic = sysDic;
+        mIndepWordBag.clear();
+        mAllIndepWordBag.clear();
     }
 
     /**
@@ -177,12 +195,12 @@ public class NicoWnnGClauseConverterJAJP {
                 /* cutting a branch */
                 if (sentence[idx] != null) {
                     if (start != 0) {
-                        if (sentence[idx].frequency > sentence[start-1].frequency + CLAUSE_COST + FREQ_LEARN) {
+                        if (sentence[idx].frequency > sentence[start-1].frequency + CLAUSE_COST + MAX_CLAUSE_FREQ) {
                             /* there may be no way to be the best sequence from the 'start' */
                             break;
                         }
                     } else {
-                        if (sentence[idx].frequency > CLAUSE_COST + FREQ_LEARN) {
+                        if (sentence[idx].frequency > CLAUSE_COST + MAX_CLAUSE_FREQ) {
                             /* there may be no way to be the best sequence from the 'start' */
                             break;
                         }
@@ -284,7 +302,9 @@ public class NicoWnnGClauseConverterJAJP {
             str = input.substring(0, split);
             stems = getIndependentWords(str, all);
             if (stems == null || stems.isEmpty()) {
-                if (mDictionary.searchWord(WnnDictionary.SEARCH_PREFIX, WnnDictionary.ORDER_BY_FREQUENCY, str) <= 0) {
+                boolean hasPrefixInNewDic = (mSystemDic != null && mSystemDic.hasPrefix(str));
+                if (!hasPrefixInNewDic
+                        && mDictionary.searchWord(WnnDictionary.SEARCH_PREFIX, WnnDictionary.ORDER_BY_FREQUENCY, str) <= 0) {
                     break;
                 } else {
                     continue;
@@ -294,13 +314,16 @@ public class NicoWnnGClauseConverterJAJP {
             Iterator<WnnWord> stemsi = stems.iterator();
             while (stemsi.hasNext()) {
                 WnnWord stem = stemsi.next();
-                if (all || stem.frequency > max) {
+                if (all || stem.frequency + FZK_CLAUSE_BONUS > max) {
                     Iterator<WnnWord> fzksi  = fzks.iterator();
                     while (fzksi.hasNext()) {
                         WnnWord fzk = fzksi.next();
                         if (addClause(clauseList, input, stem, fzk, terminal, all)) {
                             ret = true;
-                            max = stem.frequency;
+                            int effective = stem.frequency + FZK_CLAUSE_BONUS;
+                            if (effective > max) {
+                                max = effective;
+                            }
                         }
                     }
                 }
@@ -327,11 +350,15 @@ public class NicoWnnGClauseConverterJAJP {
         if (fzk == null) {
             if (connectible(stem.partOfSpeech.right, terminal.left)) {
                 clause = new WnnClause(input, stem);
+                if (input.length() == 1 && stem.frequency <= 100) {
+                    clause.frequency += SINGLE_CHAR_LOW_FREQ_PENALTY;
+                }
             }
         } else {
             if (connectible(stem.partOfSpeech.right, fzk.partOfSpeech.left)
                 && connectible(fzk.partOfSpeech.right, terminal.left)) {
                 clause = new WnnClause(input, stem, fzk);
+                clause.frequency += FZK_CLAUSE_BONUS;
             }
         }
         if (clause == null) {
@@ -472,42 +499,64 @@ public class NicoWnnGClauseConverterJAJP {
             dict.clearDictionary();
             dict.clearApproxPattern();                    
             dict.setDictionary(4, 0, 10);   
-            dict.setDictionary(5, 400, 500);
+            // Slightly lower legacy JIRITSU ceiling when modern binary dictionary is active
+            dict.setDictionary(5, 360, (mSystemDic != null) ? 470 : 500);
             dict.setDictionary(WnnDictionary.INDEX_USER_DICTIONARY, FREQ_USER, FREQ_USER); 
             dict.setDictionary(WnnDictionary.INDEX_LEARN_DICTIONARY, FREQ_LEARN, FREQ_LEARN);
 
             words = new ArrayList<WnnWord>();
+
+            // Collect candidates from both modern binary dictionary and legacy/user/learn dictionary
+            ArrayList<WnnWord> raw = new ArrayList<WnnWord>();
+            if (mSystemDic != null) {
+                List<WnnWord> modernWords = mSystemDic.searchExact(input, true, all ? 48 : 24, 390, 535);
+                raw.addAll(modernWords);
+            }
+
+            dict.searchWord(WnnDictionary.SEARCH_EXACT, WnnDictionary.ORDER_BY_FREQUENCY, input);
             WnnWord word;
+            int legacyCap = all ? 80 : 32;
+            int legacyRead = 0;
+            while ((word = dict.getNextWord()) != null && legacyRead < legacyCap) {
+                if (input.equals(word.stroke)) {
+                    raw.add(word);
+                    legacyRead++;
+                    if (!all && word.frequency < 360 && raw.size() >= 8) {
+                        break;
+                    }
+                }
+            }
+
+            // Sort merged independent words by frequency descending
+            Collections.sort(raw, new Comparator<WnnWord>() {
+                @Override
+                public int compare(WnnWord a, WnnWord b) {
+                    return Integer.compare(b.frequency, a.frequency);
+                }
+            });
+
             if (all) {
-            	mAllIndepWordBag.put(input, words);
-                dict.searchWord(WnnDictionary.SEARCH_EXACT, WnnDictionary.ORDER_BY_FREQUENCY, input);
-                /* store all words */
-                while ((word = dict.getNextWord()) != null) {
-                    if (input.equals(word.stroke)) {
-                        words.add(word);
+                mAllIndepWordBag.put(input, words);
+                HashMap<String, Boolean> seenCandPos = new HashMap<String, Boolean>();
+                for (WnnWord w : raw) {
+                    String k = w.candidate + "#" + w.partOfSpeech.right;
+                    if (!seenCandPos.containsKey(k)) {
+                        seenCandPos.put(k, Boolean.TRUE);
+                        words.add(w);
                     }
                 }
             } else {
-            	mIndepWordBag.put(input, words);
-                dict.searchWord(WnnDictionary.SEARCH_EXACT, WnnDictionary.ORDER_BY_FREQUENCY, input);
-                /* store a word which has an unique part of speech tag */
-                while ((word = dict.getNextWord()) != null) {
-                    if (input.equals(word.stroke)) {
-                        Iterator<WnnWord> list = words.iterator();
-                        boolean found = false;
-                        while (list.hasNext()) {
-                            WnnWord w = (WnnWord)list.next();
-                                if (w.partOfSpeech.right == word.partOfSpeech.right) {
-                                    found = true;
-                                    break;
-                                }
-                        }
-                        if (!found) {
-                            words.add(word);
-                        }
-                        if (word.frequency < 400) {
+                mIndepWordBag.put(input, words);
+                for (WnnWord w : raw) {
+                    boolean found = false;
+                    for (WnnWord existing : words) {
+                        if (existing.partOfSpeech.right == w.partOfSpeech.right) {
+                            found = true;
                             break;
                         }
+                    }
+                    if (!found) {
+                        words.add(w);
                     }
                 }
             }

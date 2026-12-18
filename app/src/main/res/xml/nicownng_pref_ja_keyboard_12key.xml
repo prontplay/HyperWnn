@@ -112,6 +112,15 @@
 							app:summary="@string/preference_autoforward_toggle_12key_summary"
 							app:defaultValue="true"
 							/>
+						<ListPreference
+							app:key="autoforward_toggle_12key_timeout"
+							app:title="@string/preference_autoforward_toggle_12key_timeout_title"
+							app:entries="@array/autoforward_toggle_12key_timeout_entries"
+							app:entryValues="@array/autoforward_toggle_12key_timeout_values"
+							app:defaultValue="1000"
+							app:dependency="autoforward_toggle_12key"
+							app:useSimpleSummaryProvider="true"
+							/>
 						<CheckBoxPreference
 							app:key="symbol_addsymbolemoji_12key"
 							app:title="@string/preference_symbol_addsymbolemoji_title"

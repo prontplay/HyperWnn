@@ -20,6 +20,11 @@
    android:layout_alignParentBottom="true"
    android:layout_width="fill_parent"
    android:layout_height="wrap_content"
+   android:background="@color/ime_surface_bg"
+   android:keyBackground="@drawable/bg_keyboard_key"
+   android:keyTextColor="@color/ime_key_text"
+   android:shadowColor="@color/ime_key_shadow"
+   android:shadowRadius="0.0"
    android:fitsSystemWindows="true"
    />
 

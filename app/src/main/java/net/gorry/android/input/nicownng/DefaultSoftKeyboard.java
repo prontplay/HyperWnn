@@ -1516,15 +1516,21 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 
 		final String skin = pref.getString("keyboard_skin", mWnn.getResources().getString(R.string.keyboard_skin_id_default));
 		final int id = mWnn.getResources().getIdentifier(skin, "layout", NicoWnnG.PACKAGE_NAME);
+		final Context themedCtx = ThemeHelper.createImeThemedContext(mWnn, pref);
+		final LayoutInflater themedInflater = (themedCtx != null)
+				? LayoutInflater.from(themedCtx)
+				: mWnn.getLayoutInflater();
+		final boolean isDayNightSkin = skin.equals(mWnn.getResources().getString(R.string.keyboard_skin_id_default));
 
 		mKeyboardViewLayoutId = id;
-		mKeyboardView = (MyKeyboardView) mWnn.getLayoutInflater().inflate(id, null);
+		mKeyboardView = (MyKeyboardView) themedInflater.inflate(id, null);
+		mKeyboardView.setDayNightIconTintEnabled(isDayNightSkin);
 		mKeyboardView.setOnKeyboardActionListener(this);
 		mKeyboardView.setOnTouchListener(this);
 		mKeyboardView.setDefaultKeyboardView(this);
 
-		mMainView = (ViewGroup) mWnn.getLayoutInflater().inflate(R.layout.keyboard_default_main, null);
-		mSubView = (ViewGroup) mWnn.getLayoutInflater().inflate(R.layout.keyboard_default_sub, null);
+		mMainView = (ViewGroup) themedInflater.inflate(R.layout.keyboard_default_main, null);
+		mSubView = (ViewGroup) themedInflater.inflate(R.layout.keyboard_default_sub, null);
 
 		if (PORTRAIT == mDisplayMode) {
 			mKeyboardView.setPadding(0, 0, 0, 12);

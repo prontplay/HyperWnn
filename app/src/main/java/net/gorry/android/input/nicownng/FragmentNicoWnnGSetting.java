@@ -20,6 +20,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
@@ -52,6 +53,7 @@ public class FragmentNicoWnnGSetting extends PreferenceFragmentCompat {
 
 	private boolean mDifferent_pl = false;
 
+	private Preference mSelectInputMethod = null;
 	private Preference mPreferenceHelp = null;
 	private Preference mKeycodeTest = null;
 
@@ -119,6 +121,8 @@ public class FragmentNicoWnnGSetting extends PreferenceFragmentCompat {
 	@Override
 	public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
 
+		DefaultPreferencesInitializer.ensureDefaultsInitialized(me);
+
 		if (NicoWnnGEN.getInstance() == null) {
 			new NicoWnnGEN(me);
 		}
@@ -142,24 +146,40 @@ public class FragmentNicoWnnGSetting extends PreferenceFragmentCompat {
 
 		// 縦横メニューの設定
 		setPreferencesFromResource(R.xml.nicownng_pref_ja, rootKey);
+
+		// 使用するキーボードを選択（IME切替ダイアログ）
+		mSelectInputMethod = findPreference("select_input_method");
+		if (mSelectInputMethod != null) {
+			mSelectInputMethod.setEnabled(true);
+			mSelectInputMethod.setOnPreferenceClickListener(onPreferenceClickListener);
+		}
+
 		mpsNicoWnnGMenu = (PreferenceScreen)findPreference("nicownng_menu");
-		if (mDifferent_pl) {
-			mpsNicoWnnGMenu.setSummary(getString(mIsLandscape ? R.string.preference_nicownng_menu_summary_ja_landscape : R.string.preference_nicownng_menu_summary_ja_portrait));
-		} else {
-			mpsNicoWnnGMenu.setSummary("");
+		if (mpsNicoWnnGMenu != null) {
+			if (mDifferent_pl) {
+				mpsNicoWnnGMenu.setSummary(getString(mIsLandscape ? R.string.preference_nicownng_menu_summary_ja_landscape : R.string.preference_nicownng_menu_summary_ja_portrait));
+			} else {
+				mpsNicoWnnGMenu.setSummary("");
+			}
 		}
 		mcpDifferentPl = (CheckBoxPreference)findPreference("different_pl");
-		mcpDifferentPl.setOnPreferenceChangeListener(onPreferenceChangeListener);
+		if (mcpDifferentPl != null) {
+			mcpDifferentPl.setOnPreferenceChangeListener(onPreferenceChangeListener);
+		}
 
 		// ヘルプボタン
 		mPreferenceHelp = findPreference("nicownng_help");
-		mPreferenceHelp.setEnabled(true);
-		mPreferenceHelp.setOnPreferenceClickListener(onPreferenceClickListener);
+		if (mPreferenceHelp != null) {
+			mPreferenceHelp.setEnabled(true);
+			mPreferenceHelp.setOnPreferenceClickListener(onPreferenceClickListener);
+		}
 
 		// キーコードテスト
 		mKeycodeTest = findPreference("keycode_test");
-		mKeycodeTest.setEnabled(true);
-		mKeycodeTest.setOnPreferenceClickListener(onPreferenceClickListener);
+		if (mKeycodeTest != null) {
+			mKeycodeTest.setEnabled(true);
+			mKeycodeTest.setOnPreferenceClickListener(onPreferenceClickListener);
+		}
 
 	}
 
@@ -167,9 +187,13 @@ public class FragmentNicoWnnGSetting extends PreferenceFragmentCompat {
 		// 12キーのフリックモードの制限
 		// 自前でprefScreenを取ったり、FragmentからのfindPreference()だと失敗する
 		mlNicoFlickMode = (ListPreference)prefScreen.findPreference("nicoflick_mode");
-		mlNicoFlickMode.setOnPreferenceChangeListener(onPreferenceChangeListener);
+		if (mlNicoFlickMode != null) {
+			mlNicoFlickMode.setOnPreferenceChangeListener(onPreferenceChangeListener);
+		}
 		mlInputMode12key = (ListPreference)prefScreen.findPreference("input_mode");
-		mlInputMode12key.setOnPreferenceChangeListener(onPreferenceChangeListener);
+		if (mlInputMode12key != null) {
+			mlInputMode12key.setOnPreferenceChangeListener(onPreferenceChangeListener);
+		}
 	}
 
 	public void onCreatePreferences_Keyboard_OnHardKey(PreferenceScreen prefScreen) {
@@ -256,7 +280,15 @@ public class FragmentNicoWnnGSetting extends PreferenceFragmentCompat {
 	public Preference.OnPreferenceClickListener onPreferenceClickListener = new Preference.OnPreferenceClickListener() {
 		@Override
 		public boolean onPreferenceClick(final Preference p) {
-			if (p == mPreferenceHelp) {
+			if (p == mSelectInputMethod) {
+				if (me != null) {
+					final InputMethodManager imm = (InputMethodManager) me.getSystemService(Context.INPUT_METHOD_SERVICE);
+					if (imm != null) {
+						imm.showInputMethodPicker();
+					}
+				}
+			}
+			else if (p == mPreferenceHelp) {
 				NicoWnnGJAJP.getInstance().openHelp();
 				// finish();
 			}
@@ -272,7 +304,16 @@ public class FragmentNicoWnnGSetting extends PreferenceFragmentCompat {
 	 */
 	@Override public void onPause() {
 		super.onPause();
+		saveAndReloadPreferences();
+	}
 
+	public void saveAndReloadPreferences() {
+		if (mPref == null) {
+			if (me == null) {
+				return;
+			}
+			mPref = PreferenceManager.getDefaultSharedPreferences(me);
+		}
 		mDifferent_pl = mPref.getBoolean("different_pl", true);
 		if (mDifferent_pl) {
 			copyOutPreferences(mIsLandscape, mPref);
@@ -285,14 +326,16 @@ public class FragmentNicoWnnGSetting extends PreferenceFragmentCompat {
 		editor.putBoolean("request_reboot", false);
 		editor.commit();
 
-		if (NicoWnnGJAJP.getInstance() == null) {
+		if (NicoWnnGJAJP.getInstance() == null && me != null) {
 			new NicoWnnGJAJP(me);
 		}
 		// 一度もキーボードを表示させずに以下を呼ぶとエラーになる
 		// NicoWnnGJAJP.getInstance().mInputViewManager.closing();
 		// NicoWnnGJAJP.getInstance().requestHideSelf(0);
 
-		NicoWnnGJAJP.getInstance().reloadFlags();
+		if (NicoWnnGJAJP.getInstance() != null) {
+			NicoWnnGJAJP.getInstance().reloadFlags();
+		}
 	}
 
 	/*
@@ -338,6 +381,7 @@ public class FragmentNicoWnnGSetting extends PreferenceFragmentCompat {
 
 		copyInPreferenceBoolean(sw, pref, editor, "auto_caps");
 		copyInPreferenceBoolean(sw, pref, editor, "autoforward_toggle_12key");
+		copyInPreferenceString(sw, pref, editor, DefaultPreferencesInitializer.KEY_AUTOFORWARD_TIMEOUT);
 		copyInPreferenceBoolean(sw, pref, editor, "can_flick_arrow_key");
 		copyInPreferenceBoolean(sw, pref, editor, "can_flick_mode_key");
 		copyInPreferenceString(sw, pref, editor, "candidate_font_size");
@@ -402,6 +446,7 @@ public class FragmentNicoWnnGSetting extends PreferenceFragmentCompat {
 
 		copyOutPreferenceBoolean(sw, pref, editor, "auto_caps");
 		copyOutPreferenceBoolean(sw, pref, editor, "autoforward_toggle_12key");
+		copyOutPreferenceString(sw, pref, editor, DefaultPreferencesInitializer.KEY_AUTOFORWARD_TIMEOUT);
 		copyOutPreferenceBoolean(sw, pref, editor, "can_flick_arrow_key");
 		copyOutPreferenceBoolean(sw, pref, editor, "can_flick_mode_key");
 		copyOutPreferenceString(sw, pref, editor, "candidate_font_size");

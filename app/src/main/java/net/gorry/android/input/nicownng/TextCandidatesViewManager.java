@@ -21,6 +21,7 @@ import java.util.HashMap;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
@@ -75,6 +76,8 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 	private static final boolean T = false; // true;
 
 	private Context me;
+	private Context mThemedContext;
+	private ColorStateList mCandidateTextColors;
 
 	/** Height of a line */
 	// public static final int LINE_HEIGHT = 34;
@@ -469,9 +472,15 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 		final SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(parent);
 		reloadPreference(pref);
 
-		final Resources r = mWnn.getResources();
+		mThemedContext = ThemeHelper.createImeThemedContext(parent, pref);
+		final Context uiCtx = (mThemedContext != null) ? mThemedContext : mWnn;
+		final Resources r = uiCtx.getResources();
+		mTextColor = r.getColor(R.color.candidate_text);
+		mTextBackgroundColor = r.getColor(R.color.candidate_textback);
+		mTextBackgroundSelectColor = r.getColor(R.color.candidate_textback_select);
+		mCandidateTextColors = r.getColorStateList(R.color.candidate_item_text);
 
-		final LayoutInflater inflater = parent.getLayoutInflater();
+		final LayoutInflater inflater = LayoutInflater.from(uiCtx);
 		mViewBody = (ViewGroup)inflater.inflate(R.layout.candidates, null);
 
 		mViewBodyVScroll2nd = (ScrollView)mViewBody.findViewById(R.id.candview_scroll);
@@ -502,7 +511,7 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 		for (int iI = 0; iI < LINE_NUM_MAX; ++iI) {
 			if (T) Log.v(TAG, M()+"iI="+iI);
 			final TextView textView = createCandidateView();
-			final LinearLayout lineView = new LinearLayout(me);
+			final LinearLayout lineView = new LinearLayout(uiCtx);
 			if (T) Log.v(TAG, M()+"textView="+textView+", lineView="+lineView);
 			final int h = getCandidateMinimumHeight();
 			final LinearLayout.LayoutParams layoutParams =
@@ -518,7 +527,7 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 			mViewCandidateList1st.addView(lineView);
 		}
 		{
-			mCandidateSpaceView = new LinearLayout(me);
+			mCandidateSpaceView = new LinearLayout(uiCtx);
 			final LinearLayout.LayoutParams layoutParams =
 				new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
 						(getCandidateMinimumHeight()*2/3)
@@ -535,10 +544,6 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 		final TextView textView2nd = createCandidateView();
 		mViewCandidateList2nd.addView(textView2nd);
 		mViewCandidateTemplate = textView2nd;
-
-		mTextColor = r.getColor(R.color.candidate_text);
-		mTextBackgroundColor = r.getColor(R.color.candidate_textback);
-		mTextBackgroundSelectColor = r.getColor(R.color.candidate_textback_select);
 
 		setViewType(CandidatesViewManager.VIEW_TYPE_CLOSE);
 
@@ -718,7 +723,7 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 				mViewCandidateTemplate.setHeight(getCandidateMinimumHeight());
 				// mViewCandidateList1st.requestLayout();
 				mViewCandidateList2nd.requestLayout();
-				mViewCandidateButtonFullList.setBackgroundResource(R.drawable.candidate_listup);
+				mViewCandidateButtonFullList.setBackgroundResource(R.drawable.ic_candidate_expand);
 				// mViewCandidateButtonFullList.setText(R.string.key_dic_listup);
 				if (T) Log.v(TAG, M()+"@out: false");
 				return false;
@@ -729,7 +734,7 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 				mViewCandidateList2nd.setVisibility(View.VISIBLE);
 				mViewCandidateList2nd.setMinimumHeight(mViewHeight);
 				mViewCandidateBase.setMinimumHeight(mViewHeight);
-				mViewCandidateButtonFullList.setBackgroundResource(R.drawable.candidate_listdown);
+				mViewCandidateButtonFullList.setBackgroundResource(R.drawable.ic_candidate_collapse);
 				// mViewCandidateButtonFullList.setText(R.string.key_dic_listdown);
 				for (int i=0; i<mViewCandidateList2nd.getChildCount(); i++) {
 					final TextView v = (TextView)mViewCandidateList2nd.getChildAt(i);
@@ -1013,15 +1018,11 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 			}
 		}
 
-		final Drawable bg = candidateView.getBackground();
+		candidateView.setSelected(sel);
 		if (sel) {
-			LightingColorFilter f = new LightingColorFilter(mTextBackgroundSelectColor, 0);
-			bg.setColorFilter(f);
 			scrollIntoView((LinearLayout)mViewCandidateList1st.getChildAt(0), candidateView);
-		} else {
-			bg.clearColorFilter();
 		}
-		bg.invalidateSelf();
+		candidateView.invalidate();
 
 		if (T) Log.v(TAG, M()+"@out");
 	}
@@ -1622,13 +1623,17 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 		
 		textView.setTextSize(candidateTextSizeTable[mCandidateTextSizeIndex]);
 		textView.setText(word.candidate);
-		textView.setTextColor(mTextColor);
-		textView.getBackground().clearColorFilter();
+		if (mCandidateTextColors != null) {
+			textView.setTextColor(mCandidateTextColors);
+		} else {
+			textView.setTextColor(mTextColor);
+		}
+		textView.setSelected(false);
 		textView.setId(textId);
 		textView.setVisibility(View.VISIBLE);
 		textView.setPressed(false);
 		textView.setEllipsize(TextUtils.TruncateAt.END);
-		textView.setPadding(1, 1, 1, 1);
+		textView.setPadding(6, 2, 6, 2);
 		textView.setWidth(width);
 		textView.setMinHeight(height);
 		textView.setMaxHeight(height);
@@ -1708,13 +1713,17 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 
 		textView.setTextSize(candidateTextSizeTable[mCandidateTextSizeIndex]);
 		textView.setText(word.candidate);
-		textView.setTextColor(mTextColor);
-		textView.getBackground().clearColorFilter();
+		if (mCandidateTextColors != null) {
+			textView.setTextColor(mCandidateTextColors);
+		} else {
+			textView.setTextColor(mTextColor);
+		}
+		textView.setSelected(false);
 		textView.setId(textId);
 		textView.setVisibility(View.VISIBLE);
 		textView.setPressed(false);
 		textView.setEllipsize(TextUtils.TruncateAt.END);
-		textView.setPadding(1, 1, 1, 1);
+		textView.setPadding(6, 2, 6, 2);
 		textView.setMinHeight(height);
 		textView.setMaxHeight(height);
 		textView.setHeight(height);
@@ -1811,14 +1820,19 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 	public TextView createCandidateView() {
 		if (T) Log.v(TAG, M()+"@in");
 
-		final TextView text = new TextView(me);
-		final Resources r = me.getResources();
+		final Context uiCtx = (mThemedContext != null) ? mThemedContext : me;
+		final TextView text = new TextView(uiCtx);
 		final int height = getCandidateMinimumHeight();
 		text.setTextSize(candidateTextSizeTable[mCandidateTextSizeIndex]);
+		if (mCandidateTextColors != null) {
+			text.setTextColor(mCandidateTextColors);
+		} else {
+			text.setTextColor(mTextColor);
+		}
 		text.setBackgroundResource(R.drawable.cand_back);
 		text.setGravity(Gravity.CENTER|Gravity.CLIP_VERTICAL);
 		text.setSingleLine();
-		text.setPadding(1, 1, 1, 1);
+		text.setPadding(6, 2, 6, 2);
 		text.setLayoutParams(
 		  new LinearLayout.LayoutParams(
 		    ViewGroup.LayoutParams.WRAP_CONTENT,

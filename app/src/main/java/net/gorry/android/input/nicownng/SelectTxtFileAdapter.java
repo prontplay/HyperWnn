@@ -118,19 +118,19 @@ public class SelectTxtFileAdapter extends BaseAdapter {
 			b = mFolderIcon;
 			viewName += "/";
 			holder.name.setText(viewName);
-			holder.name.setTextColor(Color.CYAN);
+			holder.name.setTextColor(v.getContext().getResources().getColor(R.color.theme_link_text));
 			holder.desc.setText("");
 			holder.desc.setVisibility(View.GONE);
 		} else {
 			b = mTxtIcon;
 			holder.name.setText(viewName);
-			holder.name.setTextColor(Color.WHITE);
+			holder.name.setTextColor(v.getContext().getResources().getColor(R.color.theme_text_primary));
 			holder.desc.setText(mDescs[position]);
 			holder.desc.setVisibility(View.VISIBLE);
 		}
 		holder.icon.setImageBitmap(b);
 		if (position == mHighlightPos) {
-			v.setBackgroundColor(Color.argb(128,128,128,128));
+			v.setBackgroundColor(v.getContext().getResources().getColor(R.color.theme_surface_variant));
 		} else {
 			v.setBackgroundColor(Color.TRANSPARENT);
 		}

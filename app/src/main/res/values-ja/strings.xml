@@ -949,5 +949,66 @@
 	<string name="usersymbol_edit_additem_vertical">追\n加</string>
 	<string name="usersymbol_edit_delitem_vertical">削\n除</string>
 
+	<!-- IME切替 -->
+	<string name="preference_select_input_method_title">使用するキーボードを選択</string>
+	<string name="preference_select_input_method_summary">タップして現在使う文字入力（IME）を切り替えます</string>
+
+	<!-- 自動カーソル移動待機時間 -->
+	<string name="preference_autoforward_toggle_12key_timeout_title">自動カーソル移動の待機時間</string>
+	<string name="preference_autoforward_toggle_12key_timeout_summary">トグル入力で自動的に次の文字へ進むまでの待機時間</string>
+	<string name="preference_autoforward_toggle_12key_timeout_300">0.3秒 (300ms)</string>
+	<string name="preference_autoforward_toggle_12key_timeout_500">0.5秒 (500ms)</string>
+	<string name="preference_autoforward_toggle_12key_timeout_700">0.7秒 (700ms)</string>
+	<string name="preference_autoforward_toggle_12key_timeout_1000">1.0秒 (1000ms)</string>
+	<string name="preference_autoforward_toggle_12key_timeout_1500">1.5秒 (1500ms)</string>
+	<string name="preference_autoforward_toggle_12key_timeout_2000">2.0秒 (2000ms)</string>
+
+	<!-- カスタムハードキー割り当て -->
+	<string name="preference_custom_hardkey_category">カスタムハードキー割り当て</string>
+	<string name="preference_custom_hardkey_star_long_enter_title">[*] 長押し → 決定 (Enter)</string>
+	<string name="preference_custom_hardkey_star_long_enter_summary">キーボード表示中に物理 [*] キーを長押しすると Enter を送信します</string>
+	<string name="preference_custom_hardkey_back_short_del_title">[戻る] 短押し → クリア / 1文字削除 (Del)</string>
+	<string name="preference_custom_hardkey_back_short_del_summary">キーボード表示中に物理 [戻る] キー短押しで文字削除します（長押しで通常の戻る）</string>
+	<string name="preference_custom_hardkey_menu_short_mode_title">[メニュー] 短押し → 文字種切替</string>
+	<string name="preference_custom_hardkey_menu_short_mode_summary">キーボード表示中に物理 [メニュー] キー短押しで入力モード（ひらがな・英字・数字）を順送り切替します</string>
+	<string name="preference_custom_hardkey_menu_long_shift_title">[メニュー] 長押し → Shift</string>
+	<string name="preference_custom_hardkey_menu_long_shift_summary">キーボード表示中に物理 [メニュー] キー長押しで Shift キーとして動作します</string>
+	<string name="preference_custom_hardkey_zero_long_space_title">[0] 長押し → スペース / 変換</string>
+	<string name="preference_custom_hardkey_zero_long_space_summary">キーボード表示中に物理 [0] キー長押しで Space を送信します</string>
+	<string name="preference_custom_hardkey_longpress_timeout_title">長押し判定時間 (ms)</string>
+	<string name="preference_custom_hardkey_longpress_timeout_summary">現在値: %1$dms（150〜1000ms）</string>
+
+	<!-- モダン5カテゴリ設定 ＆ テーマ切替 -->
+	<string name="pref_cat_input_title">入力・変換</string>
+	<string name="pref_cat_input_summary">予測変換、学習、自動カーソル移動、英数字入力</string>
+	<string name="pref_cat_keys_title">キー操作・物理テンキー</string>
+	<string name="pref_cat_keys_summary">カスタムハードキー割り当て、12キー・フリック、QWERTY、音とバイブ</string>
+	<string name="pref_cat_appearance_title">外観・テーマ</string>
+	<string name="pref_cat_appearance_summary">ライト／ダーク切替、キーボードの高さ、候補バー表示</string>
+	<string name="pref_cat_dictionary_title">辞書・学習</string>
+	<string name="pref_cat_dictionary_summary">日本語／英語ユーザー辞書、ユーザー記号、学習リセット</string>
+	<string name="pref_cat_other_title">その他・バックアップ</string>
+	<string name="pref_cat_other_summary">設定の保存と復元、高度な設定、バージョン情報</string>
+	<string name="pref_cat_advanced_title">高度な設定（互換・詳細）</string>
+	<string name="pref_cat_advanced_summary">絵文字形式、マッシュルーム、外部キー音、キーコードテストなど</string>
+
+	<string name="pref_group_conversion">かな漢字変換・予測</string>
+	<string name="pref_group_toggle_12key">トグル・12キー入力</string>
+	<string name="pref_group_english_input">英数字入力</string>
+	<string name="pref_group_input_layout">入力方式・配列</string>
+	<string name="pref_group_sound_vibe">サウンド・バイブレーション</string>
+	<string name="pref_group_theme">テーマ</string>
+	<string name="pref_group_candidate_bar">候補バー表示</string>
+	<string name="pref_group_keyboard_view">キーボード表示</string>
+	<string name="pref_group_user_dict">ユーザー辞書・記号</string>
+	<string name="pref_group_learning_data">学習データ管理</string>
+	<string name="pref_group_backup">設定と記号のバックアップ</string>
+	<string name="pref_group_diagnostics">互換・診断オプション</string>
+
+	<string name="preference_app_theme_mode_title">テーマ（ライト／ダーク切替）</string>
+	<string name="preference_app_theme_mode_system">システム設定に従う（推奨）</string>
+	<string name="preference_app_theme_mode_light">ライト</string>
+	<string name="preference_app_theme_mode_dark">ダーク</string>
+
 </resources>
 

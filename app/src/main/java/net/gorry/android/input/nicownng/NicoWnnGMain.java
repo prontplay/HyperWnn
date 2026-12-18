@@ -20,10 +20,20 @@ import android.os.Build;
 import androidx.appcompat.app.AppCompatDelegate;
 
 public class NicoWnnGMain extends Activity {
+	public static final String EXTRA_SHOW_HELP = "net.gorry.android.input.nicownng.SHOW_HELP";
+
 	@Override public void onCreate(final Bundle saveInstanceState) {
-		AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
+		DefaultPreferencesInitializer.ensureDefaultsInitialized(this);
+		ThemeHelper.applyActivityThemeMode(this);
 
 		super.onCreate(saveInstanceState);
+
+		if (getIntent() == null || !getIntent().getBooleanExtra(EXTRA_SHOW_HELP, false)) {
+			final Intent intent = new Intent(this, ActivityNicoWnnGSetting.class);
+			startActivity(intent);
+			finish();
+			return;
+		}
 
 		// Log.e("NicoWnnG", "開始");
 		ApplicationInfo appInfo = getApplicationInfo();

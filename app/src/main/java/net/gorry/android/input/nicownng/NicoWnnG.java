@@ -150,6 +150,7 @@ public class NicoWnnG extends InputMethodService {
 		// Log.w("NicoWnnG", "NicoWnnG#onCreate()");
 		super.onCreate();
 
+		DefaultPreferencesInitializer.ensureDefaultsInitialized(this);
 		initializeEasySetting();
 		convertOldPreferces();
 		SymbolList.copyUserSymbolDicResourceToExternalStorageDirectory(this, false);
@@ -160,6 +161,7 @@ public class NicoWnnG extends InputMethodService {
 		registerMushroomReceiver();
 
 		final SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(this);
+		loadOption(pref);
 		final SharedPreferences.Editor editor = pref.edit();
 		editor.putBoolean("keycode_test", false);
 		editor.commit();
@@ -202,6 +204,7 @@ public class NicoWnnG extends InputMethodService {
 
 	/** @see android.inputmethodservice.InputMethodService#onDestroy */
 	@Override public void onDestroy() {
+		mCustomHardKeyHook.reset();
 		super.onDestroy();
 
 		unregisterMushroomReceiver();
@@ -446,6 +449,10 @@ public class NicoWnnG extends InputMethodService {
 				break;
 			}
 		}
+		if (mCustomHardKeyHook.onKeyDown(event.getKeyCode(), event, isInputViewShown())) {
+			mConsumeDownEvent = true;
+			return true;
+		}
 		mConsumeDownEvent = onEvent(new NicoWnnGEvent(event));
 		ret = mConsumeDownEvent;
 		if (!ret) {
@@ -461,6 +468,9 @@ public class NicoWnnG extends InputMethodService {
             Intent intent = new Intent("NICOWNNG_KEYCODETEST_ACTION");
             intent.putExtra("message", msg);
             sendBroadcast(intent);
+		}
+		if (mCustomHardKeyHook.onKeyUp(event.getKeyCode(), event, isInputViewShown())) {
+			return true;
 		}
 		boolean ret = mConsumeDownEvent;
 		if (!ret) {
@@ -480,6 +490,12 @@ public class NicoWnnG extends InputMethodService {
 		}
 	}
 
+	/** @see android.inputmethodservice.InputMethodService#onFinishInput */
+	@Override public void onFinishInput() {
+		mCustomHardKeyHook.reset();
+		super.onFinishInput();
+	}
+
 	/** @see android.inputmethodservice.InputMethodService#onStartInputView */
 	@Override public void onStartInputView(final EditorInfo attribute, final boolean restarting) {
 		final boolean isPortrait = (getResources().getConfiguration().orientation == Configuration.ORIENTATION_PORTRAIT);
@@ -496,6 +512,7 @@ public class NicoWnnG extends InputMethodService {
 			mDirectInputMode = true;
 		}
 		final SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(this);
+		loadOption(pref);
 		if (mCandidatesViewManager != null) { mCandidatesViewManager.setPreferences(pref);  }
 		if (mInputViewManager != null) { mInputViewManager.setPreferences(pref, attribute);  }
 		if (mPreConverter != null) { mPreConverter.setPreferences(pref);  }
@@ -526,6 +543,7 @@ public class NicoWnnG extends InputMethodService {
 
 	/** @see android.inputmethodservice.InputMethodService#hideWindow */
 	@Override public void hideWindow() {
+		mCustomHardKeyHook.reset();
 		super.hideWindow();
 		mDirectInputMode = true;
 		hideStatusIcon();
@@ -614,6 +632,7 @@ public class NicoWnnG extends InputMethodService {
 		final Intent intent = new Intent(
 				NicoWnnG.this, NicoWnnGMain.class
 		);
+		intent.putExtra(NicoWnnGMain.EXTRA_SHOW_HELP, true);
 		intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
 		startActivity(intent);
 	}
@@ -637,14 +656,18 @@ public class NicoWnnG extends InputMethodService {
 			reloadFlagsSemaphore = true;
 			final SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(this);
 			loadOption(pref);
+			if (mCandidatesViewManager != null && mCandidatesViewManager.getCurrentView() != null) {
+				final View candView = onCreateCandidatesView();
+				if (candView != null) {
+					setCandidatesView(candView);
+				}
+			}
 			if (mInputViewManager != null) {
 				if (mInputViewManager.getCurrentView() != null) {
-					final WindowManager wm = (WindowManager)getSystemService(Context.WINDOW_SERVICE);
-					mInputViewManager.initView(
-							this,
-							wm.getDefaultDisplay().getWidth(),
-							wm.getDefaultDisplay().getHeight()
-							);
+					final View inputView = onCreateInputView();
+					if (inputView != null) {
+						setInputView(inputView);
+					}
 					if (NicoWnnGJAJP.getInstance() != null) {
 						NicoWnnGJAJP.getInstance().startSoftKeyboard();
 					}
@@ -2086,7 +2109,7 @@ public class NicoWnnG extends InputMethodService {
 
 
 	private boolean mRegisterAutoForwardToggle12key = false;
-	private final int mTimeOutAutoForwardToggle12key = 700;
+	protected int mTimeOutAutoForwardToggle12key = 1000;
 	private final Handler mHandlerAutoForwardToggle12key = new Handler();
 	private final Runnable mActionAutoForwardToggle12key = new Runnable() {
 		public void run() {
@@ -2113,6 +2136,99 @@ public class NicoWnnG extends InputMethodService {
 		mRegisterAutoForwardToggle12key = false;
 		mHandlerAutoForwardToggle12key.removeCallbacks(mActionAutoForwardToggle12key);
 		
+	}
+
+	private final Handler mHandlerCustomHardKey = new Handler();
+	private final CustomHardKeyHook mCustomHardKeyHook = new CustomHardKeyHook(new CustomHardKeyHook.Callback() {
+		@Override
+		public void scheduleLongPress(final Runnable action, final long delayMs) {
+			mHandlerCustomHardKey.postDelayed(action, delayMs);
+		}
+
+		@Override
+		public void cancelLongPress(final Runnable action) {
+			mHandlerCustomHardKey.removeCallbacks(action);
+		}
+
+		@Override
+		public void onSendVirtualKey(final int keyCode) {
+			final KeyEvent down = new KeyEvent(KeyEvent.ACTION_DOWN, keyCode);
+			if (!onEvent(new NicoWnnGEvent(NicoWnnGEvent.INPUT_SOFT_KEY, down))) {
+				sendDownUpKeyEvents(keyCode);
+			}
+		}
+
+		@Override
+		public void onSendShiftKeyDown() {
+			final KeyEvent down = new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_SHIFT_LEFT);
+			if (!onEvent(new NicoWnnGEvent(down))) {
+				final InputConnection ic = getCurrentInputConnection();
+				if (ic != null) {
+					ic.sendKeyEvent(down);
+				}
+			}
+		}
+
+		@Override
+		public void onSendShiftKeyUp() {
+			final KeyEvent up = new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_SHIFT_LEFT);
+			if (!onEvent(new NicoWnnGEvent(up))) {
+				final InputConnection ic = getCurrentInputConnection();
+				if (ic != null) {
+					ic.sendKeyEvent(up);
+				}
+			}
+		}
+
+		@Override
+		public void onCycleInputMode() {
+			cycleInputModeByHardKey();
+		}
+
+		@Override
+		public void onDispatchOriginalShortPress(final int keyCode, final KeyEvent originalDownEvent) {
+			final KeyEvent down = (originalDownEvent != null)
+					? originalDownEvent
+					: new KeyEvent(KeyEvent.ACTION_DOWN, keyCode);
+			final KeyEvent up = new KeyEvent(
+					down.getDownTime(),
+					down.getEventTime(),
+					KeyEvent.ACTION_UP,
+					keyCode,
+					0,
+					down.getMetaState(),
+					down.getDeviceId(),
+					down.getScanCode(),
+					down.getFlags());
+			if (onEvent(new NicoWnnGEvent(down))) {
+				onEvent(new NicoWnnGEvent(up));
+			} else {
+				sendDownUpKeyEvents(keyCode);
+			}
+		}
+
+		@Override
+		public void onDispatchOriginalBackLongPress(final KeyEvent originalDownEvent) {
+			final KeyEvent down = (originalDownEvent != null)
+					? originalDownEvent
+					: new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK);
+			if (!onEvent(new NicoWnnGEvent(down))) {
+				if (isInputViewShown()) {
+					if (mInputViewManager != null) {
+						mInputViewManager.closing();
+					}
+					requestHideSelf(0);
+				}
+			}
+		}
+	});
+
+	/**
+	 * Cycle input mode (hiragana / alphabet / number) triggered by custom hardware key hook.
+	 * Subclasses override to invoke their input view manager's mode cycle.
+	 */
+	protected boolean cycleInputModeByHardKey() {
+		return false;
 	}
 	
 	
@@ -2187,6 +2303,41 @@ public class NicoWnnG extends InputMethodService {
 		mUseLeftRightKeyCandidateSelection = getOrientPrefBoolean(pref, "candidate_leftrightkey", true);
 		mInputViewFullScreenInLandscape = pref.getBoolean("fullscreen", false);
 		mKeyCodeTest = pref.getBoolean("keycode_test", false);
+
+		mTimeOutAutoForwardToggle12key = parseIntPref(
+				getOrientPrefString(
+						pref,
+						DefaultPreferencesInitializer.KEY_AUTOFORWARD_TIMEOUT,
+						DefaultPreferencesInitializer.DEFAULT_AUTOFORWARD_TIMEOUT_MS),
+				1000,
+				100,
+				5000);
+
+		mCustomHardKeyHook.updateConfig(
+				pref.getBoolean(CustomHardKeyHook.PREF_STAR_LONG_ENTER, true),
+				pref.getBoolean(CustomHardKeyHook.PREF_BACK_SHORT_DEL, true),
+				pref.getBoolean(CustomHardKeyHook.PREF_MENU_SHORT_MODE, true),
+				pref.getBoolean(CustomHardKeyHook.PREF_MENU_LONG_SHIFT, true),
+				pref.getBoolean(CustomHardKeyHook.PREF_ZERO_LONG_SPACE, true),
+				pref.getInt(CustomHardKeyHook.PREF_LONGPRESS_TIMEOUT, CustomHardKeyHook.DEFAULT_LONGPRESS_TIMEOUT_MS));
+    }
+
+    private static int parseIntPref(final String value, final int defaultValue, final int minValue, final int maxValue) {
+		if (value == null || value.length() == 0) {
+			return defaultValue;
+		}
+		try {
+			final int parsed = Integer.parseInt(value);
+			if (parsed < minValue) {
+				return minValue;
+			}
+			if (parsed > maxValue) {
+				return maxValue;
+			}
+			return parsed;
+		} catch (final NumberFormatException e) {
+			return defaultValue;
+		}
     }
 
     /*

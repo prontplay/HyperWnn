@@ -32,7 +32,7 @@
 		  android:id="@+id/candidates_head"
 		  android:orientation="horizontal"
 		  android:layout_width="fill_parent" 
-		  android:layout_height="4dip" 
+		  android:layout_height="1dp" 
 		  android:background="@color/candidate_head"
 		  >
 		</LinearLayout>
@@ -107,7 +107,7 @@
 					android:id="@+id/button_fulllist"
 					android:layout_width="32sp"
 					android:layout_height="32sp"
-					android:background="@drawable/candidate_listup"
+					android:background="@drawable/ic_candidate_expand"
 					tools:ignore="TouchTargetSizeCheck,SpeakableTextPresentCheck" />
 			</LinearLayout>
 

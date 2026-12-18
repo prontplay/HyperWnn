@@ -28,6 +28,7 @@ import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.SeekBarPreference;
 
 import net.gorry.mydocument.MyDocumentFileSelector;
 import net.gorry.mydocument.MyDocumentTreeSelector;
@@ -39,5 +40,37 @@ public class ActivityNicoWnnGSettingPreferenceKeyboard extends PreferenceFragmen
 	@Override
 	public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
 		setPreferencesFromResource(R.xml.nicownng_pref_ja_keyboard, rootKey);
+
+		final SeekBarPreference longPressPref = findPreference(CustomHardKeyHook.PREF_LONGPRESS_TIMEOUT);
+		if (longPressPref != null) {
+			final int initialValue = CustomHardKeyHook.clampTimeout(longPressPref.getValue());
+			if (initialValue != longPressPref.getValue()) {
+				longPressPref.setValue(initialValue);
+			}
+			longPressPref.setSummary(getString(R.string.preference_custom_hardkey_longpress_timeout_summary, initialValue));
+			longPressPref.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+				@Override
+				public boolean onPreferenceChange(final Preference preference, final Object newValue) {
+					if (newValue instanceof Integer) {
+						final int clamped = CustomHardKeyHook.clampTimeout((Integer) newValue);
+						preference.setSummary(getString(R.string.preference_custom_hardkey_longpress_timeout_summary, clamped));
+						if (clamped != (Integer) newValue) {
+							longPressPref.setValue(clamped);
+							return false;
+						}
+					}
+					return true;
+				}
+			});
+		}
+	}
+
+	@Override
+	public void onPause() {
+		super.onPause();
+		final ActivityNicoWnnGSetting activity = ActivityNicoWnnGSetting.getInstance();
+		if (activity != null && activity.getFragment() != null) {
+			activity.getFragment().saveAndReloadPreferences();
+		}
 	}
 }

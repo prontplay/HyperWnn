@@ -3,6 +3,6 @@
     android:orientation="vertical"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
-    android:background="#000"
+    android:background="@color/theme_window_bg"
     >
 </LinearLayout>

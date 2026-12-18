@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.content.res.TypedArray;
+import android.graphics.PorterDuff;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.inputmethodservice.Keyboard;
@@ -43,6 +44,7 @@ public class MyKeyboardView extends KeyboardView {
 
 	private DefaultSoftKeyboard mDefaultSoftKeyboard;
 	private int mVerticalCorrection;
+	private boolean mDayNightIconTintEnabled = false;
 
 	/**
 	 * @param context context
@@ -61,6 +63,55 @@ public class MyKeyboardView extends KeyboardView {
 	public MyKeyboardView(Context context, AttributeSet attrs, int defStyle) {
 		super(context, attrs, defStyle);
 		getAttrs(context, attrs, defStyle);
+	}
+
+	public void setDayNightIconTintEnabled(final boolean enabled) {
+		mDayNightIconTintEnabled = enabled;
+		refreshKeyIconTints();
+	}
+
+	@Override
+	public void setKeyboard(final Keyboard keyboard) {
+		applyIconTintsToKeyboard(keyboard);
+		super.setKeyboard(keyboard);
+	}
+
+	public void refreshKeyIconTints() {
+		applyIconTintsToKeyboard(getKeyboard());
+	}
+
+	private void applyIconTintsToKeyboard(final Keyboard keyboard) {
+		if (keyboard == null) {
+			return;
+		}
+		final List<Key> keys = keyboard.getKeys();
+		if (keys == null) {
+			return;
+		}
+		final Resources res = getResources();
+		final int iconColor = res.getColor(R.color.ime_key_icon);
+		final int previewIconColor = res.getColor(R.color.ime_preview_text);
+		for (int i = 0; i < keys.size(); i++) {
+			final Key key = keys.get(i);
+			if (key.icon != null) {
+				final Drawable icon = key.icon.mutate();
+				if (mDayNightIconTintEnabled) {
+					icon.setColorFilter(iconColor, PorterDuff.Mode.SRC_IN);
+				} else {
+					icon.clearColorFilter();
+				}
+				key.icon = icon;
+			}
+			if (key.iconPreview != null) {
+				final Drawable preview = key.iconPreview.mutate();
+				if (mDayNightIconTintEnabled) {
+					preview.setColorFilter(previewIconColor, PorterDuff.Mode.SRC_IN);
+				} else {
+					preview.clearColorFilter();
+				}
+				key.iconPreview = preview;
+			}
+		}
 	}
 
 	private void getAttrs(Context context, AttributeSet attrs, int defStyle) {
@@ -227,7 +278,15 @@ public class MyKeyboardView extends KeyboardView {
 			int id = mCursorIconResId[i];
 			if (id > 0) {
 				Drawable icon = res.getDrawable(id);
-				icon.setBounds(0, 0, icon.getIntrinsicWidth(), icon.getIntrinsicHeight());
+				if (icon != null) {
+					icon = icon.mutate();
+					if (mDayNightIconTintEnabled) {
+						icon.setColorFilter(res.getColor(R.color.ime_preview_text), PorterDuff.Mode.SRC_IN);
+					} else {
+						icon.clearColorFilter();
+					}
+					icon.setBounds(0, 0, icon.getIntrinsicWidth(), icon.getIntrinsicHeight());
+				}
 				mCursorIcon[i] = icon;
 			}
 		}
@@ -336,13 +395,17 @@ public class MyKeyboardView extends KeyboardView {
 				}
 				break;
 			}
-			if (flingDir >= 0) {
+			if (mDayNightIconTintEnabled) {
+				mPreviewText.setBackgroundResource(R.drawable.bg_key_preview);
+			} else if (flingDir >= 0) {
 				mPreviewText.setBackgroundResource(mPreviewBackground[flingDir]);
 			} else {
 				mPreviewText.setBackgroundResource(R.drawable.keyboard_key_feedback_background);
 			}
 		} else {
-			mPreviewText.setBackgroundResource(R.drawable.keyboard_key_feedback_background);
+			mPreviewText.setBackgroundResource(mDayNightIconTintEnabled
+					? R.drawable.bg_key_preview
+					: R.drawable.keyboard_key_feedback_background);
 		}
 		if ((null == keyString) && (key.icon != null)) {
 			mPreviewText.setCompoundDrawables(
