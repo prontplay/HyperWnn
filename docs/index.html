@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HyperWnn — 物理テンキー＆小型端末向け Android 日本語 IME</title>
+  <meta name="description" content="HyperWnn は物理テンキー搭載 Android 端末・コンパクト画面向けのオープンソース日本語入力アプリ（IME）です。Mozc OSS 由来辞書、カスタムハードキー、逆トグル、ライト／ダーク UI に対応。">
+  <meta property="og:title" content="HyperWnn — 物理テンキー＆小型端末向け Android 日本語 IME">
+  <meta property="og:description" content="Mozc OSS 由来システム辞書と物理テンキー最適化を備えた、完全オフラインの軽量 Android 日本語 IME。">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/png" href="assets/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top">
+        <img class="brand-icon" src="assets/icon.png" alt="HyperWnn アプリアイコン" width="34" height="34">
+        <span>HyperWnn</span>
+      </a>
+
+      <nav class="site-nav" aria-label="ページ内ナビゲーション">
+        <a href="#preview">画面イメージ</a>
+        <a href="#features">特徴</a>
+        <a href="#hardkeys">物理キー操作</a>
+        <a href="#setup">導入手順</a>
+        <a href="#license">ライセンス</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="site-theme-toggle" class="theme-toggle" type="button" aria-pressed="false" title="サイトの表示テーマを切替">
+          <span id="site-theme-label">ダーク</span>
+        </button>
+        <a id="header-download-btn" class="btn btn-primary btn-sm" href="https://github.com/prontplay/HyperWnn/releases/tag/v1.0.0-beta.2" target="_blank" rel="noopener">ダウンロード</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <p class="eyebrow">Android Open Source Japanese IME</p>
+          <h1>物理テンキーの心地よさを、<br>現代の日本語変換で。</h1>
+          <p class="hero-lead">
+            <strong>HyperWnn</strong> は、物理テンキー搭載 Android 端末や小型ディスプレイでの快適な日本語入力を目指して開発された、完全オフライン動作のオープンソース IME です。nicoWnnG / OpenWnn をベースに、Mozc OSS 由来の圧縮辞書、カスタムハードキー、ライト／ダーク対応 UI へ全面モダナイズしました。
+          </p>
+          <div class="hero-actions">
+            <a id="hero-download-btn" class="btn btn-primary" href="https://github.com/prontplay/HyperWnn/releases/tag/v1.0.0-beta.2" target="_blank" rel="noopener">
+              <span id="hero-release-label">v1.0.0-beta.2 APK をダウンロード</span>
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/prontplay/HyperWnn" target="_blank" rel="noopener">GitHub リポジトリ</a>
+          </div>
+          <dl class="spec-row">
+            <div class="spec-item">
+              <dt>APK サイズ</dt>
+              <dd>約 16.1 MB</dd>
+            </div>
+            <div class="spec-item">
+              <dt>対応 ABI</dt>
+              <dd>arm64 / v7a</dd>
+            </div>
+            <div class="spec-item">
+              <dt>通信権限</dt>
+              <dd>完全オフライン</dd>
+            </div>
+            <div class="spec-item">
+              <dt>ライセンス</dt>
+              <dd>Apache 2.0</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-photo-frame">
+            <img src="assets/hero-device.jpg" alt="物理テンキー搭載のコンパクト Android 端末イメージ" width="1200" height="900">
+            <div class="hero-caption">
+              <span class="hero-caption-status">
+                <span class="status-char-badge" aria-hidden="true">あ</span>
+                <span>物理10キー・ミニキー・QWERTY 対応</span>
+              </span>
+              <span>Android 7.0+ (API 24)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive UI Showcase -->
+    <section id="preview" class="section">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker">Interface Preview</p>
+          <h2>画面イメージと操作プレビュー</h2>
+          <p>タブとライト／ダーク切替で、HyperWnn の変換候補バー・簡易メニュー・設定画面の雰囲気を確認できます。</p>
+        </div>
+
+        <div class="showcase-layout">
+          <div class="showcase-stage">
+            <div class="showcase-toolbar">
+              <div class="tab-group" role="tablist" aria-label="画面プレビュー切替">
+                <button class="tab-btn is-active" type="button" role="tab" aria-selected="true" data-preview-tab="input" id="tab-input">変換・ミニキー</button>
+                <button class="tab-btn" type="button" role="tab" aria-selected="false" data-preview-tab="menu" id="tab-menu">入力モード簡易メニュー</button>
+                <button class="tab-btn" type="button" role="tab" aria-selected="false" data-preview-tab="settings" id="tab-settings">設定画面</button>
+              </div>
+              <div class="preview-mode-switch" role="group" aria-label="プレビューのテーマ">
+                <button class="preview-mode-btn is-active" type="button" data-preview-theme-btn="light" id="preview-light-btn">ライト</button>
+                <button class="preview-mode-btn" type="button" data-preview-theme-btn="dark" id="preview-dark-btn">ダーク</button>
+              </div>
+            </div>
+
+            <div class="phone-canvas">
+              <div id="ime-screen" class="ime-screen" data-preview-theme="light">
+                <div class="ime-statusbar">
+                  <div class="ime-statusbar-left">
+                    <span class="ime-status-glyph" id="preview-status-glyph">あ</span>
+                    <span>HyperWnn</span>
+                  </div>
+                  <span>12:30</span>
+                </div>
+
+                <!-- Tab 1: Input & Mini-key -->
+                <div class="ime-panel is-active" data-preview-panel="input">
+                  <div class="ime-editor-area">
+                    <div class="ime-editor-label">メッセージ入力（カーソル移動後の逆トグルお試し可）</div>
+                    <div class="ime-composing-line">
+                      <span>今日は</span><span class="ime-composing-under"><span id="demo-toggle-char" class="ime-toggle-hl">か</span><span class="ime-cursor-bar" aria-hidden="true"></span><span>さ</span></span>
+                    </div>
+                  </div>
+                  <div class="ime-cand-bar" aria-label="変換候補プレビュー">
+                    <span class="ime-cand is-selected" id="demo-cand-1">傘</span>
+                    <span class="ime-cand" id="demo-cand-2">かさ</span>
+                    <span class="ime-cand" id="demo-cand-3">笠</span>
+                    <span class="ime-cand" id="demo-cand-4">カサ</span>
+                  </div>
+                  <div class="ime-minikey-bar">
+                    <button type="button" class="ime-softkey is-func" data-jump-tab="menu" title="長押しで簡易メニュー">
+                      <span class="ime-mode-pill-text"><span class="on">あ</span><span class="off">A1</span></span>
+                    </button>
+                    <button type="button" class="ime-softkey is-func" id="demo-reverse-btn" title="逆トグルを試す">戻す</button>
+                    <button type="button" class="ime-softkey" id="demo-forward-btn" title="順トグルを試す">か行</button>
+                    <button type="button" class="ime-softkey is-func" disabled>記号</button>
+                    <button type="button" class="ime-softkey is-accent" disabled>確定</button>
+                  </div>
+                  <div class="ime-demo-hint">
+                    <span>「戻す」を押すと <strong>か → こ → け</strong> と逆トグルします</span>
+                    <span id="demo-cycle-indicator">か行</span>
+                  </div>
+                </div>
+
+                <!-- Tab 2: Mode Popup Menu -->
+                <div class="ime-panel" data-preview-panel="menu">
+                  <div class="ime-popup-stage">
+                    <div class="ime-popup-box">
+                      <div class="ime-popup-title">
+                        <span>入力モード簡易メニュー（十字キー対応）</span>
+                        <span>[メニュー] 長押し</span>
+                      </div>
+                      <div class="ime-popup-grid" id="demo-popup-grid">
+                        <button type="button" class="ime-popup-item is-focused" data-glyph="あ">ひらがな</button>
+                        <button type="button" class="ime-popup-item" data-glyph="カ">カタカナ</button>
+                        <button type="button" class="ime-popup-item" data-glyph="ｶ">半角カナ</button>
+                        <button type="button" class="ime-popup-item" data-glyph="A">英字</button>
+                        <button type="button" class="ime-popup-item" data-glyph="1">数字</button>
+                        <button type="button" class="ime-popup-item" data-glyph="あ">12キー/QW</button>
+                        <button type="button" class="ime-popup-item" data-glyph="あ">IME切替</button>
+                        <button type="button" class="ime-popup-item" data-glyph="あ">設定</button>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="ime-demo-hint">
+                    <span>項目をタップすると選択枠が移動します</span>
+                    <span>下部中央表示</span>
+                  </div>
+                </div>
+
+                <!-- Tab 3: Settings Screen -->
+                <div class="ime-panel" data-preview-panel="settings">
+                  <div class="ime-settings-list">
+                    <div class="ime-setting-row is-highlight">
+                      <div>
+                        <div class="ime-setting-title">使用するキーボードを選択</div>
+                        <div class="ime-setting-sub">HyperWnn の有効化・IME 切替ダイアログを開く</div>
+                      </div>
+                      <span class="ime-setting-arrow" aria-hidden="true">›</span>
+                    </div>
+                    <div class="ime-setting-row">
+                      <div>
+                        <div class="ime-setting-title">入力・変換</div>
+                        <div class="ime-setting-sub">予測変換・学習・自動カーソル移動（0.3〜2.0秒）</div>
+                      </div>
+                      <span class="ime-setting-arrow" aria-hidden="true">›</span>
+                    </div>
+                    <div class="ime-setting-row">
+                      <div>
+                        <div class="ime-setting-title">キー操作・物理テンキー</div>
+                        <div class="ime-setting-sub">カスタムハードキー割り当て・長押し時間・キーコードテスト</div>
+                      </div>
+                      <span class="ime-setting-arrow" aria-hidden="true">›</span>
+                    </div>
+                    <div class="ime-setting-row">
+                      <div>
+                        <div class="ime-setting-title">外観・テーマ</div>
+                        <div class="ime-setting-sub">ライト／ダーク自動追従・手動切替・ミニキー行数</div>
+                      </div>
+                      <span class="ime-setting-arrow" aria-hidden="true">›</span>
+                    </div>
+                    <div class="ime-setting-row">
+                      <div>
+                        <div class="ime-setting-title">その他・バックアップ</div>
+                        <div class="ime-setting-sub">設定の保存と復元・HyperWnnについて・ライセンス</div>
+                      </div>
+                      <span class="ime-setting-arrow" aria-hidden="true">›</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="showcase-side">
+            <article class="editorial-media-card">
+              <img src="assets/feature-daynight.jpg" alt="ライトモードとダークモードのコントラスト表現" width="1200" height="675">
+              <div class="editorial-media-body">
+                <h3>DayNight テーマとブルー系ハイライト</h3>
+                <p>端末のライト／ダーク設定への自動追従に加えて、設定画面からいつでも手動切替が可能。小型ディスプレイでも選択中候補が一目でわかるブルー系ハイライトを採用しています。</p>
+              </div>
+            </article>
+
+            <ul class="bullet-notes">
+              <li><strong>にじまないネイティブ描画</strong> — ソフトキーボード全ボタンと簡易メニューをベクター／高解像度 Canvas で描画し、<code>hdpi</code> の小型端末でもくっきり表示。</li>
+              <li><strong>ステータスバー透過1文字アイコン</strong> — 現在の文字種（<code>あ</code> / <code>カ</code> / <code>ｶ</code> / <code>A</code> / <code>1</code>）をステータスバー上で常に確認できます。</li>
+              <li><strong>OS の IME 切替にワンタップ対応</strong> — 簡易メニュー内および設定最上部から標準のキーボード選択画面を即座に呼び出せます。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker">Core Capabilities</p>
+          <h2>HyperWnn の主な特徴</h2>
+          <p>物理テンキーの軽快な打鍵感を残しながら、現代の語彙と操作性を融合しました。</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-num">01 / DICTIONARY</div>
+            <h3>Mozc OSS 由来システム辞書＋ルール変換</h3>
+            <p>Mozc オープンソース辞書から生成したゼロコピー圧縮バイナリ辞書（<code>assets/sys_dic_ja.bin</code>）を内蔵。現代語・固有名詞・日常表現の変換精度を高めつつ、日付・時刻・和暦／西暦変換と学習スコア補正に対応。辞書込みで約 16.1 MB の軽量サイズに収めています。</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-num">02 / REVERSE TOGGLE</div>
+            <h3>カーソル移動後も途切れない逆トグル</h3>
+            <p>未確定文字列で手動の左右カーソル移動（<code>←</code> / <code>→</code>）や自動カーソル移動（待機時間 0.3〜2.0 秒カスタマイズ可能）が発火したあとでも、カーソル直前の文字からトグル行を自動解決して逆トグルできます。別行へ戻っての打ち直しもスムーズです。</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-num">03 / ERGONOMICS</div>
+            <h3>QWERTY・12キー・ミニキーを統一操作</h3>
+            <p>物理テンキーと相性の良いミニキー（1〜3列）表示や QWERTY 表示の簡易メニューを下部中央の統一ポップアップに整理。ミニキー短押し時の不要なポップアップを抑え、絵文字入力の既定値も Unicode に刷新しています。</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-num">04 / PRIVACY</div>
+            <h3>完全オフライン・ネットワーク権限なし</h3>
+            <p><code>INTERNET</code> 権限を持たず、変換処理もユーザー学習もすべて端末内で完結します。入力内容や学習履歴が外部サーバーへ送信されることはありません。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hardware Keypad Guide -->
+    <section id="hardkeys" class="section">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker">Physical Keypad</p>
+          <h2>物理テンキー・カスタムキー操作一覧</h2>
+          <p>キーボード表示中に動作する 6 つのカスタムハードキーを初期状態で ON にしています。すべて設定画面から個別に ON/OFF と長押し判定時間（150〜1000ms、既定 500ms）を調整できます。</p>
+        </div>
+
+        <div class="keypad-layout">
+          <div class="keypad-visual-card">
+            <img src="assets/feature-keypad.jpg" alt="物理テンキーと十字キーのクローズアップイメージ" width="1200" height="675">
+            <div class="keypad-selector">
+              <p class="keypad-selector-title">キーを選んで割り当てを確認：</p>
+              <div class="key-chips" role="group" aria-label="物理キー選択">
+                <button type="button" class="key-chip is-active" data-key-filter="back">[戻る]</button>
+                <button type="button" class="key-chip" data-key-filter="menu">[メニュー]</button>
+                <button type="button" class="key-chip" data-key-filter="call">[発話]</button>
+                <button type="button" class="key-chip" data-key-filter="zero">[0]</button>
+                <button type="button" class="key-chip" data-key-filter="dpad">[十字キー]</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="keymap-table-wrap">
+            <table class="keymap-table">
+              <thead>
+                <tr>
+                  <th>物理キー</th>
+                  <th>短押し</th>
+                  <th>長押し</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-key-row="back" class="is-highlighted">
+                  <td><span class="kbd-tag">[戻る]</span></td>
+                  <td>クリア / 1文字削除（<code>DEL</code>）</td>
+                  <td>通常の「戻る」操作</td>
+                </tr>
+                <tr data-key-row="menu">
+                  <td><span class="kbd-tag">[メニュー]</span></td>
+                  <td>入力モード順送り切替（あ → A → 1）</td>
+                  <td>入力モード簡易メニュー表示（<code>あA1</code> 長押し相当）</td>
+                </tr>
+                <tr data-key-row="call">
+                  <td><span class="kbd-tag">[発話]</span></td>
+                  <td>逆トグル（例：<code>か → こ → け</code>）※カーソル移動後も対応</td>
+                  <td><code>Shift</code> キー（押下中ホールド）</td>
+                </tr>
+                <tr data-key-row="zero">
+                  <td><span class="kbd-tag">[0]</span></td>
+                  <td>通常の「0 / わ行」入力</td>
+                  <td>スペース入力（<code>SPACE</code>）</td>
+                </tr>
+                <tr data-key-row="dpad">
+                  <td><span class="kbd-tag">[十字キー]</span></td>
+                  <td>カーソル移動・候補選択・簡易メニュー操作</td>
+                  <td>決定キーで確定 / 選択中の簡易メニュー項目を実行</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="keymap-footnote">
+              端末ごとのキーコードを確認したい場合は、アプリ内の <strong>設定 ＞ キー操作・物理テンキー ＞ キーコードテスト</strong> からリアルタイムで確認できます。
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Setup & Latest Release -->
+    <section id="setup" class="section">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker">Getting Started</p>
+          <h2>インストールと初期設定</h2>
+          <p>APK の導入からキーボード切替まで、4 ステップですぐに使い始められます。</p>
+        </div>
+
+        <div class="setup-grid">
+          <ol class="steps-list">
+            <li class="step-item">
+              <div class="step-num">1</div>
+              <div>
+                <h3>GitHub Releases から APK をダウンロード</h3>
+                <p>最新リリースの <code>HyperWnn-debug.apk</code> をダウンロードし、Android 端末へインストールします（提供元不明のアプリのインストール許可が必要です）。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">2</div>
+              <div>
+                <h3>ランチャーから「HyperWnn」を開く</h3>
+                <p>アプリアイコンをタップすると、そのまま HyperWnn の設定画面が開きます。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">3</div>
+              <div>
+                <h3>「使用するキーボードを選択」から有効化＆切替</h3>
+                <p>設定画面の一番上にある <strong>使用するキーボードを選択</strong> をタップ。未有効の場合は OS の画面キーボード設定へ案内され、有効化後はそのまま IME 選択ポップアップから HyperWnn に切り替えられます。</p>
+              </div>
+            </li>
+            <li class="step-item">
+              <div class="step-num">4</div>
+              <div>
+                <h3>好みに合わせて細部をカスタマイズ</h3>
+                <p><strong>入力・変換</strong> から自動カーソル移動の待機秒数（0.3〜2.0秒）、<strong>外観・テーマ</strong> からライト／ダーク表示、<strong>キー操作・物理テンキー</strong> からカスタムハードキーの ON/OFF や長押し時間を調整できます。</p>
+              </div>
+            </li>
+          </ol>
+
+          <aside class="release-panel" aria-label="最新リリース情報">
+            <div class="release-meta">
+              <span class="release-version" id="release-tag">v1.0.0-beta.2</span>
+              <span class="release-kind" id="release-kind">プレリリース</span>
+            </div>
+            <p>GitHub Actions により単体テストを通過したビルド済み APK を公開しています。</p>
+            <ul class="release-notes-list">
+              <li>手動カーソル移動・自動カーソル移動後の逆トグルと別行自動解決に対応</li>
+              <li>文中トグル時のハイライト位置と自動カーソル移動タイマー制御を改善</li>
+              <li>Mozc OSS 由来圧縮辞書・カスタムハードキー・DayNight UI・高精細アイコン収録</li>
+            </ul>
+            <div class="release-actions">
+              <a id="release-download-btn" class="btn btn-primary" href="https://github.com/prontplay/HyperWnn/releases/tag/v1.0.0-beta.2" target="_blank" rel="noopener">リリースページを開く</a>
+              <a class="btn btn-secondary" href="https://github.com/prontplay/HyperWnn/releases" target="_blank" rel="noopener">すべてのリリース一覧</a>
+            </div>
+            <div class="release-sublinks">
+              <a href="https://github.com/prontplay/HyperWnn/blob/main/update.txt" target="_blank" rel="noopener">更新履歴 (update.txt)</a>
+              <a href="https://github.com/prontplay/HyperWnn/issues" target="_blank" rel="noopener">不具合報告・要望 (Issues)</a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="license" class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <a class="brand" href="#top">
+          <img class="brand-icon" src="assets/icon.png" alt="HyperWnn" width="32" height="32">
+          <span>HyperWnn</span>
+        </a>
+        <p class="footer-brand-desc">
+          HyperWnn 本体は Apache License, Version 2.0 のもとで公開されているオープンソースソフトウェアです。サードパーティライセンスおよび免責条項全文はアプリ内の「設定 ＞ その他・バックアップ ＞ HyperWnnについて ＞ オープンソースライセンス」からも確認できます。
+        </p>
+        <div class="footer-links">
+          <a href="https://github.com/prontplay/HyperWnn" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/prontplay/HyperWnn/releases" target="_blank" rel="noopener">Releases</a>
+          <a href="https://github.com/prontplay/HyperWnn/blob/main/LICENSE" target="_blank" rel="noopener">LICENSE</a>
+          <a href="https://github.com/prontplay/HyperWnn/blob/main/THIRD_PARTY_LICENSES.txt" target="_blank" rel="noopener">THIRD_PARTY_LICENSES.txt</a>
+        </div>
+      </div>
+
+      <div class="credits-box">
+        <h3>ベースプロジェクト・辞書クレジット</h3>
+        <ul class="credits-list">
+          <li><strong>nicoWnnG</strong> — Copyright (C) 2010-2025 Hiroaki Goto (GORRY) / Apache License 2.0</li>
+          <li><strong>nicoWnn</strong> — Copyright (C) hiroshica / Apache License 2.0</li>
+          <li><strong>OpenWnn</strong> — Copyright (C) 2008, 2009 OMRON SOFTWARE Co., Ltd. / Google Inc. / Apache License 2.0</li>
+          <li><strong>Mozc Open Source Dictionary</strong> — Google Inc. (BSD-3-Clause), NAIST IPAdic, ICOT Free Software (NO WARRANTY), 沖縄辞書 (Public Domain)</li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

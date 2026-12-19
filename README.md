@@ -4,6 +4,9 @@
 
 [nicoWnnG](http://GORRY.hauN.org/android/nicownng/)（GORRY 氏）／ nicoWnn（hiroshica 氏）／ OpenWnn（オムロン ソフトウェア株式会社）をベースにフォークし、変換辞書・UI・ハードウェアキー操作・設定画面を全面的にモダナイズしています。
 
+- **紹介・使い方サイト（GitHub Pages）**: https://prontplay.github.io/HyperWnn/
+- **最新リリース（APK ダウンロード）**: https://github.com/prontplay/HyperWnn/releases
+
 ---
 
 ## 主な特徴
