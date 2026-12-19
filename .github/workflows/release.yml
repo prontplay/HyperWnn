@@ -39,10 +39,14 @@ jobs:
           yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
           "$SDKMANAGER" "platforms;android-36" "build-tools;35.0.0" "ndk;26.3.11579264"
 
+      - name: Set up Gradle 8.8
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+
       - name: Build Debug APK and run unit tests
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDevelopDebug testDevelopDebugUnitTest --no-daemon
+          gradle assembleDevelopDebug testDevelopDebugUnitTest --no-daemon
           cp app/build/outputs/apk/develop/debug/app-develop-debug.apk HyperWnn-debug.apk
           ls -lh HyperWnn-debug.apk
 
