@@ -72,22 +72,27 @@ jobs:
             fi
           fi
 
+          cat <<EOF > release_notes.md
+          ## HyperWnn ${TAG}
+
+          Android 向け日本語入力 IME **HyperWnn**（NicoWnnG / NicoWnn / OpenWnn フォーク）のビルド済み APK です。
+
+          ### 主な内容
+          - **辞書・変換エンジン強化**: Mozc OSS 由来システム辞書（\`assets/sys_dic_ja.bin\`）、\`arm64-v8a\` / \`armeabi-v7a\` 対応
+          - **物理テンキー向け操作**: カスタムハードキー割り当て、入力モード簡易メニューの十字キー操作、自動カーソル移動待機時間設定、キーコードテスト
+          - **UI・アイコン刷新**: Material DayNight（ライト／ダーク切替・ブルー系ハイライト）、ソフトキーボード全ボタンのネイティブ解像度描画、ステータスバー1文字透過アイコン、QWERTY／ミニキー簡易メニュー統一、OS入力方法切替ボタン、Unicode絵文字デフォルト
+          - **ライセンス準拠**: Apache 2.0 / Mozc BSD-3-Clause / NAIST IPAdic / ICOT 全文をアプリ内「HyperWnnについて ＞ オープンソースライセンス」から閲覧可能
+
+          ### インストール方法
+          \`HyperWnn-debug.apk\` をダウンロードして端末へインストールしてください。
+          EOF
+          sed -i 's/^          //' release_notes.md
+
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" HyperWnn-debug.apk --clobber
           else
             gh release create "$TAG" HyperWnn-debug.apk \
               $PRERELEASE_FLAG \
               --title "HyperWnn ${TAG}" \
-              --notes "## HyperWnn ${TAG}
-
-Android 向け日本語入力 IME **HyperWnn**（NicoWnnG / NicoWnn / OpenWnn フォーク）のビルド済み APK です。
-
-### 主な内容
-- **辞書・変換エンジン強化**: Mozc OSS 由来システム辞書（\`assets/sys_dic_ja.bin\`）、\`arm64-v8a\` / \`armeabi-v7a\` 対応
-- **物理テンキー向け操作**: カスタムハードキー割り当て、入力モード簡易メニューの十字キー操作、自動カーソル移動待機時間設定、キーコードテスト
-- **UI・アイコン刷新**: Material DayNight（ライト／ダーク切替・ブルー系ハイライト）、ソフトキーボード全ボタンのネイティブ解像度描画、ステータスバー1文字透過アイコン、QWERTY／ミニキー簡易メニュー統一、OS入力方法切替ボタン、Unicode絵文字デフォルト
-- **ライセンス準拠**: Apache 2.0 / Mozc BSD-3-Clause / NAIST IPAdic / ICOT 全文をアプリ内「HyperWnnについて ＞ オープンソースライセンス」から閲覧可能
-
-### インストール方法
-\`HyperWnn-debug.apk\` をダウンロードして端末へインストールしてください。"
+              --notes-file release_notes.md
           fi
