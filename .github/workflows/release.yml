@@ -1,0 +1,93 @@
+name: Build & Release HyperWnn APK
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag name (e.g. v1.0.0-beta.1)'
+        required: true
+        default: 'v1.0.0-beta.1'
+      prerelease:
+        description: 'Mark as pre-release'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK platform 36 & NDK 26.3
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager "platforms;android-36" "build-tools;35.0.0" "ndk;26.3.11579264"
+
+      - name: Build Debug APK and run unit tests
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDevelopDebug testDevelopDebugUnitTest --no-daemon
+          cp app/build/outputs/apk/develop/debug/app-develop-debug.apk HyperWnn-debug.apk
+          ls -lh HyperWnn-debug.apk
+
+      - name: Upload APK workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HyperWnn-debug-apk
+          path: HyperWnn-debug.apk
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            TAG="${GITHUB_REF_NAME}"
+            PRERELEASE_FLAG=""
+            case "$TAG" in
+              *-alpha*|*-beta*|*-rc*|*-debug*) PRERELEASE_FLAG="--prerelease" ;;
+            esac
+          else
+            TAG="${{ inputs.tag }}"
+            PRERELEASE_FLAG=""
+            if [ "${{ inputs.prerelease }}" = "true" ]; then
+              PRERELEASE_FLAG="--prerelease"
+            fi
+          fi
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" HyperWnn-debug.apk --clobber
+          else
+            gh release create "$TAG" HyperWnn-debug.apk \
+              $PRERELEASE_FLAG \
+              --title "HyperWnn ${TAG}" \
+              --notes "## HyperWnn ${TAG}
+
+Android 向け日本語入力 IME **HyperWnn**（NicoWnnG / NicoWnn / OpenWnn フォーク）のビルド済み APK です。
+
+### 主な内容
+- **辞書・変換エンジン強化**: Mozc OSS 由来システム辞書（\`assets/sys_dic_ja.bin\`）、\`arm64-v8a\` / \`armeabi-v7a\` 対応
+- **物理テンキー向け操作**: カスタムハードキー割り当て、入力モード簡易メニューの十字キー操作、自動カーソル移動待機時間設定、キーコードテスト
+- **UI・アイコン刷新**: Material DayNight（ライト／ダーク切替・ブルー系ハイライト）、ソフトキーボード全ボタンのネイティブ解像度描画、ステータスバー1文字透過アイコン、QWERTY／ミニキー簡易メニュー統一、OS入力方法切替ボタン、Unicode絵文字デフォルト
+- **ライセンス準拠**: Apache 2.0 / Mozc BSD-3-Clause / NAIST IPAdic / ICOT 全文をアプリ内「HyperWnnについて ＞ オープンソースライセンス」から閲覧可能
+
+### インストール方法
+\`HyperWnn-debug.apk\` をダウンロードして端末へインストールしてください。"
+          fi
