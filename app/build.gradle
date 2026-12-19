@@ -3,14 +3,14 @@ plugins {
 }
 
 android {
-    namespace 'net.gorry.android.input.nicownng'
+    namespace 'com.hyperwnn.input'
 
     compileSdk 36
-    // ndkVersion "26.3.11579264"
+    ndkVersion "26.3.11579264"
     // buildToolsVersion "23.0.2"
 
     defaultConfig {
-        applicationId "net.gorry.android.input.nicownng"
+        applicationId "com.hyperwnn.input"
         minSdkVersion 24
         targetSdk 36
         versionCode 202509152
@@ -26,10 +26,6 @@ android {
         }
     }
 
-    androidResources {
-        noCompress 'bin'
-    }
-
     buildTypes {
         release {
             signingConfig null
@@ -39,7 +35,7 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.txt'
         }
         debug {
-            signingConfig null
+            signingConfig signingConfigs.debug
             debuggable true
             minifyEnabled false
             shrinkResources false

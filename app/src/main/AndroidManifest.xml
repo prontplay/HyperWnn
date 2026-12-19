@@ -40,13 +40,14 @@
 
 	<application
 		android:icon="@mipmap/ic_launcher"
-		android:label="nicoWnnG"
-		android:theme="@style/Theme.NicoWnnG.DayNight"
+		android:roundIcon="@mipmap/ic_launcher_round"
+		android:label="HyperWnn"
+		android:theme="@style/Theme.HyperWnn.DayNight"
 		>
 
 		<service
-			android:name=".NicoWnnGJAJP"
-			android:label="nicoWnnG IME"
+			android:name=".HyperWnnJAJP"
+			android:label="HyperWnn"
 			android:permission="android.permission.BIND_INPUT_METHOD"
 			android:exported="true"
 			>
@@ -61,13 +62,13 @@
 				/>
 		</service>
 		<activity
-			android:name=".ActivityNicoWnnGSetting"
-			android:label="@string/preference_ime_setting_app"
+			android:name=".ActivityHyperWnnSetting"
+			android:label="@string/app_launcher_label"
 			android:configChanges="orientation|keyboardHidden"
 			android:exported="true"
 			>
 			<intent-filter
-				android:label="@string/nicownng_title"
+				android:label="@string/app_launcher_label"
 				>
 				<action
 					android:name="android.intent.action.MAIN"
@@ -78,31 +79,31 @@
 			</intent-filter>
 		</activity>
 		<activity
-			android:name="NicoWnnGMain"
-			android:label="@string/nicownng_title"
-			android:theme="@style/Theme.NicoWnnG.DayNight.NoActionBar"
+			android:name="HyperWnnMain"
+			android:label="@string/hyperwnn_title"
+			android:theme="@style/Theme.HyperWnn.DayNight.NoActionBar"
 			android:exported="true"
 			/>
 		<activity
-			android:name="net.gorry.android.input.nicownng.JAJP.UserDictionaryToolsListJAJP"
-			android:theme="@style/Theme.NicoWnnG.DayNight.NoActionBar"
+			android:name="com.hyperwnn.input.JAJP.UserDictionaryToolsListJAJP"
+			android:theme="@style/Theme.HyperWnn.DayNight.NoActionBar"
 			android:exported="true"
 			/>
 		<activity
-			android:name="net.gorry.android.input.nicownng.JAJP.UserDictionaryToolsEditJAJP"
+			android:name="com.hyperwnn.input.JAJP.UserDictionaryToolsEditJAJP"
 			android:label="@string/user_dictionary_edit_words"
-			android:theme="@style/Theme.NicoWnnG.DayNight.NoActionBar"
+			android:theme="@style/Theme.HyperWnn.DayNight.NoActionBar"
 			android:exported="true"
 			/>
 		<activity
-			android:name="net.gorry.android.input.nicownng.EN.UserDictionaryToolsListEN"
-			android:theme="@style/Theme.NicoWnnG.DayNight.NoActionBar"
+			android:name="com.hyperwnn.input.EN.UserDictionaryToolsListEN"
+			android:theme="@style/Theme.HyperWnn.DayNight.NoActionBar"
 			android:exported="true"
 			/>
 		<activity
-			android:name="net.gorry.android.input.nicownng.EN.UserDictionaryToolsEditEN"
+			android:name="com.hyperwnn.input.EN.UserDictionaryToolsEditEN"
 			android:label="@string/user_dictionary_edit_words"
-			android:theme="@style/Theme.NicoWnnG.DayNight.NoActionBar"
+			android:theme="@style/Theme.HyperWnn.DayNight.NoActionBar"
 			android:exported="true"
 			/>
 		<activity
@@ -120,19 +121,19 @@
 		<activity
 		    android:name=".SelectTxtFileActivity"
 		    android:label="@string/user_dictionary_import_textdic"
-			android:theme="@style/Theme.NicoWnnG.DayNight.NoActionBar"
+			android:theme="@style/Theme.HyperWnn.DayNight.NoActionBar"
 			android:exported="true"
 			/>
 		<activity
 		    android:name="KeyCodeTest"
 		    android:windowSoftInputMode="stateVisible|adjustResize"
-			android:theme="@style/Theme.NicoWnnG.DayNight.NoActionBar"
+			android:theme="@style/Theme.HyperWnn.DayNight.NoActionBar"
 			android:exported="true"
 			/>
 		<activity
 		    android:name="UserSymbolEdit"
 			android:configChanges="orientation|keyboardHidden"
-			android:theme="@style/Theme.NicoWnnG.DayNight.NoActionBar"
+			android:theme="@style/Theme.HyperWnn.DayNight.NoActionBar"
 			android:exported="true"
 			/>
 				

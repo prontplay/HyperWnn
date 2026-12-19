@@ -3,74 +3,28 @@
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	xmlns:android="http://schemas.android.com/apk/res/android"
 	>
-	<PreferenceCategory
+	<Preference
+		app:key="pref_sub_other_backup"
 		app:title="@string/pref_group_backup"
+		app:summary="@string/pref_group_backup_summary"
+		app:fragment="com.hyperwnn.input.FragmentSettingXmlScreen"
 		>
-		<net.gorry.android.input.nicownng.ConfigBackupDialog
-			android:key="backup_config"
-			android:title="@string/preference_config_backup_title"
-			android:summary="@string/preference_config_backup_summary"
-			android:dialogMessage="@string/dialog_config_backup_message"
-			android:positiveButtonText="@string/dialog_button_ok"
-			android:negativeButtonText="@string/dialog_button_cancel"
-			/>
-		<net.gorry.android.input.nicownng.ConfigRestoreDialog
-			android:key="restore_config"
-			android:title="@string/preference_config_restore_title"
-			android:summary="@string/preference_config_restore_summary"
-			android:dialogMessage="@string/dialog_config_restore_message"
-			android:positiveButtonText="@string/dialog_button_ok"
-			android:negativeButtonText="@string/dialog_button_cancel"
-			/>
-		<net.gorry.android.input.nicownng.UserSymbolExportDialog
-			android:key="export_usersymbol"
-			android:title="@string/preference_nicownng_export_usersymbol_title"
-			android:summary="@string/preference_nicownng_export_usersymbol_summary"
-			android:dialogMessage="@string/dialog_nicownng_export_usersymbol_message"
-			android:positiveButtonText="@string/dialog_button_ok"
-			android:negativeButtonText="@string/dialog_button_cancel"
-			/>
-		<net.gorry.android.input.nicownng.UserSymbolImportDialog
-			android:key="import_usersymbol"
-			android:title="@string/preference_nicownng_import_usersymbol_title"
-			android:summary="@string/preference_nicownng_import_usersymbol_summary"
-			android:dialogMessage="@string/dialog_nicownng_import_usersymbol_message"
-			android:positiveButtonText="@string/dialog_button_ok"
-			android:negativeButtonText="@string/dialog_button_cancel"
-			/>
-		<net.gorry.android.input.nicownng.UserSymbolInitializeDialog
-			android:key="initialize_usersymbol"
-			android:title="@string/preference_nicownng_initialize_usersymbol_title"
-			android:summary="@string/preference_nicownng_initialize_usersymbol_summary"
-			android:dialogMessage="@string/dialog_nicownng_initialize_usersymbol_message"
-			android:positiveButtonText="@string/dialog_button_ok"
-			android:negativeButtonText="@string/dialog_button_cancel"
-			/>
-	</PreferenceCategory>
+		<extra android:name="xml_name" android:value="pref_ja_other_backup" />
+	</Preference>
 
-	<PreferenceCategory
-		app:title="@string/pref_group_diagnostics"
-		>
-		<Preference
-			app:key="pref_cat_advanced"
-			app:title="@string/pref_cat_advanced_title"
-			app:summary="@string/pref_cat_advanced_summary"
-			app:fragment="net.gorry.android.input.nicownng.FragmentSettingAdvanced"
-			/>
-	</PreferenceCategory>
+	<Preference
+		app:key="pref_cat_advanced"
+		app:title="@string/pref_cat_advanced_title"
+		app:summary="@string/pref_cat_advanced_summary"
+		app:fragment="com.hyperwnn.input.FragmentSettingAdvanced"
+		/>
 
-	<PreferenceCategory
+	<Preference
+		app:key="pref_sub_other_about"
 		app:title="@string/preference_aboutime_menu"
+		app:summary="@string/pref_group_about_summary"
+		app:fragment="com.hyperwnn.input.FragmentSettingXmlScreen"
 		>
-		<Preference
-			app:key="nicownng_help"
-			app:title="@string/nicownng_help_title"
-			app:summary="@string/nicownng_help_summary"
-			/>
-		<Preference
-			app:key="nicownng_version"
-			app:title="@string/nicownng_japanese"
-			app:summary="@string/nicownng_japanese_copyright"
-			/>
-	</PreferenceCategory>
+		<extra android:name="xml_name" android:value="pref_ja_other_about" />
+	</Preference>
 </PreferenceScreen>

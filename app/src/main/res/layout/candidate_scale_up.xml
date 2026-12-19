@@ -37,19 +37,19 @@
      android:layout_height="wrap_content"
      android:gravity="center"
      >
-    <net.gorry.android.input.nicownng.CandidateViewButton
+    <com.hyperwnn.input.CandidateViewButton
        android:id="@+id/candidate_select"
        android:layout_height="fill_parent"
        android:layout_width="wrap_content" 
        android:text="@string/button_candidate_select"
        />
-    <net.gorry.android.input.nicownng.CandidateViewButton
+    <com.hyperwnn.input.CandidateViewButton
        android:id="@+id/candidate_delete"
        android:layout_height="fill_parent"
        android:layout_width="wrap_content" 
        android:text="@string/button_candidate_delete"
        />
-    <net.gorry.android.input.nicownng.CandidateViewButton
+    <com.hyperwnn.input.CandidateViewButton
        android:id="@+id/candidate_cancel"
        android:layout_height="fill_parent"
        android:layout_width="wrap_content" 

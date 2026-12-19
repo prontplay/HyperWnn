@@ -42,6 +42,10 @@
     <color name="ime_preview_stroke">#5F6368</color>
     <color name="ime_preview_text">#FFFFFF</color>
     <color name="ime_icon_secondary">#C4C7C5</color>
+    <color name="ime_mode_active">#8AB4F8</color>
+    <color name="ime_mode_inactive">#70757F</color>
+    <color name="ime_popup_bg">#202227</color>
+    <color name="ime_popup_stroke">#3C4048</color>
 
     <!-- Candidate Bar (Dark, high-contrast Blue highlight with bright stroke) -->
     <color name="candidate_head">#2F3238</color>

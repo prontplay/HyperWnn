@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Copyright (C) 2008,2009  OMRON SOFTWARE Co., Ltd.
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+        http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+  -->
+<PreferenceScreen
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	>
+	<Preference
+		app:key="select_input_method"
+		app:title="@string/preference_select_input_method_title"
+		app:summary="@string/preference_select_input_method_summary"
+		app:persistent="false"
+		/>
+
+	<Preference
+		app:key="pref_cat_input"
+		app:title="@string/pref_cat_input_title"
+		app:summary="@string/pref_cat_input_summary"
+		app:fragment="com.hyperwnn.input.FragmentSettingInput"
+		/>
+
+	<Preference
+		app:key="pref_cat_keys"
+		app:title="@string/pref_cat_keys_title"
+		app:summary="@string/pref_cat_keys_summary"
+		app:fragment="com.hyperwnn.input.FragmentSettingKeys"
+		/>
+
+	<Preference
+		app:key="pref_cat_appearance"
+		app:title="@string/pref_cat_appearance_title"
+		app:summary="@string/pref_cat_appearance_summary"
+		app:fragment="com.hyperwnn.input.FragmentSettingAppearance"
+		/>
+
+	<Preference
+		app:key="pref_cat_dictionary"
+		app:title="@string/pref_cat_dictionary_title"
+		app:summary="@string/pref_cat_dictionary_summary"
+		app:fragment="com.hyperwnn.input.FragmentSettingDictionary"
+		/>
+
+	<Preference
+		app:key="pref_cat_other"
+		app:title="@string/pref_cat_other_title"
+		app:summary="@string/pref_cat_other_summary"
+		app:fragment="com.hyperwnn.input.FragmentSettingOther"
+		/>
+</PreferenceScreen>

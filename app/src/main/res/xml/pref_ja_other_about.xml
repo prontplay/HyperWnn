@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	>
+	<Preference
+		app:key="hyperwnn_version"
+		app:title="@string/hyperwnn_japanese"
+		app:summary="@string/hyperwnn_japanese_copyright"
+		/>
+	<Preference
+		app:key="open_source_licenses"
+		app:title="@string/preference_open_source_licenses_title"
+		app:summary="@string/preference_open_source_licenses_summary"
+		/>
+</PreferenceScreen>

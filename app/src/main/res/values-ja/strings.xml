@@ -17,10 +17,10 @@
 <resources>
   <!-- common part -->
   <!-- Engine -->
-  <string name="nicownng_system_dictionary_japanese">/data/data/net.gorry.android.input.nicownng/lib/libWnnJpnDic.so</string>
-  <string name="nicownng_writable_dictionary_japanese">/data/data/net.gorry.android.input.nicownng/writableJAJP.dic</string>
-  <string name="nicownng_system_dictionary_english">/data/data/net.gorry.android.input.nicownng/lib/libWnnEngDic.so</string>
-  <string name="nicownng_writable_dictionary_english">/data/data/net.gorry.android.input.nicownng/writableEN.dic</string>
+  <string name="hyperwnn_system_dictionary_japanese">/data/data/com.hyperwnn.input/lib/libWnnJpnDic.so</string>
+  <string name="hyperwnn_writable_dictionary_japanese">/data/data/com.hyperwnn.input/writableJAJP.dic</string>
+  <string name="hyperwnn_system_dictionary_english">/data/data/com.hyperwnn.input/lib/libWnnEngDic.so</string>
+  <string name="hyperwnn_writable_dictionary_english">/data/data/com.hyperwnn.input/writableEN.dic</string>
 
     <!-- Preferences -->
     <string name="preference_ime_setting_app">設定</string>
@@ -92,7 +92,7 @@
     <string name="preference_input_learning_title">候補学習</string>
     <string name="preference_input_learning_summary">変換で確定した語句を学習します</string>
 
-    <string name="preference_aboutime_menu">IMEについて</string>
+    <string name="preference_aboutime_menu">HyperWnnについて</string>
 
     <string name="preference_dictionary_menu">辞書</string>
     <string name="preference_dictionary_menu_ja">日本語ユーザー辞書</string>
@@ -113,64 +113,64 @@
     <string name="preference_user_dictionary_clear_user_title">ユーザー辞書全消去</string>
     <string name="preference_user_dictionary_clear_user_summary">ユーザー辞書の内容をすべて消去します</string>
 
-    <string name="preference_nicownng_menu">詳細なキーボード設定</string>
-    <string name="preference_nicownng_menu_summary_ja_portrait">縦画面モードのキーボード設定をします</string>
-    <string name="preference_nicownng_menu_summary_ja_landscape">横画面モードのキーボード設定をします</string>
-    <string name="preference_nicownng_different_pl_title">縦／横画面で個別の詳細設定を行う</string>
-    <string name="preference_nicownng_different_pl_summary">設定画面を縦画面で開くと縦用、横画面で開くと横用の設定ができます</string>
-    <string name="preference_nicownng_category_onhardkey">ハードキー接続時のみの設定</string>
-    <string name="preference_nicownng_change_onhardkey_title">ハードキー接続時のみ設定を変更する</string>
-    <string name="preference_nicownng_change_onhardkey_summary">以下の設定は、ハードキー接続時のみ有効となります</string>
-    <string name="preference_nicownng_change_kana_12key">かな文字を12キーで入力する</string>
-    <string name="preference_nicownng_change_kana_12key_summary_ja">かな文字を入力するときの初期配列を12キーにします</string>
-    <string name="preference_nicownng_change_alphanum_12key">英字モードで12キーで入力する</string>
-    <string name="preference_nicownng_change_alphanum_12key_summary_ja">英字を入力するときの初期配列を12キーにします</string>
-    <string name="preference_nicownng_change_num_12key">数字モードで12キーで入力する</string>
-    <string name="preference_nicownng_change_num_12key_summary_ja">数字を入力するときの初期配列を12キーにします</string>
-    <string name="preference_nicownng_change_noalpha_qwerty">英字モードを使用しない</string>
-    <string name="preference_nicownng_change_noalpha_summary_ja">文字種（あＡ１）切り替えで\"Ａ\"をスキップします</string>
-    <string name="preference_nicownng_change_nonumber_qwerty">数字モードを使用しない</string>
-    <string name="preference_nicownng_change_nonumber_summary_ja">文字種（あＡ１）切り替えで\"１\"をスキップします</string>
-    <string name="preference_nicownng_change_alphamode">英大文字で入力</string>
-    <string name="preference_nicownng_change_alphamode_summary_ja">ニコタッチ入力・ベル入力・２タッチ入力での英字入力が大文字になります</string>
-    <string name="preference_nicownng_is_skip_space">英語変換時スペース</string>
-    <string name="preference_nicownng_is_skip_space_summary_ja">英語予測変換で入力された単語のあとにスペースを挿入します</string>
-    <string name="preference_nicownng_is_flipscreen">第２キー非表示</string>
-    <string name="preference_nicownng_is_flipscreen_summary_ja">ニコタッチ入力・ベル入力・２タッチ入力で第１キーを入力したあと、表示を切り替えません ※ニコ２では常に切り替わります）</string>
-    <string name="preference_nicownng_is_nospace">候補表示の下を空ける</string>
-    <string name="preference_nicownng_is_nospace_summary_ja">変換候補表示部を操作しやすくするためにスペースをとります</string>
-	<string name="preference_nicownng_space_below_keyboard_title">キーボードの下を空ける</string>
-	<string name="preference_nicownng_space_below_keyboard_summary">下辺のキーを操作しやすくするためにスペースをとります</string>
-    <string name="preference_nicownng_hidden_softkeyboard">ソフトキーボードの表示制御</string>
-    <string name="preference_nicownng_hidden_softkeyboard_summary_ja">ソフトキーボードを表示するかどうかを指定します</string>
-    <string name="preference_nicownng_tsu_du_ltu">「つ/づ/っ」の順に表示</string>
-    <string name="preference_nicownng_tsu_du_ltu_summary_ja">[濁点・小文字化]キーで「つ」の次に「づ」を表示します。OFFにすると「つ/っ/づ」の順に表示します</string>
-    <string name="preference_nicownng_kana12_space_zen">全角モードで全角スペース入力</string>
-    <string name="preference_nicownng_kana12_space_zen_summary_ja">全角文字を入力するモードのとき、空白文字を全角で入力します</string>
-    <string name="preference_nicownng_qwerty_space_zen">全角モードで全角スペース入力</string>
-    <string name="preference_nicownng_qwerty_space_zen_summary_ja">全角文字を入力するモードのとき、空白文字を全角で入力します</string>
-    <string name="preference_nicownng_12key_english_predict_title">英語予測変換</string>
-    <string name="preference_nicownng_12key_english_predict_summary">半角英字入力モードのとき、英語予測変換を行います</string>
-    <string name="preference_nicownng_qwerty_english_predict_title">英語予測変換</string>
-    <string name="preference_nicownng_qwerty_english_predict_summary">半角英字入力モードのとき、英語予測変換を行います</string>
+    <string name="preference_hyperwnn_menu">詳細なキーボード設定</string>
+    <string name="preference_hyperwnn_menu_summary_ja_portrait">縦画面モードのキーボード設定をします</string>
+    <string name="preference_hyperwnn_menu_summary_ja_landscape">横画面モードのキーボード設定をします</string>
+    <string name="preference_hyperwnn_different_pl_title">縦／横画面で個別の詳細設定を行う</string>
+    <string name="preference_hyperwnn_different_pl_summary">設定画面を縦画面で開くと縦用、横画面で開くと横用の設定ができます</string>
+    <string name="preference_hyperwnn_category_onhardkey">ハードキー接続時のみの設定</string>
+    <string name="preference_hyperwnn_change_onhardkey_title">ハードキー接続時のみ設定を変更する</string>
+    <string name="preference_hyperwnn_change_onhardkey_summary">以下の設定は、ハードキー接続時のみ有効となります</string>
+    <string name="preference_hyperwnn_change_kana_12key">かな文字を12キーで入力する</string>
+    <string name="preference_hyperwnn_change_kana_12key_summary_ja">かな文字を入力するときの初期配列を12キーにします</string>
+    <string name="preference_hyperwnn_change_alphanum_12key">英字モードで12キーで入力する</string>
+    <string name="preference_hyperwnn_change_alphanum_12key_summary_ja">英字を入力するときの初期配列を12キーにします</string>
+    <string name="preference_hyperwnn_change_num_12key">数字モードで12キーで入力する</string>
+    <string name="preference_hyperwnn_change_num_12key_summary_ja">数字を入力するときの初期配列を12キーにします</string>
+    <string name="preference_hyperwnn_change_noalpha_qwerty">英字モードを使用しない</string>
+    <string name="preference_hyperwnn_change_noalpha_summary_ja">文字種（あＡ１）切り替えで\"Ａ\"をスキップします</string>
+    <string name="preference_hyperwnn_change_nonumber_qwerty">数字モードを使用しない</string>
+    <string name="preference_hyperwnn_change_nonumber_summary_ja">文字種（あＡ１）切り替えで\"１\"をスキップします</string>
+    <string name="preference_hyperwnn_change_alphamode">英大文字で入力</string>
+    <string name="preference_hyperwnn_change_alphamode_summary_ja">ニコタッチ入力・ベル入力・２タッチ入力での英字入力が大文字になります</string>
+    <string name="preference_hyperwnn_is_skip_space">英語変換時スペース</string>
+    <string name="preference_hyperwnn_is_skip_space_summary_ja">英語予測変換で入力された単語のあとにスペースを挿入します</string>
+    <string name="preference_hyperwnn_is_flipscreen">第２キー非表示</string>
+    <string name="preference_hyperwnn_is_flipscreen_summary_ja">ニコタッチ入力・ベル入力・２タッチ入力で第１キーを入力したあと、表示を切り替えません ※ニコ２では常に切り替わります）</string>
+    <string name="preference_hyperwnn_is_nospace">候補表示の下を空ける</string>
+    <string name="preference_hyperwnn_is_nospace_summary_ja">変換候補表示部を操作しやすくするためにスペースをとります</string>
+	<string name="preference_hyperwnn_space_below_keyboard_title">キーボードの下を空ける</string>
+	<string name="preference_hyperwnn_space_below_keyboard_summary">下辺のキーを操作しやすくするためにスペースをとります</string>
+    <string name="preference_hyperwnn_hidden_softkeyboard">ソフトキーボードの表示制御</string>
+    <string name="preference_hyperwnn_hidden_softkeyboard_summary_ja">ソフトキーボードを表示するかどうかを指定します</string>
+    <string name="preference_hyperwnn_tsu_du_ltu">「つ/づ/っ」の順に表示</string>
+    <string name="preference_hyperwnn_tsu_du_ltu_summary_ja">[濁点・小文字化]キーで「つ」の次に「づ」を表示します。OFFにすると「つ/っ/づ」の順に表示します</string>
+    <string name="preference_hyperwnn_kana12_space_zen">全角モードで全角スペース入力</string>
+    <string name="preference_hyperwnn_kana12_space_zen_summary_ja">全角文字を入力するモードのとき、空白文字を全角で入力します</string>
+    <string name="preference_hyperwnn_qwerty_space_zen">全角モードで全角スペース入力</string>
+    <string name="preference_hyperwnn_qwerty_space_zen_summary_ja">全角文字を入力するモードのとき、空白文字を全角で入力します</string>
+    <string name="preference_hyperwnn_12key_english_predict_title">英語予測変換</string>
+    <string name="preference_hyperwnn_12key_english_predict_summary">半角英字入力モードのとき、英語予測変換を行います</string>
+    <string name="preference_hyperwnn_qwerty_english_predict_title">英語予測変換</string>
+    <string name="preference_hyperwnn_qwerty_english_predict_summary">半角英字入力モードのとき、英語予測変換を行います</string>
 
-    <string name="preference_nicownng_import_usersymbol_title">[@!?]キー登録読み込み</string>
-    <string name="preference_nicownng_import_usersymbol_summary">外部へ書き出したユーザーシンボルファイル（[@!?]キーの登録内容）を読み込みます。</string>
-    <string name="dialog_nicownng_import_usersymbol_message">外部へ書き出したユーザーシンボルファイル（[@!?]キーの登録内容）を読み込んで復元します。\n次のダイアログで、読み出し先フォルダを指定してください。</string>
-    <string name="dialog_nicownng_import_usersymbol_message_api28">外部へ書き出したユーザーシンボルファイル（[@!?]キーの登録内容）を以下から読み込んで復元します。\nDocuments/nicoWnnG</string>
-    <string name="preference_nicownng_import_usersymbol_success">[@!?]キー登録読み込みを行いました。</string>
-    <string name="preference_nicownng_import_usersymbol_failed">[@!?]キー登録読み込みに失敗しました。</string>
-    <string name="preference_nicownng_export_usersymbol_title">[@!?]キー登録書き出し</string>
-    <string name="preference_nicownng_export_usersymbol_summary">ユーザーシンボルファイル（[@!?]キーの登録内容）を外部へ書き出します。</string>
-    <string name="dialog_nicownng_export_usersymbol_message">ユーザーシンボルファイル（[@!?]キーの登録内容）を外部へ書き出します。次のダイアログで、保存先フォルダを指定してください。\nまだ保存先を作成していない場合は、ルートフォルダに「nicoWnnG」を作成して、それを指定することをおすすめします。</string>
-    <string name="dialog_nicownng_export_usersymbol_message_api28">ユーザーシンボルファイル（[@!?]キーの登録内容）を以下へ書き出します。\nDocuments/nicoWnnG</string>
-    <string name="preference_nicownng_export_usersymbol_success">[@!?]キー登録書き出しを行いました。</string>
-    <string name="preference_nicownng_export_usersymbol_failed">[@!?]キー登録書き出しに失敗しました。</string>
-    <string name="preference_nicownng_initialize_usersymbol_title">[@!?]キー登録内容初期化</string>
-    <string name="preference_nicownng_initialize_usersymbol_summary">[@!?]キーの登録内容を初期化します。</string>
-    <string name="dialog_nicownng_initialize_usersymbol_message">[@!?]キーの登録内容を初期化します。</string>
-    <string name="preference_nicownng_initialize_usersymbol_success">[@!?]キーの登録内容を初期化しました。</string>
-    <string name="preference_nicownng_initialize_usersymbol_failed">[@!?]キーの登録内容の初期化に失敗しました</string>
+    <string name="preference_hyperwnn_import_usersymbol_title">[@!?]キー登録読み込み</string>
+    <string name="preference_hyperwnn_import_usersymbol_summary">外部へ書き出したユーザーシンボルファイル（[@!?]キーの登録内容）を読み込みます。</string>
+    <string name="dialog_hyperwnn_import_usersymbol_message">外部へ書き出したユーザーシンボルファイル（[@!?]キーの登録内容）を読み込んで復元します。\n次のダイアログで、読み出し先フォルダを指定してください。</string>
+    <string name="dialog_hyperwnn_import_usersymbol_message_api28">外部へ書き出したユーザーシンボルファイル（[@!?]キーの登録内容）を以下から読み込んで復元します。\nDocuments/HyperWnn</string>
+    <string name="preference_hyperwnn_import_usersymbol_success">[@!?]キー登録読み込みを行いました。</string>
+    <string name="preference_hyperwnn_import_usersymbol_failed">[@!?]キー登録読み込みに失敗しました。</string>
+    <string name="preference_hyperwnn_export_usersymbol_title">[@!?]キー登録書き出し</string>
+    <string name="preference_hyperwnn_export_usersymbol_summary">ユーザーシンボルファイル（[@!?]キーの登録内容）を外部へ書き出します。</string>
+    <string name="dialog_hyperwnn_export_usersymbol_message">ユーザーシンボルファイル（[@!?]キーの登録内容）を外部へ書き出します。次のダイアログで、保存先フォルダを指定してください。\nまだ保存先を作成していない場合は、ルートフォルダに「HyperWnn」を作成して、それを指定することをおすすめします。</string>
+    <string name="dialog_hyperwnn_export_usersymbol_message_api28">ユーザーシンボルファイル（[@!?]キーの登録内容）を以下へ書き出します。\nDocuments/HyperWnn</string>
+    <string name="preference_hyperwnn_export_usersymbol_success">[@!?]キー登録書き出しを行いました。</string>
+    <string name="preference_hyperwnn_export_usersymbol_failed">[@!?]キー登録書き出しに失敗しました。</string>
+    <string name="preference_hyperwnn_initialize_usersymbol_title">[@!?]キー登録内容初期化</string>
+    <string name="preference_hyperwnn_initialize_usersymbol_summary">[@!?]キーの登録内容を初期化します。</string>
+    <string name="dialog_hyperwnn_initialize_usersymbol_message">[@!?]キーの登録内容を初期化します。</string>
+    <string name="preference_hyperwnn_initialize_usersymbol_success">[@!?]キーの登録内容を初期化しました。</string>
+    <string name="preference_hyperwnn_initialize_usersymbol_failed">[@!?]キーの登録内容の初期化に失敗しました</string>
     <string name="toast_setusersymboldictionary_waitload">ユーザーシンボルファイル（[@!?]キーの登録内容）の読み込みに時間がかかっています。しばらくお待ちください</string>
     <string name="toast_setusersymboldictionary_nodata">このキーボードにはユーザーシンボルがありません</string>
     <string name="toast_setusersymboldictionary_broken">[@!?]キーの登録内容が壊れている可能性があります。「[@!?]キー登録内容初期化」をしてください</string>
@@ -200,15 +200,15 @@
     <string name="preference_cutpasteaction_byime_2">[Alt]=しない、[Ctrl]=する</string>
     <string name="preference_cutpasteaction_byime_3">[Alt]=する、[Ctrl]=する</string>
 
-    <string name="preference_nicownng_is_flick">フリックモード</string>
-    <string name="preference_nicownng_is_flick_dialog">モード選択</string>
-    <string name="preference_nicownng_is_flick_summary_ja">フリックのモードを選びます</string>
+    <string name="preference_hyperwnn_is_flick">フリックモード</string>
+    <string name="preference_hyperwnn_is_flick_dialog">モード選択</string>
+    <string name="preference_hyperwnn_is_flick_summary_ja">フリックのモードを選びます</string>
 	<string name="toast_2touch_is_not_flickable">[２タッチ入力]ではフリック入力は行えません。</string>
     <string name="preference_flick_none">フリック無効（タッチのみ）</string>
     <string name="preference_flick_1stroke">フリック有効</string>
     <string name="preference_flick_nicostroke">フリック・タッチとも有効</string>
-    <string name="preference_nicownng_flick_guide">フリックガイド</string>
-    <string name="preference_nicownng_flick_guide_summary_ja">フリックガイド付キーボードを表示します。</string>
+    <string name="preference_hyperwnn_flick_guide">フリックガイド</string>
+    <string name="preference_hyperwnn_flick_guide_summary_ja">フリックガイド付キーボードを表示します。</string>
     
     <string name="preference_nico_candidate_vertical">候補表示を縦並びにする</string>
     <string name="preference_nico_candidate_vertical_summary_ja">変換候補表示の並べ方を変更します</string>
@@ -296,14 +296,14 @@
     <string name="preference_qwerty_kana_mode_7">ローマ字（ミニ横）</string>
     <string name="preference_qwerty_kana_mode_8">ローマ字（コンパクト）</string>
 
-    <string name="preference_nicownng_category_keyboard">キーボード</string>
-    <string name="preference_nicownng_category_qwerty">QWERTY配列の設定</string>
-    <string name="preference_nicownng_category_12key">12キー配列の設定</string>
-    <string name="preference_nicownng_category_input">入力</string>
-    <string name="preference_nicownng_category_flick">フリック</string>
-    <string name="preference_nicownng_category_view_key">キー表示</string>
-    <string name="preference_nicownng_category_operate_key">キー操作</string>
-    <string name="preference_nicownng_category_view_candidate">候補表示</string>
+    <string name="preference_hyperwnn_category_keyboard">キーボード</string>
+    <string name="preference_hyperwnn_category_qwerty">QWERTY配列の設定</string>
+    <string name="preference_hyperwnn_category_12key">12キー配列の設定</string>
+    <string name="preference_hyperwnn_category_input">入力</string>
+    <string name="preference_hyperwnn_category_flick">フリック</string>
+    <string name="preference_hyperwnn_category_view_key">キー表示</string>
+    <string name="preference_hyperwnn_category_operate_key">キー操作</string>
+    <string name="preference_hyperwnn_category_view_candidate">候補表示</string>
 
     <string name="preference_can_flick_arrow_key_title">矢印キーのフリック</string>
     <string name="preference_can_flick_arrow_key_summary_ja">矢印キーをフリックすると、その方向にカーソルが移動します。</string>
@@ -321,15 +321,15 @@
 	<string name="preference_config_menu">設定の保存と復元</string>
 	<string name="preference_config_backup_title">設定の書き出し</string>
 	<string name="preference_config_backup_summary">各種設定を外部へ書き出します。</string>
-	<string name="dialog_config_backup_message">各種設定を外部へ書き出します。\n次のダイアログで、保存先フォルダを指定してください。\nまだ保存先を作成していない場合は、ルートフォルダに「nicoWnnG」を作成して、それを指定することをおすすめします。</string>
-	<string name="dialog_config_backup_message_api28">各種設定を以下へ書き出します。\nDocuments/nicoWnnG/</string>
+	<string name="dialog_config_backup_message">各種設定を外部へ書き出します。\n次のダイアログで、保存先フォルダを指定してください。\nまだ保存先を作成していない場合は、ルートフォルダに「HyperWnn」を作成して、それを指定することをおすすめします。</string>
+	<string name="dialog_config_backup_message_api28">各種設定を以下へ書き出します。\nDocuments/HyperWnn/</string>
 	<string name="toast_config_backup_success">設定の書き出しが完了しました。</string>
 	<string name="toast_config_backup_failed">設定の書き出しに失敗しました。</string>
 
 	<string name="preference_config_restore_title">設定の読み込み</string>
 	<string name="preference_config_restore_summary">外部へ書き出した各種設定を読み込んで復元します。</string>
 	<string name="dialog_config_restore_message">外部へ書き出した各種設定ファイルを読み込んで復元します。\n次のダイアログで、読み出し先フォルダを指定してください。</string>
-	<string name="dialog_config_restore_message_api28">各種設定ファイルを以下から読み込んで復元します。\nDocuments/nicoWnnG</string>
+	<string name="dialog_config_restore_message_api28">各種設定ファイルを以下から読み込んで復元します。\nDocuments/HyperWnn</string>
 	<string name="toast_config_restore_success">設定の読み込みが完了しました。</string>
 	<string name="toast_config_restore_failed">設定の読み込みに失敗しました。</string>
 
@@ -365,8 +365,8 @@
 	<string name="preference_category_qwerty_display">表示</string>
 	<string name="preference_category_qwerty_input">入力</string>
 
-	<string name="nicownng_help_title">ヘルプ</string>
-	<string name="nicownng_help_summary">「nicoWnnG IMEの説明と設定」画面を表示します。</string>
+	<string name="hyperwnn_help_title">ヘルプ</string>
+	<string name="hyperwnn_help_summary">「HyperWnnの説明と設定」画面を表示します。</string>
 
 	<string name="preference_subten_12key_mode_title">ミニモードの配列</string>
 	<string name="preference_subten_12key_mode_summary">ハードキー用ミニモードで使用するキーボードの配列を選びます。</string>
@@ -406,12 +406,12 @@
         
     <string name="dialog_title_dic_message_doing">作業中</string>
     <string name="dialog_import_dic_message">外部へ書き出したユーザー辞書を読み込んで復元します。\n次のダイアログで、読み出し先フォルダを指定してください。</string>
-    <string name="dialog_import_dic_message_api28">書き出したユーザー辞書を以下から読み込んで復元します。\nDocuments/nicoWnnG</string>
+    <string name="dialog_import_dic_message_api28">書き出したユーザー辞書を以下から読み込んで復元します。\nDocuments/HyperWnn</string>
     <string name="dialog_import_dic_message_doing">ユーザー辞書を復元しています……</string>
     <string name="dialog_import_dic_message_done">ユーザー辞書を復元しました。</string>
     <string name="dialog_import_dic_message_failed">ユーザー辞書の復元に失敗しました。</string>
-    <string name="dialog_export_dic_message">ユーザー辞書を書き出します。次のダイアログで、保存先フォルダを指定してください。\nまだ保存先を作成していない場合は、ルートフォルダに「nicoWnnG」を作成して、それを指定することをおすすめします。</string>
-    <string name="dialog_export_dic_message_api28">ユーザー辞書を以下へ書き出します。\nDocuments/nicoWnnG/</string>
+    <string name="dialog_export_dic_message">ユーザー辞書を書き出します。次のダイアログで、保存先フォルダを指定してください。\nまだ保存先を作成していない場合は、ルートフォルダに「HyperWnn」を作成して、それを指定することをおすすめします。</string>
+    <string name="dialog_export_dic_message_api28">ユーザー辞書を以下へ書き出します。\nDocuments/HyperWnn/</string>
     <string name="dialog_export_dic_message_doing">ユーザー辞書をファイルへ保存しています……</string>
     <string name="dialog_export_dic_message_done">ユーザー辞書をファイルへ保存しました。</string>
     <string name="dialog_export_dic_message_failed">ユーザー辞書の保存に失敗しました。</string>
@@ -449,30 +449,32 @@
   <string name="user_dictionary_prev_button">&#160;&#160;≪&#160;&#160;</string>
   <string name="user_dictionary_next_button">&#160;&#160;≫&#160;&#160;</string>
 
-    <string name="preference_nicownng_fullscreen">フルスクリーンモード</string>
-    <string name="preference_nicownng_fullscreen_summary_ja">横画面でソフトキーボードを表示するとき、全画面を占有します</string>
+    <string name="preference_hyperwnn_fullscreen">フルスクリーンモード</string>
+    <string name="preference_hyperwnn_fullscreen_summary_ja">横画面でソフトキーボードを表示するとき、全画面を占有します</string>
 
     <string name="preference_key_userkeysound_title">外部キー操作音を使う</string>
     <string name="preference_key_userkeysound_summary">外部から読み込んだキー操作音を使うときONにします</string>
-    <string name="preference_nicownng_import_userkeysound_title">キー操作音読み込み</string>
-    <string name="preference_nicownng_import_userkeysound_summary">外部からキー操作音（oggファイル）を読み込みます。</string>
-    <string name="dialog_nicownng_import_userkeysound_message">外部からキー操作音（oggファイル）を読み込みます。\n次のダイアログで、読み込むoggファイルを指定してください。</string>
-    <string name="preference_nicownng_import_userkeysound_success">キー操作音読み込みを行いました。</string>
-    <string name="preference_nicownng_import_userkeysound_failed">キー操作音読み込みに失敗しました。</string>
+    <string name="preference_hyperwnn_import_userkeysound_title">キー操作音読み込み</string>
+    <string name="preference_hyperwnn_import_userkeysound_summary">外部からキー操作音（oggファイル）を読み込みます。</string>
+    <string name="dialog_hyperwnn_import_userkeysound_message">外部からキー操作音（oggファイル）を読み込みます。\n次のダイアログで、読み込むoggファイルを指定してください。</string>
+    <string name="preference_hyperwnn_import_userkeysound_success">キー操作音読み込みを行いました。</string>
+    <string name="preference_hyperwnn_import_userkeysound_failed">キー操作音読み込みに失敗しました。</string>
 
   <!-- IME dependency -->
     <!-- OpenWnn English -->
-    <string name="nicownng_english_copyright">OpenWnn Ver.1.3.1/NicoWnn Ver.1.3.0/NicoWnnG Ver.2025.0915.2\nオムロン ソフトウェア(株)/hiroshica/GORRY</string>
-    <string name="nicownng_english">nicoWnnG English</string>
-    <string name="nicownng_english_system_dictionary">/data/data/net.gorry.android.input.nicownng/lib/libWnnEngDic.so</string>
-    <string name="nicownng_english_writable_dictionary">/data/data/net.gorry.android.input.nicownng/writableEN.dic</string>
+    <string name="hyperwnn_english_copyright">HyperWnn (Forked from NicoWnnG)\nOpenWnn Ver.1.3.1 / NicoWnn Ver.1.3.0 / NicoWnnG Ver.2025.0915.2\nオムロン ソフトウェア(株) / hiroshica / GORRY\nApache License 2.0</string>
+    <string name="hyperwnn_english">HyperWnn English</string>
+    <string name="hyperwnn_english_system_dictionary">/data/data/com.hyperwnn.input/lib/libhyperWnnEngDic.so</string>
+    <string name="hyperwnn_english_writable_dictionary">/data/data/com.hyperwnn.input/writableEN.dic</string>
     <string name="en_word_separators">.,;:!?</string>
 
-    <!-- OpenWnn Japanese -->
-    <string name="nicownng_japanese_copyright">OpenWnn Ver.1.3.1/NicoWnn Ver.1.3.0/NicoWnnG Ver.2025.0915.2\nオムロン ソフトウェア(株)/hiroshica/GORRY</string>
-    <string name="nicownng_japanese">nicoWnnG IME</string>
-    <string name="openwnn_japanese_system_dictionary">/data/data/net.gorry.android.input.nicownng/lib/libWnnJpnDic.so</string>
-    <string name="nicownng_japanese_writable_dictionary">/data/data/net.gorry.android.input.nicownng/writableJAJP.dic</string>
+    <!-- HyperWnn Japanese (Forked from NicoWnnG / OpenWnn) -->
+    <string name="hyperwnn_japanese_copyright">HyperWnn (Forked from NicoWnnG)\nNicoWnnG（GORRY氏）・NicoWnn（hiroshica氏）・OpenWnn（オムロン ソフトウェア(株) / Google Inc.）をベースにフォーク・改良された日本語入力アプリです。\n辞書データには Mozc オープンソース辞書（Google Inc., BSD-3-Clause）、IPAdic（奈良先端科学技術大学院大学 NAIST）、ICOT Free Software、沖縄辞書を使用しています。\nApache License 2.0</string>
+    <string name="preference_open_source_licenses_title">オープンソースライセンス</string>
+    <string name="preference_open_source_licenses_summary">Apache 2.0 / Mozc (BSD-3-Clause) / NAIST IPAdic / ICOT のライセンス全文・免責条項を表示</string>
+    <string name="hyperwnn_japanese">HyperWnn</string>
+    <string name="openwnn_japanese_system_dictionary">/data/data/com.hyperwnn.input/lib/libhyperWnnJpnDic.so</string>
+    <string name="hyperwnn_japanese_writable_dictionary">/data/data/com.hyperwnn.input/writableJAJP.dic</string>
 
   <!-- Candidate Delete -->
       <string name="button_candidate_select">選　択</string>
@@ -923,19 +925,19 @@
     <string name="js2java_accepted_easy_phone">スマートフォン用の設定をしました。</string>
     <string name="js2java_accepted_easy_tablet">タブレット用の設定をしました。</string>
     <string name="js2java_error_languagesetting">[言語とキーボードの設定]を開けません。</string>
-    <string name="js2java_error_config">[nicoWnnGの設定]を開けません。</string>
+    <string name="js2java_error_config">[HyperWnnの設定]を開けません。</string>
 
     <string name="mushroom_error_notfound">マッシュルームプラグインがありません。</string>
     <string name="mushroom_dialog_select_title">マッシュルームの選択</string>
 
     <!-- main message -->
-    <string name="nicownng_title"><b>nicoWnnG</b></string>
+    <string name="hyperwnn_title"><b>HyperWnn</b></string>
 
     <string name="emoji_license">TypePad 絵文字アイコン画像 by Six Apart Ltd is licensed under a Creative Commons 表示 2.1 日本 License. Permissions beyond the scope of this license may be available at http://start.typepad.jp/typecast/.</string>
 
 	<string name="dialog_usersymbol_edit_title">ユーザーシンボルの編集</string>
-	<string name="preference_nicownng_edit_usersymbol_title">[@!?]キー登録内容編集</string>
-	<string name="preference_nicownng_edit_usersymbol_summary">[@!?]キーで入力できるユーザーシンボルを編集します</string>
+	<string name="preference_hyperwnn_edit_usersymbol_title">[@!?]キー登録内容編集</string>
+	<string name="preference_hyperwnn_edit_usersymbol_summary">[@!?]キーで入力できるユーザーシンボルを編集します</string>
 	<string name="usersymbol_edit_inputmode">入力モード</string>
 	<string name="usersymbol_edit_additem">追加</string>
 	<string name="usersymbol_edit_delitem">削除</string>
@@ -965,8 +967,6 @@
 
 	<!-- カスタムハードキー割り当て -->
 	<string name="preference_custom_hardkey_category">カスタムハードキー割り当て</string>
-	<string name="preference_custom_hardkey_star_long_enter_title">[*] 長押し → 決定 (Enter)</string>
-	<string name="preference_custom_hardkey_star_long_enter_summary">キーボード表示中に物理 [*] キーを長押しすると Enter を送信します</string>
 	<string name="preference_custom_hardkey_back_short_del_title">[戻る] 短押し → クリア / 1文字削除 (Del)</string>
 	<string name="preference_custom_hardkey_back_short_del_summary">キーボード表示中に物理 [戻る] キー短押しで文字削除します（長押しで通常の戻る）</string>
 	<string name="preference_custom_hardkey_menu_short_mode_title">[メニュー] 短押し → 文字種切替</string>
@@ -1009,6 +1009,42 @@
 	<string name="preference_app_theme_mode_system">システム設定に従う（推奨）</string>
 	<string name="preference_app_theme_mode_light">ライト</string>
 	<string name="preference_app_theme_mode_dark">ダーク</string>
+
+	<!-- ランチャー名 ＆ IME有効化ガイド -->
+	<string name="app_launcher_label">HyperWnn</string>
+	<string name="preference_enable_input_method_title">キーボードを有効にする</string>
+	<string name="preference_enable_input_method_summary">現在無効です。タップしてOS設定で「HyperWnn」をONにしてください</string>
+	<string name="preference_select_input_method_summary_enabled">有効化済みです。タップして現在使う文字入力（IME）を切り替えます</string>
+	<string name="preference_select_input_method_summary_selected">現在このキーボードが選択されています（タップして切替）</string>
+	<string name="toast_enable_input_method_guide">一覧から「HyperWnn」をONにして戻ってください</string>
+
+	<!-- 2階層目カテゴリサマリー -->
+	<string name="pref_group_conversion_summary">予測変換モード、学習機能、確定後予測、スペル補正</string>
+	<string name="pref_group_toggle_12key_summary">自動カーソル移動と待機時間、つ/づ/っ変換、全角スペース</string>
+	<string name="pref_group_english_input_summary">英字予測、自動大文字、スペーススキップ、メールかな入力</string>
+	<string name="pref_group_input_layout_summary">入力方式、フリック設定、起動時・切替時の文字種</string>
+	<string name="pref_group_12key_detail_summary">12キーの表示・入力・サブテンキー詳細</string>
+	<string name="pref_group_qwerty_detail_summary">QWERTY配列・シフト・キーマップ詳細</string>
+	<string name="pref_group_onhardkey_detail_summary">ハードキーボード接続時の配列・文字種切替</string>
+	<string name="pref_group_sound_vibe_summary">キータッチ音、音量、バイブレーション、キープレビュー</string>
+	<string name="pref_group_custom_hardkey_summary">物理キー長押し／短押し割り当て、長押し時間、左右キー移動</string>
+	<string name="pref_group_theme_summary">ライト／ダーク／システム切替、キーボードスキン</string>
+	<string name="pref_group_candidate_bar_summary">候補バーの高さ、文字サイズ、行数、全候補ボタン</string>
+	<string name="pref_group_keyboard_view_summary">キーボード高さ、ソフトキーボード非表示条件、縦横別設定</string>
+	<string name="pref_group_user_dict_summary">日本語・英語ユーザー辞書の編集、ユーザー記号</string>
+	<string name="pref_group_learning_data_summary">学習辞書の初期化</string>
+	<string name="pref_group_backup_summary">設定の保存・復元、ユーザー記号のエクスポート・インポート</string>
+	<string name="pref_group_about_summary">アプリバージョンとライセンス情報</string>
+	<string name="pref_group_advanced_keyboard_summary">文字種トグル対象やフリック対象の細かい設定</string>
+	<string name="pref_group_advanced_diagnostics_summary">絵文字形式、外部キー音、マッシュルーム、キーコードテスト</string>
+
+	<!-- 追加カスタムハードキー割り当て -->
+	<string name="preference_custom_hardkey_menu_long_mode_menu_title">[メニュー] 長押し → 入力モード簡易メニュー</string>
+	<string name="preference_custom_hardkey_menu_long_mode_menu_summary">キーボード表示中に物理 [メニュー] キー長押しで、あA1長押しと同じ入力モードメニューを表示します</string>
+	<string name="preference_custom_hardkey_call_short_reverse_title">[発話] 短押し → 逆トグル（か→こ）</string>
+	<string name="preference_custom_hardkey_call_short_reverse_summary">キーボード表示中に物理 [発話] キー短押しでトグル文字を逆順に戻します（例：か→こ→け）</string>
+	<string name="preference_custom_hardkey_call_long_shift_title">[発話] 長押し → Shift</string>
+	<string name="preference_custom_hardkey_call_long_shift_summary">キーボード表示中に物理 [発話] キー長押しで Shift キーとして動作します</string>
 
 </resources>
 

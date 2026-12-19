@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="AppTheme" parent="Theme.NicoWnnG.DayNight" />
+    <style name="AppTheme" parent="Theme.HyperWnn.DayNight" />
 
-    <style name="Theme.NicoWnnG.DayNight" parent="Theme.AppCompat.DayNight.DarkActionBar">
+    <style name="Theme.HyperWnn.DayNight" parent="Theme.AppCompat.DayNight.DarkActionBar">
         <item name="colorPrimary">@color/theme_primary</item>
         <item name="colorPrimaryDark">@color/theme_primary_dark</item>
         <item name="colorAccent">@color/theme_accent</item>
         <item name="android:windowBackground">@color/theme_window_bg</item>
     </style>
 
-    <style name="Theme.NicoWnnG.DayNight.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+    <style name="Theme.HyperWnn.DayNight.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="colorPrimary">@color/theme_primary</item>
         <item name="colorPrimaryDark">@color/theme_primary_dark</item>
         <item name="colorAccent">@color/theme_accent</item>

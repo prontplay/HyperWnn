@@ -7,6 +7,7 @@
                     <solid android:color="@color/ime_cand_selected_bg" />
                     <stroke android:width="2dp" android:color="@color/ime_cand_selected_stroke" />
                     <corners android:radius="4dp" />
+                    <padding android:left="0dp" android:top="0dp" android:right="0dp" android:bottom="0dp" />
                 </shape>
             </item>
         </layer-list>
@@ -18,6 +19,7 @@
                     <solid android:color="@color/ime_cand_pressed_bg" />
                     <stroke android:width="1dp" android:color="@color/ime_cand_selected_stroke" />
                     <corners android:radius="4dp" />
+                    <padding android:left="0dp" android:top="0dp" android:right="0dp" android:bottom="0dp" />
                 </shape>
             </item>
         </layer-list>
@@ -29,6 +31,7 @@
                     <solid android:color="@color/ime_cand_item_bg" />
                     <stroke android:width="1dp" android:color="@color/ime_cand_item_stroke" />
                     <corners android:radius="4dp" />
+                    <padding android:left="0dp" android:top="0dp" android:right="0dp" android:bottom="0dp" />
                 </shape>
             </item>
         </layer-list>

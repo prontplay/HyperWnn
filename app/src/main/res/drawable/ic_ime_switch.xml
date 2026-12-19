@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="28dp"
+    android:height="22dp"
+    android:viewportWidth="28"
+    android:viewportHeight="22">
+    <!-- Rear overlapping keyboard peeking neatly at top-left -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="@color/ime_key_icon"
+        android:strokeWidth="1.45"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M4.8,15.6 L3.6,15.6 A1.8,1.8 0 0,1 1.8,13.8 L1.8,4.0 A1.8,1.8 0 0,1 3.6,2.2 L20.0,2.2 A1.8,1.8 0 0,1 21.8,4.0 L21.8,5.0" />
+    <!-- Foreground keyboard outer frame -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="@color/ime_key_icon"
+        android:strokeWidth="1.45"
+        android:strokeLineJoin="round"
+        android:pathData="M8.0,6.4 L24.4,6.4 A1.8,1.8 0 0,1 26.2,8.2 L26.2,18.0 A1.8,1.8 0 0,1 24.4,19.8 L8.0,19.8 A1.8,1.8 0 0,1 6.2,18.0 L6.2,8.2 A1.8,1.8 0 0,1 8.0,6.4 Z" />
+    <!-- Solid keys matching the mode panel keyboard icon style -->
+    <path
+        android:fillColor="@color/ime_key_icon"
+        android:pathData="M8.9,8.7 h2.0 v1.8 h-2.0 Z M12.05,8.7 h2.0 v1.8 h-2.0 Z M15.2,8.7 h2.0 v1.8 h-2.0 Z M18.35,8.7 h2.0 v1.8 h-2.0 Z M21.5,8.7 h2.0 v1.8 h-2.0 Z M8.9,11.9 h2.0 v1.8 h-2.0 Z M12.05,11.9 h2.0 v1.8 h-2.0 Z M15.2,11.9 h2.0 v1.8 h-2.0 Z M18.35,11.9 h2.0 v1.8 h-2.0 Z M21.5,11.9 h2.0 v1.8 h-2.0 Z M8.9,15.2 h2.6 v1.8 h-2.6 Z M12.7,15.2 h7.0 v1.8 h-7.0 Z M20.9,15.2 h2.6 v1.8 h-2.6 Z" />
+</vector>

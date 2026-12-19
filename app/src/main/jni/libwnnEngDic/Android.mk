@@ -5,7 +5,7 @@ include $(CLEAR_VARS)
 
 LOCAL_MODULE_TAGS := optional
 
-LOCAL_MODULE := libnicoWnnGEngDic
+LOCAL_MODULE := libhyperWnnEngDic
 
 LOCAL_SRC_FILES := \
 	WnnEngDic.c

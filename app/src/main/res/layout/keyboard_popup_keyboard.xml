@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:background="@drawable/bg_keyboard_popup"
+    android:elevation="6dp">
+
+    <com.hyperwnn.input.MyKeyboardView
+        android:id="@android:id/keyboardView"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@android:color/transparent"
+        android:keyBackground="@drawable/bg_keyboard_key"
+        android:keyTextColor="@color/ime_key_text"
+        android:keyTextSize="16sp"
+        android:labelTextSize="13sp"
+        android:shadowColor="@color/ime_key_shadow"
+        android:shadowRadius="0.0"
+        android:keyPreviewLayout="@layout/keyboard_key_preview" />
+
+    <ImageButton
+        android:id="@android:id/closeButton"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_marginLeft="4dp"
+        android:background="@drawable/bg_keyboard_key"
+        android:src="@drawable/ic_popup_close"
+        android:scaleType="centerInside"
+        android:padding="8dp"
+        android:contentDescription="@string/dialog_button_cancel" />
+</LinearLayout>

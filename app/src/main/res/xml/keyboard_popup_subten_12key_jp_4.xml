@@ -26,7 +26,7 @@
     <Key android:codes="-302" android:keyLabel="@string/key_12key_switch_full_katakana"/>
     <Key android:codes="-303" android:keyLabel="@string/key_12key_switch_full_alphabet"/>
     <Key android:codes="-304" android:keyLabel="@string/key_12key_switch_full_number"/>
-    <Key android:codes="-998" android:keyLabel="@string/preference_help"
+    <Key android:codes="-998" android:keyIcon="@drawable/ic_ime_switch"
 	 android:keyEdgeFlags="right"/>
   </Row>
   <Row>

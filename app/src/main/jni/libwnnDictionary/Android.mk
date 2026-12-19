@@ -5,7 +5,7 @@ include $(CLEAR_VARS)
 
 LOCAL_MODULE_TAGS := optional
 
-LOCAL_MODULE := libnicownngdict
+LOCAL_MODULE := libhyperwnndict
 
 LOCAL_SRC_FILES := \
 	OpenWnnDictionaryImplJni.c \

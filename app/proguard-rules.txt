@@ -1,1 +1,1 @@
--keep class net.gorry.android.input.nicownng.**
+-keep class com.hyperwnn.input.**

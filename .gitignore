@@ -18,6 +18,24 @@
 *.zip
 *.tar.gz
 *.rar
+*.apk
+*.aab
+
+# Android / Gradle / NDK build artifacts
+.gradle/
+build/
+app/build/
+app/.cxx/
+app/out.map
+local.properties
+signingConfigs.gradle
+
+# IDE / OS files
+.idea/
+*.iml
+.DS_Store
+__pycache__/
+*.pyc
 
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*

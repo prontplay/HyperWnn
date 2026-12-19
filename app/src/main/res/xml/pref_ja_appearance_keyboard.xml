@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	>
+	<ListPreference
+		app:key="mainview_height_mode2"
+		app:title="@string/preference_key_height_title"
+		app:entries="@array/key_height_entries"
+		app:entryValues="@array/key_height_values"
+		app:defaultValue="2"
+		app:useSimpleSummaryProvider="true"
+		/>
+	<ListPreference
+		app:key="hidden_softkeyboard4"
+		app:title="@string/preference_hyperwnn_hidden_softkeyboard"
+		app:entries="@array/hidden_softkeyboard_entries"
+		app:entryValues="@array/hidden_softkeyboard_values"
+		app:defaultValue="3"
+		app:useSimpleSummaryProvider="true"
+		/>
+	<SwitchPreferenceCompat
+		app:key="different_pl"
+		app:title="@string/preference_hyperwnn_different_pl_title"
+		app:summary="@string/preference_hyperwnn_different_pl_summary"
+		app:defaultValue="true"
+		/>
+</PreferenceScreen>

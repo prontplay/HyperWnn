@@ -3,57 +3,21 @@
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	xmlns:android="http://schemas.android.com/apk/res/android"
 	>
-	<PreferenceCategory
+	<Preference
+		app:key="pref_sub_dictionary_user"
 		app:title="@string/pref_group_user_dict"
+		app:summary="@string/pref_group_user_dict_summary"
+		app:fragment="com.hyperwnn.input.FragmentSettingXmlScreen"
 		>
-		<Preference
-			app:key="user_dictionary_edit_words_ja"
-			app:title="@string/preference_dictionary_menu_ja"
-			app:summary="@string/preference_user_dictionary_edit_words_summary_ja"
-			app:persistent="false"
-			>
-			<intent
-				android:action="android.intent.action.MAIN"
-				android:targetPackage="net.gorry.android.input.nicownng"
-				android:targetClass="net.gorry.android.input.nicownng.JAJP.UserDictionaryToolsListJAJP"
-				/>
-		</Preference>
-		<Preference
-			app:key="user_dictionary_edit_words_en"
-			app:title="@string/preference_dictionary_menu_en"
-			app:summary="@string/preference_user_dictionary_edit_words_summary_en"
-			app:persistent="false"
-			>
-			<intent
-				android:action="android.intent.action.MAIN"
-				android:targetPackage="net.gorry.android.input.nicownng"
-				android:targetClass="net.gorry.android.input.nicownng.EN.UserDictionaryToolsListEN"
-				/>
-		</Preference>
-		<Preference
-			app:key="edit_usersymbol"
-			app:title="@string/preference_nicownng_edit_usersymbol_title"
-			app:summary="@string/preference_nicownng_edit_usersymbol_summary"
-			app:persistent="false"
-			>
-			<intent
-				android:action="android.intent.action.MAIN"
-				android:targetPackage="net.gorry.android.input.nicownng"
-				android:targetClass="net.gorry.android.input.nicownng.UserSymbolEdit"
-				/>
-		</Preference>
-	</PreferenceCategory>
+		<extra android:name="xml_name" android:value="pref_ja_dictionary_user" />
+	</Preference>
 
-	<PreferenceCategory
+	<Preference
+		app:key="pref_sub_dictionary_learning"
 		app:title="@string/pref_group_learning_data"
+		app:summary="@string/pref_group_learning_data_summary"
+		app:fragment="com.hyperwnn.input.FragmentSettingXmlScreen"
 		>
-		<net.gorry.android.input.nicownng.JAJP.ClearLearnDictionaryDialogPreferenceJAJP
-			android:key="clear_learn_dictionary"
-			android:title="@string/preference_user_dictionary_clear_learning_title"
-			android:summary="@string/preference_user_dictionary_clear_learning_summary"
-			android:dialogMessage="@string/dialog_clear_learning_dictionary_message"
-			android:positiveButtonText="@string/dialog_button_ok"
-			android:negativeButtonText="@string/dialog_button_cancel"
-			/>
-	</PreferenceCategory>
+		<extra android:name="xml_name" android:value="pref_ja_dictionary_learning" />
+	</Preference>
 </PreferenceScreen>

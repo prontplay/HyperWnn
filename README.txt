@@ -1,55 +1,38 @@
-◇ nicoWnnGとは
+◇ HyperWnn について
 ========================================================================
 
-nicoWnnG IMEは、Android OS上で動作する日本語入力IMEです。以下の特長を持っています。
+HyperWnn は、Android OS 上で動作する日本語入力 IME（キーボード）アプリです。
+オープンソースの nicoWnnG（GORRY 氏）／ nicoWnn（hiroshica 氏）／
+OpenWnn（オムロン ソフトウェア株式会社）をフォーク・改良して開発されています。
 
-・OpenWnn/nicoWnnベース
-オープンソースソフトウェアであるOpenWnn/nicoWnnをベースとしています。
-
-・数字入りソフトフルキーボード
-nicoWnnGは、アルファベットだけでなく数字や各種記号も含めた全60キーのフルキーボードで入力することができます。横画面モードでの入力や、GALAXY Tabのような大型機種での使用を想定しています。
-配列は、画面サイズを最大限に活用できる格子状の「直交型QWERTY配列」と、入力しやすい一般的な形状の「斜交型QWERTY配列」から好きなほうを選ぶことができます。
-
-・JISかな・五十音かな配列
-かな入力モードでは、QWERTY配列をそのまま利用したローマ字入力だけでなく、JISかな配列・五十音かな配列のキーボードを選ぶこともできます。
-
-・２タッチ入力
-従来あった「ベル入力」モードに加え、より実機に近づけた「２タッチ入力」モードを追加しています。
-
-・マッシュルーム対応
-Simejiで培われたプラグイン「マッシュルーム」に対応し、より多くの文字入力サポートを受けることができます。
-
-・柔軟なコンフィグレーション
-キーボードや変換候補表示部分の表示高の変更、文字種キーを押したときのトグルの内容などを変更することができます。
-
-
-
+主な特徴・改良点:
+・Mozc オープンソース辞書をベースにした拡張システム辞書と変換精度向上
+・物理テンキー端末向け操作（十字キーによるメニュー操作・逆トグル・カスタムハードキー割り当て）
+・ライト／ダークモード自動追従および手動切替対応（DayNight UI）
+・高精細ベクター／ネイティブ解像度キーアイコンおよびステータスバー文字種アイコン
+・カテゴリ階層化されたモダンな設定画面
 
 ◇ プライバシーポリシー
 ========================================================================
 
-nicoWnnG IMEは、ユーザー情報を入力できません。
-nicoWnnG IMEは、ネットワークにアクセスしないため、ユーザー情報を収集することができません。
-これらが正しいことの保証は、公開されたソースコードにアクセスすることで確認できます。アクセス方法は、「ライセンス」をご覧ください。
+HyperWnn はネットワーク権限を持たず、入力内容やユーザー情報を外部へ送信・収集しません。
 
-
-
-
-◇ ライセンス
+◇ ライセンス・クレジット
 ========================================================================
 
-nicoWnnG IMEは、オムロン ソフトウェア(株)/hiroshica/後藤 浩昭（GORRY）の著作物です。
+HyperWnn 本体は「Apache License, Version 2.0」で配布されます。
+元の著作物・辞書の権利およびライセンスは以下の通りです:
 
-nicoWnnG IMEは、「Apache License Version 2.0」で配布されます。このライセンスに基づいての使用・再配布が許可されます。
+・OpenWnn: Copyright (C) 2008, 2009 OMRON SOFTWARE Co., Ltd. (Apache License 2.0)
+・Tutorial (OpenWnn): Copyright (C) 2008-2009 Google Inc. (Apache License 2.0)
+・nicoWnn: Copyright (C) hiroshica (Apache License 2.0)
+・nicoWnnG: Copyright (C) 2010-2025 後藤 浩昭 (GORRY) (Apache License 2.0)
+  オリジナル配布元: http://GORRY.hauN.org/android/nicownng/
+・システム辞書データ (assets/sys_dic_ja.bin):
+  Mozc オープンソース辞書（Google Inc. / BSD-3-Clause）、
+  IPAdic（奈良先端科学技術大学院大学 NAIST）、
+  ICOT Free Software（NO WARRANTY 条項適用）、沖縄辞書（Public Domain）由来
 
-Apache License Version 2.0」のライセンス条文は、以下からお読みいただけます。
-http://www.apache.org/licenses/LICENSE-2.0.txt（オリジナル） 
-http://sourceforge.jp/projects/opensource/wiki/licenses%2FApache_License_2.0（日本語参考訳）
-
-nicoWnnG IMEは、以下URLを配布先とします。利便性などのためにこれ以外のURLで配布することがありますが、以下が最も正式なものであり、完全な最新のパッケージを得ることができます。
-http://GORRY.hauN.org/android/nicownng/ 
-
-
-
-
-[EOF]
+各ライセンス全文・免責条項については、リポジトリ直下の LICENSE / NOTICE /
+THIRD_PARTY_LICENSES.txt、またはアプリ内「設定 ＞ その他・バックアップ ＞
+HyperWnnについて ＞ オープンソースライセンス」をご確認ください。

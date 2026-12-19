@@ -30,7 +30,7 @@
     <Key android:codes="-307" android:keyLabel="@string/key_12key_switch_half_alphabet"/>
     <Key android:codes="-304" android:keyLabel="@string/key_12key_switch_full_number"/>
     <Key android:codes="-308" android:keyLabel="@string/key_12key_switch_half_number"/>
-    <Key android:codes="-998" android:keyLabel="@string/preference_help"/>
+    <Key android:codes="-998" android:keyIcon="@drawable/ic_ime_switch"/>
     <Key android:codes="-999" android:keyLabel="@string/preference_ime_setting_app"
 	 android:keyEdgeFlags="right"/>
   </Row>

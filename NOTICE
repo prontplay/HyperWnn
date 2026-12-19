@@ -1,0 +1,29 @@
+HyperWnn
+========
+
+HyperWnn is a modified fork of NicoWnnG, which is based on NicoWnn and OpenWnn.
+Modifications include package rebranding (com.hyperwnn.input), expanded Japanese
+dictionary integration (assets/sys_dic_ja.bin), conversion scoring/rule upgrades,
+Material DayNight UI, native-resolution vector/canvas key rendering, hardware
+keypad navigation and custom key hooks, and reorganized settings.
+
+Upstream Attribution & Licenses:
+- NicoWnnG (including net.gorry.mydocument, MyPopupInputImeMode):
+  Copyright (C) 2010-2025 Hiroaki Goto (GORRY) — Apache License, Version 2.0
+- NicoWnn:
+  Copyright (C) hiroshica — Apache License, Version 2.0
+- OpenWnn:
+  Copyright (C) 2008, 2009 OMRON SOFTWARE Co., Ltd. — Apache License, Version 2.0
+  Copyright (C) 2008-2009 Google Inc. (Tutorial components) — Apache License, Version 2.0
+- AndroidX / Kotlin Libraries:
+  Copyright (C) The Android Open Source Project / JetBrains s.r.o. — Apache License, Version 2.0
+- Japanese System Dictionary Data (assets/sys_dic_ja.bin), derived from Mozc OSS Dictionary:
+  * Mozc: Copyright 2010-2018, Google Inc. — BSD-3-Clause License
+  * IPAdic: Copyright 2000, 2001, 2002, 2003 Nara Institute of Science and Technology (NAIST)
+  * ICOT Free Software (with mandatory NO WARRANTY provisions)
+  * Okinawa Dictionary (沖縄辞書) — Public Domain
+
+See LICENSE for the Apache License, Version 2.0, and THIRD_PARTY_LICENSES.txt
+(also bundled in the APK as assets/licenses.txt and viewable in Settings >
+Other & Backup > About HyperWnn > Open Source Licenses) for all full license
+texts, copyright notices, and disclaimers.

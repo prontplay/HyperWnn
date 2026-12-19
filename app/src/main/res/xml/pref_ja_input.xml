@@ -3,107 +3,30 @@
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	xmlns:android="http://schemas.android.com/apk/res/android"
 	>
-	<PreferenceCategory
+	<Preference
+		app:key="pref_sub_input_conversion"
 		app:title="@string/pref_group_conversion"
+		app:summary="@string/pref_group_conversion_summary"
+		app:fragment="com.hyperwnn.input.FragmentSettingXmlScreen"
 		>
-		<ListPreference
-			app:key="opt_prediction_mode2"
-			app:title="@string/preference_prediction_mode2_title"
-			app:entries="@array/prediction_mode2_entries"
-			app:entryValues="@array/prediction_mode2_values"
-			app:defaultValue="0"
-			app:useSimpleSummaryProvider="true"
-			/>
-		<SwitchPreferenceCompat
-			app:key="opt_enable_learning"
-			app:title="@string/preference_input_learning_title"
-			app:summary="@string/preference_input_learning_summary"
-			app:defaultValue="true"
-			/>
-		<SwitchPreferenceCompat
-			app:key="opt_prediction_afterenter"
-			app:title="@string/preference_prediction_afterenter_title"
-			app:summary="@string/preference_prediction_afterenter_summary"
-			app:defaultValue="true"
-			/>
-		<SwitchPreferenceCompat
-			app:key="opt_spell_correction"
-			app:title="@string/preference_correct_spell_title"
-			app:summary="@string/preference_correct_spell_summary"
-			app:defaultValue="true"
-			/>
-	</PreferenceCategory>
+		<extra android:name="xml_name" android:value="pref_ja_input_conversion" />
+	</Preference>
 
-	<PreferenceCategory
+	<Preference
+		app:key="pref_sub_input_toggle"
 		app:title="@string/pref_group_toggle_12key"
+		app:summary="@string/pref_group_toggle_12key_summary"
+		app:fragment="com.hyperwnn.input.FragmentSettingXmlScreen"
 		>
-		<SwitchPreferenceCompat
-			app:key="autoforward_toggle_12key"
-			app:title="@string/preference_autoforward_toggle_12key_title"
-			app:summary="@string/preference_autoforward_toggle_12key_summary"
-			app:defaultValue="true"
-			/>
-		<ListPreference
-			app:key="autoforward_toggle_12key_timeout"
-			app:title="@string/preference_autoforward_toggle_12key_timeout_title"
-			app:entries="@array/autoforward_toggle_12key_timeout_entries"
-			app:entryValues="@array/autoforward_toggle_12key_timeout_values"
-			app:defaultValue="1000"
-			app:dependency="autoforward_toggle_12key"
-			app:useSimpleSummaryProvider="true"
-			/>
-		<SwitchPreferenceCompat
-			app:key="tsu_du_ltu"
-			app:title="@string/preference_nicownng_tsu_du_ltu"
-			app:summary="@string/preference_nicownng_tsu_du_ltu_summary_ja"
-			app:defaultValue="false"
-			/>
-		<SwitchPreferenceCompat
-			app:key="kana12_space_zen"
-			app:title="@string/preference_nicownng_kana12_space_zen"
-			app:summary="@string/preference_nicownng_kana12_space_zen_summary_ja"
-			app:defaultValue="true"
-			/>
-		<SwitchPreferenceCompat
-			app:key="qwerty_space_zen"
-			app:title="@string/preference_nicownng_qwerty_space_zen"
-			app:summary="@string/preference_nicownng_qwerty_space_zen_summary_ja"
-			app:defaultValue="true"
-			/>
-	</PreferenceCategory>
+		<extra android:name="xml_name" android:value="pref_ja_input_toggle" />
+	</Preference>
 
-	<PreferenceCategory
+	<Preference
+		app:key="pref_sub_input_english"
 		app:title="@string/pref_group_english_input"
+		app:summary="@string/pref_group_english_input_summary"
+		app:fragment="com.hyperwnn.input.FragmentSettingXmlScreen"
 		>
-		<SwitchPreferenceCompat
-			app:key="english_predict_12key"
-			app:title="@string/preference_nicownng_12key_english_predict_title"
-			app:summary="@string/preference_nicownng_12key_english_predict_summary"
-			app:defaultValue="true"
-			/>
-		<SwitchPreferenceCompat
-			app:key="english_predict_qwerty"
-			app:title="@string/preference_nicownng_qwerty_english_predict_title"
-			app:summary="@string/preference_nicownng_qwerty_english_predict_summary"
-			app:defaultValue="true"
-			/>
-		<SwitchPreferenceCompat
-			app:key="auto_caps"
-			app:title="@string/preference_auto_caps_title"
-			app:summary="@string/preference_auto_caps_summary"
-			app:defaultValue="false"
-			/>
-		<SwitchPreferenceCompat
-			app:key="is_skip_space"
-			app:title="@string/preference_nicownng_is_skip_space"
-			app:summary="@string/preference_nicownng_is_skip_space_summary_ja"
-			app:defaultValue="false"
-			/>
-		<SwitchPreferenceCompat
-			app:key="use_email_kana"
-			app:title="@string/preference_use_email_kana_title"
-			app:summary="@string/preference_use_email_kana_summary"
-			app:defaultValue="true"
-			/>
-	</PreferenceCategory>
+		<extra android:name="xml_name" android:value="pref_ja_input_english" />
+	</Preference>
 </PreferenceScreen>

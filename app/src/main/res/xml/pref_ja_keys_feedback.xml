@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	>
+	<SwitchPreferenceCompat
+		app:key="key_sound"
+		app:title="@string/preference_key_sound_title"
+		app:summary="@string/preference_key_sound_summary"
+		app:defaultValue="false"
+		/>
+	<ListPreference
+		app:key="key_sound_vol"
+		app:title="@string/preference_key_sound_vol_title"
+		app:entries="@array/key_sound_vol_entries"
+		app:entryValues="@array/key_sound_vol_values"
+		app:defaultValue="1"
+		app:dependency="key_sound"
+		app:useSimpleSummaryProvider="true"
+		/>
+	<SwitchPreferenceCompat
+		app:key="key_vibration"
+		app:title="@string/preference_key_vibration_title"
+		app:summary="@string/preference_key_vibration_summary"
+		app:defaultValue="false"
+		/>
+	<SwitchPreferenceCompat
+		app:key="popup_preview"
+		app:title="@string/preference_preview_title"
+		app:summary="@string/preference_preview_summary"
+		app:defaultValue="true"
+		/>
+</PreferenceScreen>

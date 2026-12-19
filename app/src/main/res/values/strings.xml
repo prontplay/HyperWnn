@@ -17,10 +17,10 @@
 <resources>
   <!-- common part -->
   <!-- Engine -->
-  <string name="nicownng_system_dictionary_japanese">/data/data/net.gorry.android.input.nicownng/lib/libWnnJpnDic.so</string>
-  <string name="nicownng_writable_dictionary_japanese">/data/data/net.gorry.android.input.nicownng/writableJAJP.dic</string>
-  <string name="nicownng_system_dictionary_english">/data/data/net.gorry.android.input.nicownng/lib/libWnnEngDic.so</string>
-  <string name="nicownng_writable_dictionary_english">/data/data/net.gorry.android.input.nicownng/writableEN.dic</string>
+  <string name="hyperwnn_system_dictionary_japanese">/data/data/com.hyperwnn.input/lib/libWnnJpnDic.so</string>
+  <string name="hyperwnn_writable_dictionary_japanese">/data/data/com.hyperwnn.input/writableJAJP.dic</string>
+  <string name="hyperwnn_system_dictionary_english">/data/data/com.hyperwnn.input/lib/libWnnEngDic.so</string>
+  <string name="hyperwnn_writable_dictionary_english">/data/data/com.hyperwnn.input/writableEN.dic</string>
 
   <!-- Preferences -->
   <string name="preference_ime_setting_app">Setting</string>
@@ -92,7 +92,7 @@
   <string name="preference_input_learning_title">Input Word Learning</string>
   <string name="preference_input_learning_summary">Learn input words.</string>
 
-  <string name="preference_aboutime_menu"> About IME </string>
+  <string name="preference_aboutime_menu">About HyperWnn</string>
 
   <string name="preference_dictionary_menu"> Dictionary </string>
   <string name="preference_dictionary_menu_ja"> Japanese User Dictionary </string>
@@ -116,15 +116,15 @@
 	<string name="preference_config_menu">Backup/Restore</string>
 	<string name="preference_config_backup_title">Export Configuration</string>
 	<string name="preference_config_backup_summary">Write All Settings to External Folder</string>
-	<string name="dialog_config_backup_message">Write all settings to File.\nPlease specify destination in the next dialog.\nIf you haven\'t created destination yet, we recommend creating "nicoWnnG" folder at the root folder and specifying that.</string>
-	<string name="dialog_config_backup_message_api28">Write all settings to File at:\nDocuments/nicoWnnG/</string>
+	<string name="dialog_config_backup_message">Write all settings to File.\nPlease specify destination in the next dialog.\nIf you haven\'t created destination yet, we recommend creating "HyperWnn" folder at the root folder and specifying that.</string>
+	<string name="dialog_config_backup_message_api28">Write all settings to File at:\nDocuments/HyperWnn/</string>
 	<string name="toast_config_backup_success">Complete writing.</string>
 	<string name="toast_config_backup_failed">Export Configuration Failed.</string>
 
 	<string name="preference_config_restore_title">Import Configuration</string>
 	<string name="preference_config_restore_summary">Restore All Settings from External Folder</string>
 	<string name="dialog_config_restore_message">Restore all settings from File.\nPlease specify destination in the next dialog.</string>
-	<string name="dialog_config_restore_message_api28">Restore all settings from File at:\nDocuments/nicoWnnG/</string>
+	<string name="dialog_config_restore_message_api28">Restore all settings from File at:\nDocuments/HyperWnn/</string>
 	<string name="toast_config_restore_success">Importing Configuration.</string>
 	<string name="toast_config_restore_failed">Import Configuration Failed.</string>
 
@@ -160,8 +160,8 @@
 
 	<string name="preference_category_qwerty_display">Display</string>
 	<string name="preference_category_qwerty_input">Input</string>
-	<string name="nicownng_help_title">Help</string>
-	<string name="nicownng_help_summary">Show Online Help.</string>
+	<string name="hyperwnn_help_title">Help</string>
+	<string name="hyperwnn_help_summary">Show Online Help.</string>
 
 	<string name="preference_subten_12key_mode_title">Key-Map of Mini-SoftKey Mode</string>
 	<string name="preference_subten_12key_mode_summary">Select Mini-SoftKey Mapping for using with Hardware 12-key</string>
@@ -200,12 +200,12 @@
 
   <string name="dialog_title_dic_message_doing">Working</string>
   <string name="dialog_import_dic_message">Restore Dictionary from File.\nPlease specify destination in the next dialog.</string>
-  <string name="dialog_import_dic_message_api28">Restore Dictionary from File at:\nDocuments/nicoWnnG/</string>
+  <string name="dialog_import_dic_message_api28">Restore Dictionary from File at:\nDocuments/HyperWnn/</string>
   <string name="dialog_import_dic_message_doing">Restoring Dictionary ...</string>
   <string name="dialog_import_dic_message_done">Success Restore.</string>
   <string name="dialog_import_dic_message_failed">Failed Restore.</string>
-  <string name="dialog_export_dic_message">Backup Dictionary to File.\nPlease specify destination in the next dialog.\nIf you haven\'t created destination yet, we recommend creating "nicoWnnG" folder at the root folder and specifying that.</string>
-  <string name="dialog_export_dic_message_api28">Backup Dictionary to File at:\nDocuments/nicoWnnG/</string>
+  <string name="dialog_export_dic_message">Backup Dictionary to File.\nPlease specify destination in the next dialog.\nIf you haven\'t created destination yet, we recommend creating "HyperWnn" folder at the root folder and specifying that.</string>
+  <string name="dialog_export_dic_message_api28">Backup Dictionary to File at:\nDocuments/HyperWnn/</string>
   <string name="dialog_export_dic_message_doing">Backup Dictionary ...</string>
   <string name="dialog_export_dic_message_done">Success Backup.</string>
   <string name="dialog_export_dic_message_failed">Failed Backup.</string>
@@ -242,49 +242,49 @@
   <string name="user_dictionary_prev_button"> &lt;&lt; </string>
   <string name="user_dictionary_next_button"> &gt;&gt; </string>
 
-  <!-- NicoWnnG options -->
-  <string name="preference_nicownng_menu">Detailed Keyboard settings</string>
-  <string name="preference_nicownng_menu_summary_ja_portrait">Setting in Portrait mode</string>
-  <string name="preference_nicownng_menu_summary_ja_landscape">Setting in Landscape mode</string>
-  <string name="preference_nicownng_different_pl_title">Separate setting in Portrait and Landscape</string>
-  <string name="preference_nicownng_different_pl_summary">Using a different setting with Portrait and Landscape</string>
-  <string name="preference_nicownng_category_onhardkey">Setting in Only Hardware Keyboard</string>
-  <string name="preference_nicownng_change_onhardkey_title">Change Setting by Connecting Hardware Keyboard</string>
-  <string name="preference_nicownng_change_onhardkey_summary">You can enable the following settings</string>
-  <string name="preference_nicownng_change_kana_12key">Input Kana by 12-keys</string>
-  <string name="preference_nicownng_change_kana_12key_summary_ja">Set default mapping to 12-keys in Kana-mode</string>
-  <string name="preference_nicownng_change_alphanum_12key">Input Alphabet by 12-keys</string>
-  <string name="preference_nicownng_change_alphanum_12key_summary_ja">Set default mapping to 12-keys in Alphabet-mode</string>
-  <string name="preference_nicownng_change_num_12key">Input Number by 12-keys</string>
-  <string name="preference_nicownng_change_num_12key_summary_ja">Set default mapping to 12-keys in Number-mode</string>
-  <string name="preference_nicownng_change_noalpha_qwerty">No Alphabet mode</string>
-  <string name="preference_nicownng_change_noalpha_summary_ja">Skip Alphabet-mode</string>
-  <string name="preference_nicownng_change_nonumber_qwerty">No Number mode</string>
-  <string name="preference_nicownng_change_nonumber_summary_ja">Skip Number-mode</string>
-  <string name="preference_nicownng_change_alphamode">Nico/Bell Alphabet mode</string>
-  <string name="preference_nicownng_change_alphamode_summary_ja">Check, Capitalize Alphabet.</string>
-  <string name="preference_nicownng_is_skip_space">Convert English</string>
-  <string name="preference_nicownng_is_skip_space_summary_ja">Uncheck, skip space.</string>
-  <string name="preference_nicownng_is_flipscreen">No screen 12key</string>
-  <string name="preference_nicownng_is_flipscreen_summary_ja">Check, no display second screen.(not active nico2 mode)</string>
+  <!-- HyperWnn options -->
+  <string name="preference_hyperwnn_menu">Detailed Keyboard settings</string>
+  <string name="preference_hyperwnn_menu_summary_ja_portrait">Setting in Portrait mode</string>
+  <string name="preference_hyperwnn_menu_summary_ja_landscape">Setting in Landscape mode</string>
+  <string name="preference_hyperwnn_different_pl_title">Separate setting in Portrait and Landscape</string>
+  <string name="preference_hyperwnn_different_pl_summary">Using a different setting with Portrait and Landscape</string>
+  <string name="preference_hyperwnn_category_onhardkey">Setting in Only Hardware Keyboard</string>
+  <string name="preference_hyperwnn_change_onhardkey_title">Change Setting by Connecting Hardware Keyboard</string>
+  <string name="preference_hyperwnn_change_onhardkey_summary">You can enable the following settings</string>
+  <string name="preference_hyperwnn_change_kana_12key">Input Kana by 12-keys</string>
+  <string name="preference_hyperwnn_change_kana_12key_summary_ja">Set default mapping to 12-keys in Kana-mode</string>
+  <string name="preference_hyperwnn_change_alphanum_12key">Input Alphabet by 12-keys</string>
+  <string name="preference_hyperwnn_change_alphanum_12key_summary_ja">Set default mapping to 12-keys in Alphabet-mode</string>
+  <string name="preference_hyperwnn_change_num_12key">Input Number by 12-keys</string>
+  <string name="preference_hyperwnn_change_num_12key_summary_ja">Set default mapping to 12-keys in Number-mode</string>
+  <string name="preference_hyperwnn_change_noalpha_qwerty">No Alphabet mode</string>
+  <string name="preference_hyperwnn_change_noalpha_summary_ja">Skip Alphabet-mode</string>
+  <string name="preference_hyperwnn_change_nonumber_qwerty">No Number mode</string>
+  <string name="preference_hyperwnn_change_nonumber_summary_ja">Skip Number-mode</string>
+  <string name="preference_hyperwnn_change_alphamode">Nico/Bell Alphabet mode</string>
+  <string name="preference_hyperwnn_change_alphamode_summary_ja">Check, Capitalize Alphabet.</string>
+  <string name="preference_hyperwnn_is_skip_space">Convert English</string>
+  <string name="preference_hyperwnn_is_skip_space_summary_ja">Uncheck, skip space.</string>
+  <string name="preference_hyperwnn_is_flipscreen">No screen 12key</string>
+  <string name="preference_hyperwnn_is_flipscreen_summary_ja">Check, no display second screen.(not active nico2 mode)</string>
 
-  <string name="preference_nicownng_import_usersymbol_title">Import [@!?]-Key Definition</string>
-  <string name="preference_nicownng_import_usersymbol_summary">Import User Symbols at Typing [@!?]-Key</string>
-    <string name="dialog_nicownng_import_usersymbol_message">Import User Symbols from File. Please specify destination in the next dialog.</string>
-    <string name="dialog_nicownng_import_usersymbol_message_api28">Import User Symbols from File at:\nDocuments/nicoWnnG</string>
-    <string name="preference_nicownng_import_usersymbol_success">Success Import.</string>
-    <string name="preference_nicownng_import_usersymbol_failed">Failed Importing User Symbols.</string>
-  <string name="preference_nicownng_export_usersymbol_title">Export [@!?]-Key Definition</string>
-  <string name="preference_nicownng_export_usersymbol_summary">Export User Symbols at Typing [@!?]-Key</string>
-    <string name="dialog_nicownng_export_usersymbol_message">Export User Symbols from File:\nPlease specify destination in the next dialog.\nIf you haven\'t created destination yet, we recommend creating "nicoWnnG" folder at the root folder and specifying that.</string>
-    <string name="dialog_nicownng_export_usersymbol_message_api28">Export User Symbols from File at:\nDocuments/nicoWnnG</string>
-    <string name="preference_nicownng_export_usersymbol_success">Success Export.</string>
-    <string name="preference_nicownng_export_usersymbol_failed">Failed Exporting User Symbols.</string>
-  <string name="preference_nicownng_initialize_usersymbol_title">Initialize [@!?]-Key Definition</string>
-  <string name="preference_nicownng_initialize_usersymbol_summary">Initialize User Symbols at Typing [@!?]-Key</string>
-    <string name="dialog_nicownng_initialize_usersymbol_message">Initialize User Symbols at Typing [@!?]-Key.</string>
-    <string name="preference_nicownng_initialize_usersymbol_success">Success Initialize.</string>
-    <string name="preference_nicownng_initialize_usersymbol_failed">Failed Initializing User Symbols.</string>
+  <string name="preference_hyperwnn_import_usersymbol_title">Import [@!?]-Key Definition</string>
+  <string name="preference_hyperwnn_import_usersymbol_summary">Import User Symbols at Typing [@!?]-Key</string>
+    <string name="dialog_hyperwnn_import_usersymbol_message">Import User Symbols from File. Please specify destination in the next dialog.</string>
+    <string name="dialog_hyperwnn_import_usersymbol_message_api28">Import User Symbols from File at:\nDocuments/HyperWnn</string>
+    <string name="preference_hyperwnn_import_usersymbol_success">Success Import.</string>
+    <string name="preference_hyperwnn_import_usersymbol_failed">Failed Importing User Symbols.</string>
+  <string name="preference_hyperwnn_export_usersymbol_title">Export [@!?]-Key Definition</string>
+  <string name="preference_hyperwnn_export_usersymbol_summary">Export User Symbols at Typing [@!?]-Key</string>
+    <string name="dialog_hyperwnn_export_usersymbol_message">Export User Symbols from File:\nPlease specify destination in the next dialog.\nIf you haven\'t created destination yet, we recommend creating "HyperWnn" folder at the root folder and specifying that.</string>
+    <string name="dialog_hyperwnn_export_usersymbol_message_api28">Export User Symbols from File at:\nDocuments/HyperWnn</string>
+    <string name="preference_hyperwnn_export_usersymbol_success">Success Export.</string>
+    <string name="preference_hyperwnn_export_usersymbol_failed">Failed Exporting User Symbols.</string>
+  <string name="preference_hyperwnn_initialize_usersymbol_title">Initialize [@!?]-Key Definition</string>
+  <string name="preference_hyperwnn_initialize_usersymbol_summary">Initialize User Symbols at Typing [@!?]-Key</string>
+    <string name="dialog_hyperwnn_initialize_usersymbol_message">Initialize User Symbols at Typing [@!?]-Key.</string>
+    <string name="preference_hyperwnn_initialize_usersymbol_success">Success Initialize.</string>
+    <string name="preference_hyperwnn_initialize_usersymbol_failed">Failed Initializing User Symbols.</string>
     <string name="toast_setusersymboldictionary_waitload">Waiting for Loading User Symbols data.</string>
     <string name="toast_setusersymboldictionary_nodata">No User Symbols data in this Keyboard.</string>
     <string name="toast_setusersymboldictionary_broken">User Symbols File will be Broken. Please Initialize [@!?]-Key Definition.</string>
@@ -314,33 +314,33 @@
   <string name="preference_cutpasteaction_byime_2">[Alt]=no, [Ctrl]=yes</string>
   <string name="preference_cutpasteaction_byime_3">[Alt]=yes, [Ctrl]=yes</string>
 
-  <string name="preference_nicownng_is_flick">Flick Nico mode</string>
-  <string name="preference_nicownng_is_flick_dialog">Select flick mode</string>
-  <string name="preference_nicownng_is_flick_summary_ja">Select flick mode.</string>
+  <string name="preference_hyperwnn_is_flick">Flick Nico mode</string>
+  <string name="preference_hyperwnn_is_flick_dialog">Select flick mode</string>
+  <string name="preference_hyperwnn_is_flick_summary_ja">Select flick mode.</string>
   <string name="toast_2touch_is_not_flickable">[2TOUCH] is not available on Flick.</string>
   
-  <string name="preference_nicownng_is_nospace">Candidate space</string>
-  <string name="preference_nicownng_is_nospace_summary_ja">Check, make space below candidate line.</string>
-  <string name="preference_nicownng_space_below_keyboard_title">Keyboard space</string>
-  <string name="preference_nicownng_space_below_keyboard_summary">Check, make space below keyboard.</string>
-  <string name="preference_nicownng_hidden_softkeyboard">SoftKeyboard</string>
-  <string name="preference_nicownng_hidden_softkeyboard_summary_ja">Auto/Hide/Show Softkeyboard view.</string>
-  <string name="preference_nicownng_tsu_du_ltu">「つ」(tsu) -&gt;「づ」(du) -&gt; 「っ」(ltu)</string>
-  <string name="preference_nicownng_tsu_du_ltu_summary_ja">Uncheck, 「つ」(tsu) -&gt;「っ」(ltu) -&gt; 「づ」(du)</string>
-  <string name="preference_nicownng_kana12_space_zen">Full-Width SPACE input</string>
-  <string name="preference_nicownng_kana12_space_zen_summary_ja">Type Full-Width SPACE in Full-Width Charactor Input Mode</string>
-  <string name="preference_nicownng_qwerty_space_zen">Full-Width SPACE input</string>
-  <string name="preference_nicownng_qwerty_space_zen_summary_ja">Type Full-Width SPACE in Full-Width Charactor Input Mode</string>
-    <string name="preference_nicownng_12key_english_predict_title">English Prediction</string>
-    <string name="preference_nicownng_12key_english_predict_summary">Show Prediction Word when Typing in Alphabet Input Mode</string>
-    <string name="preference_nicownng_qwerty_english_predict_title">English Prediction</string>
-    <string name="preference_nicownng_qwerty_english_predict_summary">Show Prediction Word when Typing in Alphabet Input Mode</string>
+  <string name="preference_hyperwnn_is_nospace">Candidate space</string>
+  <string name="preference_hyperwnn_is_nospace_summary_ja">Check, make space below candidate line.</string>
+  <string name="preference_hyperwnn_space_below_keyboard_title">Keyboard space</string>
+  <string name="preference_hyperwnn_space_below_keyboard_summary">Check, make space below keyboard.</string>
+  <string name="preference_hyperwnn_hidden_softkeyboard">SoftKeyboard</string>
+  <string name="preference_hyperwnn_hidden_softkeyboard_summary_ja">Auto/Hide/Show Softkeyboard view.</string>
+  <string name="preference_hyperwnn_tsu_du_ltu">「つ」(tsu) -&gt;「づ」(du) -&gt; 「っ」(ltu)</string>
+  <string name="preference_hyperwnn_tsu_du_ltu_summary_ja">Uncheck, 「つ」(tsu) -&gt;「っ」(ltu) -&gt; 「づ」(du)</string>
+  <string name="preference_hyperwnn_kana12_space_zen">Full-Width SPACE input</string>
+  <string name="preference_hyperwnn_kana12_space_zen_summary_ja">Type Full-Width SPACE in Full-Width Charactor Input Mode</string>
+  <string name="preference_hyperwnn_qwerty_space_zen">Full-Width SPACE input</string>
+  <string name="preference_hyperwnn_qwerty_space_zen_summary_ja">Type Full-Width SPACE in Full-Width Charactor Input Mode</string>
+    <string name="preference_hyperwnn_12key_english_predict_title">English Prediction</string>
+    <string name="preference_hyperwnn_12key_english_predict_summary">Show Prediction Word when Typing in Alphabet Input Mode</string>
+    <string name="preference_hyperwnn_qwerty_english_predict_title">English Prediction</string>
+    <string name="preference_hyperwnn_qwerty_english_predict_summary">Show Prediction Word when Typing in Alphabet Input Mode</string>
 
   <string name="preference_flick_none">None flick type.</string>
   <string name="preference_flick_1stroke">1stroke flick type.</string>
   <string name="preference_flick_nicostroke">NicoTouch/1stroke type.</string>
-  <string name="preference_nicownng_flick_guide">Show flick-guide</string>
-  <string name="preference_nicownng_flick_guide_summary_ja">Using flick-guide printed Keyboard.</string>
+  <string name="preference_hyperwnn_flick_guide">Show flick-guide</string>
+  <string name="preference_hyperwnn_flick_guide_summary_ja">Using flick-guide printed Keyboard.</string>
 
   <string name="preference_nico_candidate_vertical">Vertical candidate order</string>
   <string name="preference_nico_candidate_vertical_summary_ja">Change the order of candidates</string>
@@ -428,14 +428,14 @@
   <string name="preference_qwerty_kana_mode_7">Roman (mini-landscape)</string>
   <string name="preference_qwerty_kana_mode_8">Roman (compact)</string>
 
-  <string name="preference_nicownng_category_keyboard">Keyboard</string>
-  <string name="preference_nicownng_category_qwerty">QWERTY key</string>
-  <string name="preference_nicownng_category_12key">12 key</string>
-  <string name="preference_nicownng_category_input">Input</string>
-  <string name="preference_nicownng_category_flick">Flick</string>
-  <string name="preference_nicownng_category_view_key">Key View</string>
-  <string name="preference_nicownng_category_operate_key">Key Operation</string>
-  <string name="preference_nicownng_category_view_candidate">Candidate View</string>
+  <string name="preference_hyperwnn_category_keyboard">Keyboard</string>
+  <string name="preference_hyperwnn_category_qwerty">QWERTY key</string>
+  <string name="preference_hyperwnn_category_12key">12 key</string>
+  <string name="preference_hyperwnn_category_input">Input</string>
+  <string name="preference_hyperwnn_category_flick">Flick</string>
+  <string name="preference_hyperwnn_category_view_key">Key View</string>
+  <string name="preference_hyperwnn_category_operate_key">Key Operation</string>
+  <string name="preference_hyperwnn_category_view_candidate">Candidate View</string>
 
   <string name="preference_can_flick_arrow_key_title">Flick Arrow key</string>
   <string name="preference_can_flick_arrow_key_summary_ja">You can move the Cursor in each direction by flicking Arrow key</string>
@@ -450,30 +450,32 @@
   <string name="preference_qwerty_swap_minienter">Swap around [Enter] Key</string>
   <string name="preference_qwerty_swap_minienter_summary_ja">Swap the position around the [Enter] Soft keys in Roman (mini/compact) mode</string>
 
-  <string name="preference_nicownng_fullscreen">Fullscreen</string>
-  <string name="preference_nicownng_fullscreen_summary_ja">The soft keyboard occupy the full screen</string>
+  <string name="preference_hyperwnn_fullscreen">Fullscreen</string>
+  <string name="preference_hyperwnn_fullscreen_summary_ja">The soft keyboard occupy the full screen</string>
 
     <string name="preference_key_userkeysound_title">Use Import key sound</string>
     <string name="preference_key_userkeysound_summary">Check it if you want to use key click sound that importing from file.</string>
-    <string name="preference_nicownng_import_userkeysound_title">Import Key Sound</string>
-    <string name="preference_nicownng_import_userkeysound_summary">Import OGG file for key click sound.</string>
-    <string name="dialog_nicownng_import_userkeysound_message">Import OGG file for key click sound.\nPlease specify a file in the next dialog.</string>
-    <string name="preference_nicownng_import_userkeysound_success">Success Import.</string>
-    <string name="preference_nicownng_import_userkeysound_failed">Failed Import.</string>
+    <string name="preference_hyperwnn_import_userkeysound_title">Import Key Sound</string>
+    <string name="preference_hyperwnn_import_userkeysound_summary">Import OGG file for key click sound.</string>
+    <string name="dialog_hyperwnn_import_userkeysound_message">Import OGG file for key click sound.\nPlease specify a file in the next dialog.</string>
+    <string name="preference_hyperwnn_import_userkeysound_success">Success Import.</string>
+    <string name="preference_hyperwnn_import_userkeysound_failed">Failed Import.</string>
 
    <!-- IME dependency -->
-  <!-- OpenWnn English -->
-  <string name="nicownng_english_copyright">Ver.1.3.1\nOMRON SOFTWARE Co., Ltd.\nNicoWnn Ver.1.3.0\nNicoWnnG Ver.2025.0915.2</string>
-  <string name="nicownng_english">nicoWnnG English</string>
-  <string name="nicownng_english_system_dictionary">/data/data/net.gorry.android.input.nicownng/lib/libWnnEngDic.so</string>
-  <string name="nicownng_english_writable_dictionary">/data/data/net.gorry.android.input.nicownng/writableEN.dic</string>
+  <!-- HyperWnn English (Forked from NicoWnnG / OpenWnn) -->
+  <string name="hyperwnn_english_copyright">HyperWnn (Forked from NicoWnnG)\nForked from NicoWnnG (GORRY), NicoWnn (hiroshica), and OpenWnn (OMRON SOFTWARE Co., Ltd.).\nLicensed under the Apache License, Version 2.0.</string>
+  <string name="hyperwnn_english">HyperWnn English</string>
+  <string name="hyperwnn_english_system_dictionary">/data/data/com.hyperwnn.input/lib/libhyperWnnEngDic.so</string>
+  <string name="hyperwnn_english_writable_dictionary">/data/data/com.hyperwnn.input/writableEN.dic</string>
   <string name="en_word_separators">.,;:!?</string>
 
-  <!-- OpenWnn Japanese -->
-  <string name="nicownng_japanese_copyright">Ver.1.3.1\nOMRON SOFTWARE Co., Ltd.\nNicoWnn Ver.1.3.0\nNicoWnnG Ver.2025.0915.22</string>
-  <string name="nicownng_japanese">nicoWnnG IME</string>
-  <string name="openwnn_japanese_system_dictionary">/data/data/net.gorry.android.input.nicownng/lib/libWnnJpnDic.so</string>
-  <string name="nicownng_japanese_writable_dictionary">/data/data/net.gorry.android.input.nicownng/writableJAJP.dic</string>
+  <!-- HyperWnn Japanese (Forked from NicoWnnG / OpenWnn) -->
+  <string name="hyperwnn_japanese_copyright">HyperWnn (Forked from NicoWnnG)\nForked from NicoWnnG (GORRY), NicoWnn (hiroshica), and OpenWnn (OMRON SOFTWARE Co., Ltd. / Google Inc.).\nDictionary data derived from Mozc (Google Inc., BSD-3-Clause), NAIST IPAdic, ICOT Free Software, and Okinawa Dictionary.\nLicensed under the Apache License, Version 2.0.</string>
+  <string name="preference_open_source_licenses_title">Open Source Licenses</string>
+  <string name="preference_open_source_licenses_summary">View full license texts and disclaimers (Apache 2.0, Mozc BSD-3-Clause, NAIST IPAdic, ICOT)</string>
+  <string name="hyperwnn_japanese">HyperWnn</string>
+  <string name="openwnn_japanese_system_dictionary">/data/data/com.hyperwnn.input/lib/libhyperWnnJpnDic.so</string>
+  <string name="hyperwnn_japanese_writable_dictionary">/data/data/com.hyperwnn.input/writableJAJP.dic</string>
 
   <!-- Candidate Delete -->
   <string name="button_candidate_select">Select</string>
@@ -926,19 +928,19 @@
   <string name="js2java_accepted_easy_phone">Select Smartphone Setting.</string>
   <string name="js2java_accepted_easy_tablet">Select Tablet Setting.</string>
   <string name="js2java_error_languagesetting">Error [Setup Language Setting].</string>
-  <string name="js2java_error_config">Error [nicoWnnG Configuration].</string>
+  <string name="js2java_error_config">Error [HyperWnn Configuration].</string>
 
   <string name="mushroom_error_notfound">Mushroom Plug-in not found.</string>
   <string name="mushroom_dialog_select_title">Select Mushroom Plug-in</string>
 
   <!-- main message -->
-  <string name="nicownng_title"><b>about \"nicoWnnG\"</b></string>
+  <string name="hyperwnn_title"><b>about \"HyperWnn\"</b></string>
 
   <string name="emoji_license">TypePad 絵文字アイコン画像 by Six Apart Ltd is licensed under a Creative Commons 表示 2.1 日本 License. Permissions beyond the scope of this license may be available at http://start.typepad.jp/typecast/.</string>
 
 	<string name="dialog_usersymbol_edit_title">Edit User Symbol</string>
-	<string name="preference_nicownng_edit_usersymbol_title">Edit [@!?]-Key Definition</string>
-	<string name="preference_nicownng_edit_usersymbol_summary">Edit User Symbols at Typing [@!?]-Key</string>
+	<string name="preference_hyperwnn_edit_usersymbol_title">Edit [@!?]-Key Definition</string>
+	<string name="preference_hyperwnn_edit_usersymbol_summary">Edit User Symbols at Typing [@!?]-Key</string>
 	<string name="usersymbol_edit_inputmode">Input Mode</string>
 	<string name="usersymbol_edit_additem">+</string>
 	<string name="usersymbol_edit_delitem">-</string>
@@ -968,8 +970,6 @@
 
 	<!-- Custom hard-key assignments -->
 	<string name="preference_custom_hardkey_category">Custom hard-key assignments</string>
-	<string name="preference_custom_hardkey_star_long_enter_title">[*] Long press -> Enter</string>
-	<string name="preference_custom_hardkey_star_long_enter_summary">Send Enter when holding the [*] physical key</string>
 	<string name="preference_custom_hardkey_back_short_del_title">[Back] Short press -> Clear / Delete</string>
 	<string name="preference_custom_hardkey_back_short_del_summary">Delete character on short press of [Back] (long press for normal Back)</string>
 	<string name="preference_custom_hardkey_menu_short_mode_title">[Menu] Short press -> Cycle input mode</string>
@@ -1012,6 +1012,42 @@
 	<string name="preference_app_theme_mode_system">Follow system (Recommended)</string>
 	<string name="preference_app_theme_mode_light">Light</string>
 	<string name="preference_app_theme_mode_dark">Dark</string>
+
+	<!-- Launcher label & IME enable guidance -->
+	<string name="app_launcher_label">HyperWnn</string>
+	<string name="preference_enable_input_method_title">Enable keyboard</string>
+	<string name="preference_enable_input_method_summary">Currently disabled. Tap to turn on "HyperWnn" in system settings</string>
+	<string name="preference_select_input_method_summary_enabled">Enabled. Tap to switch the active keyboard (IME)</string>
+	<string name="preference_select_input_method_summary_selected">Currently active keyboard (tap to switch)</string>
+	<string name="toast_enable_input_method_guide">Turn on "HyperWnn" in the list and return</string>
+
+	<!-- 2nd-level category summaries -->
+	<string name="pref_group_conversion_summary">Prediction mode, learning, next-word prediction, spell correction</string>
+	<string name="pref_group_toggle_12key_summary">Auto cursor advance &amp; timeout, tsu/du/ltu, full-width space</string>
+	<string name="pref_group_english_input_summary">English prediction, auto-caps, space skip, email kana input</string>
+	<string name="pref_group_input_layout_summary">Input method, flick mode &amp; sensitivity, startup &amp; toggle modes</string>
+	<string name="pref_group_12key_detail_summary">12-key display, input, and sub-tenkey options</string>
+	<string name="pref_group_qwerty_detail_summary">QWERTY layout, Shift/Alt, and keymap options</string>
+	<string name="pref_group_onhardkey_detail_summary">Layout and input mode switching with hardware keyboard</string>
+	<string name="pref_group_sound_vibe_summary">Key sound, volume, vibration, key preview popup</string>
+	<string name="pref_group_custom_hardkey_summary">Physical key long/short press hooks, threshold, candidate arrows</string>
+	<string name="pref_group_theme_summary">Light/Dark/System theme mode and keyboard skin</string>
+	<string name="pref_group_candidate_bar_summary">Candidate bar height, font size, lines, expand button</string>
+	<string name="pref_group_keyboard_view_summary">Keyboard height, soft keyboard hide rule, portrait/landscape split</string>
+	<string name="pref_group_user_dict_summary">Edit Japanese/English user dictionaries and custom symbols</string>
+	<string name="pref_group_learning_data_summary">Clear learned conversion history</string>
+	<string name="pref_group_backup_summary">Backup/restore settings and export/import custom symbols</string>
+	<string name="pref_group_about_summary">App version and copyright information</string>
+	<string name="pref_group_advanced_keyboard_summary">Detailed toggle mode and flick-key target switches</string>
+	<string name="pref_group_advanced_diagnostics_summary">Emoji format, external sounds, Mushroom, keycode test</string>
+
+	<!-- Additional custom hardkey mappings -->
+	<string name="preference_custom_hardkey_menu_long_mode_menu_title">[Menu] Long press -&gt; Input mode menu</string>
+	<string name="preference_custom_hardkey_menu_long_mode_menu_summary">Show the quick input mode menu (same as long-pressing あA1) when holding the [Menu] physical key</string>
+	<string name="preference_custom_hardkey_call_short_reverse_title">[Call] Short press -&gt; Reverse toggle</string>
+	<string name="preference_custom_hardkey_call_short_reverse_summary">Reverse-cycle toggle characters (e.g. か-&gt;こ-&gt;け) when tapping the physical [Call] key</string>
+	<string name="preference_custom_hardkey_call_long_shift_title">[Call] Long press -&gt; Shift</string>
+	<string name="preference_custom_hardkey_call_long_shift_summary">Send Left Shift when holding the [Call] physical key</string>
 
 </resources>
 
