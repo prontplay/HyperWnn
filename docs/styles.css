@@ -1,4 +1,4 @@
-/* HyperWnn Official Site — Design System & Layout */
+/* HyperWnn Official Site — Design System & Realistic Device Simulator */
 :root {
   --bg: #f6f7f5;
   --surface: #ffffff;
@@ -204,7 +204,7 @@ code {
   gap: 0.4rem;
   padding: 0.45rem 0.8rem;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   background: var(--surface);
   color: var(--ink-secondary);
   font-size: 0.85rem;
@@ -213,7 +213,7 @@ code {
 }
 
 .theme-toggle:hover {
-  border-color: var(--border-strong);
+  border-color: var(--ink-muted);
   color: var(--ink);
 }
 
@@ -296,7 +296,7 @@ code {
 
 .hero-lead {
   margin: 0 0 2rem;
-  font-size: 1.05rem;
+  font-size: 1.04rem;
   line-height: 1.8;
   color: var(--ink-secondary);
 }
@@ -387,8 +387,8 @@ code {
 }
 
 .section-header {
-  max-width: 680px;
-  margin-bottom: 2.75rem;
+  max-width: 720px;
+  margin-bottom: 2.5rem;
 }
 
 .section-kicker {
@@ -413,60 +413,812 @@ code {
   font-size: 0.98rem;
 }
 
-/* Interactive UI Showcase */
-.showcase-layout {
+/* Interactive Real Device Simulator Section */
+.sim-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: 2.25rem;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 2.5rem;
   align-items: start;
 }
 
-.showcase-stage {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
+.device-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.device-shell {
+  position: relative;
+  width: 304px;
+  max-width: 100%;
+  aspect-ratio: 409 / 1000;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+  filter: drop-shadow(0 22px 36px rgba(15, 23, 42, 0.24));
+}
+
+.device-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  display: block;
+}
+
+/* Authentic HyperWnn LCD Viewport Overlay (calibrated to device-qin.png bezel) */
+.device-lcd {
+  /* Exact Light colors from app/src/main/res/values/colors.xml */
+  --lcd-win-bg: #fafafa;
+  --lcd-surface: #ffffff;
+  --lcd-surface-var: #f1f3f4;
+  --lcd-divider: #dadce0;
+  --lcd-text: #1c1e21;
+  --lcd-text-sub: #5f6368;
+  --lcd-ime-bg: #eceff1;
+  --lcd-key-bg: #ffffff;
+  --lcd-key-press: #cfd8dc;
+  --lcd-key-stroke: #cfd8dc;
+  --lcd-key-text: #1a1c1e;
+  --lcd-mode-on: #1a73e8;
+  --lcd-mode-off: #9aa0a6;
+  --lcd-popup-bg: #f8f9fa;
+  --lcd-popup-stroke: #cfd8dc;
+  --lcd-popup-focus-bg: #d2e3fc;
+  --lcd-popup-focus-stroke: #1a73e8;
+  --lcd-cand-bar: #f5f6f8;
+  --lcd-cand-bg: #ffffff;
+  --lcd-cand-stroke: #e0e3e7;
+  --lcd-cand-sel-bg: #1a73e8;
+  --lcd-cand-sel-stroke: #0b57d0;
+  --lcd-cand-sel-text: #ffffff;
+  --lcd-toggle-hl: #c0ffc0;
+
+  position: absolute;
+  left: 8.85%;
+  top: 5.75%;
+  width: 82.15%;
+  height: 45.0%;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--lcd-win-bg);
+  color: var(--lcd-text);
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-sans);
+  line-height: 1.3;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+
+.device-lcd[data-lcd-theme="dark"] {
+  /* Exact Dark colors from app/src/main/res/values-night/colors.xml */
+  --lcd-win-bg: #121316;
+  --lcd-surface: #1e2024;
+  --lcd-surface-var: #2b2d31;
+  --lcd-divider: #353840;
+  --lcd-text: #eceef2;
+  --lcd-text-sub: #9aa0a6;
+  --lcd-ime-bg: #121316;
+  --lcd-key-bg: #2b2d31;
+  --lcd-key-press: #43474e;
+  --lcd-key-stroke: #3c4048;
+  --lcd-key-text: #f1f3f4;
+  --lcd-mode-on: #8ab4f8;
+  --lcd-mode-off: #70757f;
+  --lcd-popup-bg: #202227;
+  --lcd-popup-stroke: #3c4048;
+  --lcd-popup-focus-bg: #284b7a;
+  --lcd-popup-focus-stroke: #8ab4f8;
+  --lcd-cand-bar: #1b1c1f;
+  --lcd-cand-bg: #23252a;
+  --lcd-cand-stroke: #353840;
+  --lcd-cand-sel-bg: #284b7a;
+  --lcd-cand-sel-stroke: #8ab4f8;
+  --lcd-cand-sel-text: #ffffff;
+  --lcd-toggle-hl: #245c36;
+}
+
+/* Authentic Android Status Bar (matches Screenshot_20261219-125316.png) */
+.lcd-statusbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 6px;
+  font-size: 9.5px;
+  font-weight: 600;
+  background: var(--lcd-win-bg);
+  color: var(--lcd-text-sub);
+  border-bottom: 1px solid color-mix(in srgb, var(--lcd-divider) 55%, transparent);
+}
+
+.lcd-status-left,
+.lcd-status-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.lcd-mode-glyph {
+  font-size: 10.5px;
+  font-weight: 800;
+  color: var(--lcd-text);
+  line-height: 1;
+}
+
+.lcd-hd-tag {
+  font-size: 7.5px;
+  font-weight: 700;
+  padding: 0 2.5px;
+  border-radius: 2px;
+  background: var(--lcd-text-sub);
+  color: var(--lcd-win-bg);
+  line-height: 1.3;
+}
+
+.lcd-shift-tag {
+  display: none;
+  font-size: 7.5px;
+  font-weight: 700;
+  padding: 0 3px;
+  border-radius: 2px;
+  background: var(--lcd-mode-on);
+  color: #ffffff;
+}
+
+.lcd-shift-tag.is-on {
+  display: inline-block;
+}
+
+/* LCD Screen Views */
+.lcd-view {
+  position: relative;
+  flex: 1 1 auto;
+  display: none;
+  flex-direction: column;
+  min-height: 0;
   overflow: hidden;
 }
 
-.showcase-toolbar {
+.lcd-view.is-active {
+  display: flex;
+}
+
+/* View 1: Real Search/Input App + HyperWnn IME */
+.lcd-app-area {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 6px 7px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow: hidden;
+  background: var(--lcd-win-bg);
+}
+
+.lcd-search-box {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 8px;
+  border-radius: 16px;
+  background: var(--lcd-surface);
+  border: 1px solid var(--lcd-divider);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  min-height: 30px;
+}
+
+.lcd-g-dot {
+  flex: 0 0 auto;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: conic-gradient(#ea4335 0 90deg, #4285f4 90deg 210deg, #34a853 210deg 300deg, #fbbc05 300deg 360deg);
+  display: inline-grid;
+  place-items: center;
+}
+
+.lcd-g-dot::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lcd-surface);
+}
+
+.lcd-input-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--lcd-text);
+  word-break: break-all;
+  line-height: 1.35;
+}
+
+.lcd-placeholder {
+  color: var(--lcd-text-sub);
+  font-size: 11px;
+}
+
+.lcd-composing {
+  text-decoration: underline;
+  text-decoration-color: var(--lcd-text);
+  text-underline-offset: 2px;
+}
+
+.lcd-composing-hl {
+  background: var(--lcd-toggle-hl);
+  color: var(--lcd-text);
+  border-radius: 2px;
+}
+
+.lcd-caret {
+  display: inline-block;
+  width: 1.5px;
+  height: 1.05em;
+  vertical-align: -0.15em;
+  background: var(--lcd-mode-on);
+  animation: lcdBlink 1.1s steps(2, start) infinite;
+}
+
+@keyframes lcdBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.15; }
+}
+
+.lcd-clear-btn {
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: var(--lcd-text-sub);
+  font-size: 12px;
+  line-height: 1;
+  padding: 0 2px;
+}
+
+.lcd-history-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overflow: hidden;
+}
+
+.lcd-history-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 7px;
+  border-radius: 8px;
+  background: var(--lcd-surface);
+  font-size: 10.5px;
+  color: var(--lcd-text);
+  border-bottom: 1px solid color-mix(in srgb, var(--lcd-divider) 40%, transparent);
+}
+
+.lcd-history-row span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lcd-history-ico {
+  color: var(--lcd-text-sub);
+  font-size: 10px;
+}
+
+/* Authentic HyperWnn Candidate Bar (exact match to Screenshot_20261219-085303.png + colors.xml) */
+.lcd-cand-bar {
+  flex: 0 0 auto;
+  display: none;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 4px;
+  background: var(--lcd-cand-bar);
+  border-top: 1px solid var(--lcd-divider);
+}
+
+.lcd-cand-bar.is-visible {
+  display: flex;
+}
+
+.lcd-cand-scroll {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.lcd-cand-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.lcd-cand-item {
+  flex: 0 0 auto;
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--lcd-cand-stroke);
+  background: var(--lcd-cand-bg);
+  color: var(--lcd-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.lcd-cand-item.is-selected {
+  background: var(--lcd-cand-sel-bg);
+  border-color: var(--lcd-cand-sel-stroke);
+  color: var(--lcd-cand-sel-text);
+  font-weight: 700;
+}
+
+.lcd-cand-more {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 24px;
+  border: 0;
+  background: transparent;
+  color: var(--lcd-text-sub);
+  font-size: 12px;
+  display: grid;
+  place-items: center;
+}
+
+/* Authentic HyperWnn 1-Row Mini-Key (exact match to Screenshot_20261219-085303.png!) */
+.lcd-minikey {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px 3px 4px;
+  background: var(--lcd-ime-bg);
+  border-top: 1px solid var(--lcd-divider);
+}
+
+.lcd-minikey.is-hidden {
+  display: none;
+}
+
+.lcd-mkey {
+  height: 30px;
+  border-radius: 5px;
+  border: 1px solid var(--lcd-key-stroke);
+  background: var(--lcd-key-bg);
+  color: var(--lcd-key-text);
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 4px;
+}
+
+.lcd-mkey:active {
+  background: var(--lcd-key-press);
+}
+
+.lcd-mode-trio {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+  font-size: 11px;
+}
+
+.lcd-mode-trio span {
+  color: var(--lcd-mode-off);
+  font-weight: 600;
+  padding-bottom: 1px;
+  border-bottom: 1.5px solid transparent;
+}
+
+.lcd-mode-trio span.is-active {
+  color: var(--lcd-mode-on);
+  font-weight: 800;
+  border-bottom-color: var(--lcd-mode-on);
+}
+
+.lcd-mushroom-svg {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 auto;
+}
+
+/* Authentic Compact QWERTY Soft Keyboard (exact match to Screenshot_20261219-114155.png!) */
+.lcd-qwerty {
+  flex: 0 0 auto;
+  display: none;
+  flex-direction: column;
+  gap: 2.5px;
+  padding: 3px 2px 4px;
+  background: var(--lcd-ime-bg);
+  border-top: 1px solid var(--lcd-divider);
+}
+
+.lcd-qwerty.is-visible {
+  display: flex;
+}
+
+.lcd-qrow {
+  display: flex;
+  gap: 2px;
+}
+
+.lcd-qkey {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 22px;
+  border-radius: 4px;
+  border: 1px solid var(--lcd-key-stroke);
+  background: var(--lcd-key-bg);
+  color: var(--lcd-key-text);
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lcd-qkey:active {
+  background: var(--lcd-key-press);
+}
+
+.lcd-qkey.w-wide {
+  flex: 1.6 1 0;
+}
+
+.lcd-qkey.w-space {
+  flex: 3.1 1 0;
+}
+
+/* Authentic Input Mode Popup Menu Overlay (exact match to Screenshot_20261219-125316.png!) */
+.lcd-popup-backdrop {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 5px 4px 5px;
+  background: rgba(0, 0, 0, 0.22);
+  z-index: 10;
+}
+
+.lcd-popup-backdrop.is-open {
+  display: flex;
+}
+
+.lcd-popup-card {
+  background: var(--lcd-popup-bg);
+  border: 1px solid var(--lcd-popup-stroke);
+  border-radius: 10px;
+  padding: 5px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26px;
+  gap: 4px;
+  align-items: center;
+}
+
+.lcd-popup-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.lcd-pkey {
+  height: 29px;
+  border-radius: 5px;
+  border: 1px solid var(--lcd-key-stroke);
+  background: var(--lcd-key-bg);
+  color: var(--lcd-key-text);
+  font-size: 10.5px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+.lcd-pkey.is-focused {
+  background: var(--lcd-popup-focus-bg);
+  border: 1.5px solid var(--lcd-popup-focus-stroke);
+  color: var(--lcd-mode-on);
+  font-weight: 700;
+}
+
+.lcd-pkey svg {
+  width: 16px;
+  height: 13px;
+}
+
+.lcd-pclose {
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  border: 1px solid var(--lcd-key-stroke);
+  background: var(--lcd-key-bg);
+  color: var(--lcd-key-text);
+  font-size: 13px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+/* OS IME Picker Dialog Overlay inside LCD */
+.lcd-dialog-backdrop {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(0, 0, 0, 0.42);
+  z-index: 15;
+}
+
+.lcd-dialog-backdrop.is-open {
+  display: flex;
+}
+
+.lcd-dialog-box {
+  width: 100%;
+  background: var(--lcd-surface);
+  color: var(--lcd-text);
+  border-radius: 12px;
+  padding: 11px 12px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--lcd-divider);
+}
+
+.lcd-dialog-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.lcd-radio-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 4px;
+  font-size: 10.5px;
+  border-radius: 6px;
+}
+
+.lcd-radio-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid var(--lcd-text-sub);
+  display: inline-grid;
+  place-items: center;
+}
+
+.lcd-radio-row.is-checked .lcd-radio-dot {
+  border-color: var(--lcd-mode-on);
+}
+
+.lcd-radio-row.is-checked .lcd-radio-dot::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lcd-mode-on);
+}
+
+.lcd-dialog-actions {
+  margin-top: 8px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.lcd-dialog-btn {
+  border: 0;
+  background: transparent;
+  color: var(--lcd-mode-on);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 8px;
+}
+
+/* View 2: Authentic HyperWnn Settings Screen */
+.lcd-appbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: var(--lcd-surface);
+  border-bottom: 1px solid var(--lcd-divider);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--lcd-text);
+}
+
+.lcd-appbar-back {
+  border: 0;
+  background: transparent;
+  color: var(--lcd-text);
+  font-size: 13px;
+  line-height: 1;
+  padding: 2px 4px;
+}
+
+.lcd-settings-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--lcd-win-bg);
+}
+
+.lcd-pref-row {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--lcd-divider);
+  background: var(--lcd-surface);
+  padding: 7px 9px;
+  display: block;
+}
+
+.lcd-pref-row.is-focused {
+  background: var(--lcd-popup-focus-bg);
+}
+
+.lcd-pref-title {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--lcd-text);
+  line-height: 1.3;
+}
+
+.lcd-pref-sum {
+  font-size: 8.5px;
+  color: var(--lcd-text-sub);
+  line-height: 1.3;
+  margin-top: 1px;
+}
+
+/* Physical Keypad Interactive Hotspots Overlaid on Real Qin Photo */
+.hw-key {
+  position: absolute;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 14px;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 0.08s ease, box-shadow 0.08s ease;
+}
+
+.hw-key:hover {
+  background: rgba(91, 164, 255, 0.14);
+  box-shadow: inset 0 0 0 1.5px rgba(91, 164, 255, 0.55);
+}
+
+.hw-key.is-pressed,
+.hw-key:active {
+  background: rgba(26, 115, 232, 0.32);
+  box-shadow: inset 0 0 0 2px rgba(138, 180, 248, 0.9);
+}
+
+.hw-key.is-longpress {
+  background: rgba(46, 196, 182, 0.36);
+  box-shadow: inset 0 0 0 2px rgba(46, 196, 182, 0.95);
+}
+
+/* Exact % Positions Calibrated Against device-qin.png (409 x 1000) */
+.hw-menu { left: 9.5%;  top: 57.1%; width: 22.8%; height: 4.8%; }
+.hw-back { left: 67.2%; top: 57.1%; width: 22.8%; height: 4.8%; }
+.hw-call { left: 9.5%;  top: 63.4%; width: 22.8%; height: 4.8%; }
+.hw-end  { left: 67.2%; top: 63.4%; width: 22.8%; height: 4.8%; }
+
+/* 5-way Circular D-pad inside 36.2%, 57.1%, 27.6%, 11.2% */
+.hw-dpad-up     { left: 44.0%; top: 57.1%; width: 12.0%; height: 3.3%; border-radius: 10px 10px 4px 4px; }
+.hw-dpad-down   { left: 44.0%; top: 65.0%; width: 12.0%; height: 3.3%; border-radius: 4px 4px 10px 10px; }
+.hw-dpad-left   { left: 36.2%; top: 60.4%; width: 8.2%;  height: 4.6%; border-radius: 10px 4px 4px 10px; }
+.hw-dpad-right  { left: 55.6%; top: 60.4%; width: 8.2%;  height: 4.6%; border-radius: 4px 10px 10px 4px; }
+.hw-dpad-center { left: 44.4%; top: 60.4%; width: 11.2%; height: 4.6%; border-radius: 50%; }
+
+.hw-1    { left: 9.5%;  top: 69.9%; width: 22.8%; height: 5.0%; }
+.hw-2    { left: 38.6%; top: 69.9%; width: 22.8%; height: 5.0%; }
+.hw-3    { left: 67.2%; top: 69.9%; width: 22.8%; height: 5.0%; }
+.hw-4    { left: 9.5%;  top: 76.2%; width: 22.8%; height: 5.0%; }
+.hw-5    { left: 38.6%; top: 76.2%; width: 22.8%; height: 5.0%; }
+.hw-6    { left: 67.2%; top: 76.2%; width: 22.8%; height: 5.0%; }
+.hw-7    { left: 9.5%;  top: 82.6%; width: 22.8%; height: 5.0%; }
+.hw-8    { left: 38.6%; top: 82.6%; width: 22.8%; height: 5.0%; }
+.hw-9    { left: 67.2%; top: 82.6%; width: 22.8%; height: 5.0%; }
+.hw-star { left: 9.5%;  top: 88.9%; width: 22.8%; height: 5.0%; }
+.hw-0    { left: 38.6%; top: 88.9%; width: 22.8%; height: 5.0%; }
+.hw-hash { left: 67.2%; top: 88.9%; width: 11.8%; height: 5.0%; }
+
+/* Simulator Companion Control Panel */
+.sim-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.sim-card {
+  padding: 1.35rem 1.45rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.sim-card-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.9rem 1.15rem;
-  background: var(--surface-subtle);
-  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.9rem;
 }
 
-.tab-group {
+.sim-card-head h3 {
+  margin: 0;
+  font-size: 1.02rem;
+  letter-spacing: -0.01em;
+}
+
+.sim-live-log {
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  font-size: 0.86rem;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.sim-live-key {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.16rem 0.5rem;
+  border-radius: 5px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.sim-btn-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem;
+  gap: 0.45rem;
 }
 
-.tab-btn {
-  padding: 0.42rem 0.82rem;
-  border-radius: 7px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--ink-secondary);
-  font-size: 0.84rem;
-  font-weight: 600;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
-}
-
-.tab-btn:hover {
+.sim-action-btn {
+  padding: 0.46rem 0.8rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-subtle);
   color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.sim-action-btn:hover {
   background: var(--surface-muted);
 }
 
-.tab-btn.is-active {
-  background: var(--surface);
-  color: var(--ink);
-  border-color: var(--border);
-  box-shadow: var(--shadow-sm);
+.sim-action-btn.is-active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: transparent;
 }
 
 .preview-mode-switch {
@@ -477,7 +1229,7 @@ code {
 }
 
 .preview-mode-btn {
-  padding: 0.28rem 0.68rem;
+  padding: 0.28rem 0.7rem;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -492,319 +1244,34 @@ code {
   box-shadow: var(--shadow-sm);
 }
 
-/* Simulated Android Screen */
-.phone-canvas {
-  padding: 1.75rem 1.5rem;
-  background: var(--surface-subtle);
-  display: flex;
-  justify-content: center;
-}
-
-.ime-screen {
-  --scr-bg: #ffffff;
-  --scr-bar: #f3f5f8;
-  --scr-surface: #e9edf3;
-  --scr-key: #ffffff;
-  --scr-key-func: #dde3ec;
-  --scr-ink: #141920;
-  --scr-muted: #5a6575;
-  --scr-border: rgba(20, 25, 32, 0.12);
-  --scr-hl: #1a73e8;
-  --scr-hl-ink: #ffffff;
-  --scr-toggle-bg: #c6f3d0;
-
-  width: 100%;
-  max-width: 390px;
-  border-radius: 16px;
-  background: var(--scr-bg);
-  color: var(--scr-ink);
-  border: 1px solid var(--scr-border);
-  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14);
-  overflow: hidden;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.ime-screen[data-preview-theme="dark"] {
-  --scr-bg: #12161c;
-  --scr-bar: #1a2029;
-  --scr-surface: #1e2530;
-  --scr-key: #28313e;
-  --scr-key-func: #202833;
-  --scr-ink: #edf2f7;
-  --scr-muted: #98a4b3;
-  --scr-border: rgba(237, 242, 247, 0.12);
-  --scr-hl: #4da3ff;
-  --scr-hl-ink: #08121f;
-  --scr-toggle-bg: #22543d;
-}
-
-.ime-statusbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0.42rem 0.8rem;
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--scr-muted);
-  border-bottom: 1px solid var(--scr-border);
-  background: var(--scr-bar);
-}
-
-.ime-statusbar-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-.ime-status-glyph {
-  display: inline-grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 4px;
-  border: 1px solid var(--scr-border);
-  color: var(--scr-ink);
-  font-size: 0.7rem;
-  font-weight: 700;
-}
-
-.ime-panel {
-  display: none;
-}
-
-.ime-panel.is-active {
-  display: block;
-}
-
-/* Panel 1: Input + Candidate Bar + Mini-key */
-.ime-editor-area {
-  padding: 1.15rem 1rem 1.25rem;
-  min-height: 106px;
-}
-
-.ime-editor-label {
-  font-size: 0.72rem;
-  color: var(--scr-muted);
-  margin-bottom: 0.45rem;
-}
-
-.ime-composing-line {
-  font-size: 1.18rem;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-}
-
-.ime-composing-under {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-color: var(--scr-hl);
-}
-
-.ime-toggle-hl {
-  background: var(--scr-toggle-bg);
-  border-radius: 3px;
-  padding: 0 2px;
-}
-
-.ime-cursor-bar {
-  display: inline-block;
-  width: 2px;
-  height: 1.15em;
-  vertical-align: -0.18em;
-  background: var(--scr-hl);
-  margin: 0 1px;
-}
-
-.ime-cand-bar {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.45rem 0.65rem;
-  background: var(--scr-bar);
-  border-top: 1px solid var(--scr-border);
-  border-bottom: 1px solid var(--scr-border);
-  overflow-x: auto;
-}
-
-.ime-cand {
-  flex: 0 0 auto;
-  padding: 0.24rem 0.65rem;
-  border-radius: 6px;
-  font-size: 0.88rem;
-  font-weight: 500;
-  color: var(--scr-ink);
-}
-
-.ime-cand.is-selected {
-  background: var(--scr-hl);
-  color: var(--scr-hl-ink);
-  font-weight: 700;
-}
-
-.ime-minikey-bar {
+.sim-legend {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.35rem;
-  padding: 0.55rem;
-  background: var(--scr-surface);
-}
-
-.ime-softkey {
-  padding: 0.58rem 0.25rem;
-  border-radius: 7px;
-  border: 1px solid var(--scr-border);
-  background: var(--scr-key);
-  color: var(--scr-ink);
-  font-size: 0.82rem;
-  font-weight: 600;
-  text-align: center;
-  transition: transform 0.1s ease, background-color 0.15s ease;
-}
-
-.ime-softkey.is-func {
-  background: var(--scr-key-func);
-}
-
-.ime-softkey.is-accent {
-  background: var(--scr-hl);
-  color: var(--scr-hl-ink);
-  border-color: transparent;
-}
-
-.ime-softkey:active {
-  transform: scale(0.97);
-}
-
-.ime-mode-pill-text {
-  display: inline-flex;
-  gap: 2px;
-  font-size: 0.78rem;
-}
-
-.ime-mode-pill-text .on {
-  color: var(--scr-hl);
-  font-weight: 800;
-}
-
-.ime-mode-pill-text .off {
-  color: var(--scr-muted);
-}
-
-.ime-demo-hint {
-  padding: 0.55rem 0.9rem;
-  font-size: 0.76rem;
-  color: var(--scr-muted);
-  background: var(--scr-bar);
-  border-top: 1px solid var(--scr-border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-/* Panel 2: Mode Popup Menu */
-.ime-popup-stage {
-  padding: 1.15rem 0.85rem 0.95rem;
-  background: color-mix(in srgb, var(--scr-bg) 92%, #000000 8%);
-  min-height: 224px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-}
-
-.ime-popup-box {
-  background: var(--scr-bar);
-  border: 1px solid var(--scr-border);
-  border-radius: 12px;
-  padding: 0.65rem;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
-}
-
-.ime-popup-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: var(--scr-muted);
-  margin-bottom: 0.5rem;
-  padding: 0 0.2rem;
-}
-
-.ime-popup-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.4rem;
-}
-
-.ime-popup-item {
-  padding: 0.58rem 0.25rem;
-  border-radius: 8px;
-  border: 1px solid var(--scr-border);
-  background: var(--scr-key);
-  color: var(--scr-ink);
-  font-size: 0.78rem;
-  font-weight: 600;
-  text-align: center;
-  line-height: 1.3;
-}
-
-.ime-popup-item.is-focused {
-  background: var(--scr-hl);
-  color: var(--scr-hl-ink);
-  border-color: transparent;
-}
-
-/* Panel 3: Settings Screen */
-.ime-settings-list {
-  padding: 0.6rem 0.75rem 0.85rem;
-  min-height: 224px;
-}
-
-.ime-setting-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.58rem 0.65rem;
-  border-radius: 8px;
-  border-bottom: 1px solid var(--scr-border);
-}
-
-.ime-setting-row:last-child {
-  border-bottom: 0;
-}
-
-.ime-setting-row.is-highlight {
-  background: color-mix(in srgb, var(--scr-hl) 12%, transparent);
-  border-bottom-color: transparent;
-  margin-bottom: 0.35rem;
-}
-
-.ime-setting-title {
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--scr-ink);
-  line-height: 1.35;
-}
-
-.ime-setting-sub {
-  font-size: 0.72rem;
-  color: var(--scr-muted);
-  line-height: 1.4;
-}
-
-.ime-setting-arrow {
-  color: var(--scr-muted);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 1rem;
   font-size: 0.85rem;
-  font-weight: 700;
+  color: var(--ink-secondary);
 }
 
-/* Showcase Side Editorial Card */
-.showcase-side {
+.sim-legend li {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 0.12rem;
+}
+
+.sim-legend strong {
+  color: var(--ink);
+  font-size: 0.86rem;
+}
+
+.sim-tip-note {
+  margin: 0.9rem 0 0;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+  color: var(--ink-muted);
 }
 
 .editorial-media-card {
@@ -822,52 +1289,19 @@ code {
 }
 
 .editorial-media-body {
-  padding: 1.2rem 1.35rem;
+  padding: 1.15rem 1.35rem;
 }
 
 .editorial-media-body h3 {
-  margin: 0 0 0.45rem;
-  font-size: 1.05rem;
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
   letter-spacing: -0.01em;
 }
 
 .editorial-media-body p {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   color: var(--ink-secondary);
-}
-
-.bullet-notes {
-  margin: 0;
-  padding: 1.25rem 1.35rem;
-  list-style: none;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  display: grid;
-  gap: 0.85rem;
-}
-
-.bullet-notes li {
-  font-size: 0.9rem;
-  color: var(--ink-secondary);
-  padding-left: 1rem;
-  position: relative;
-}
-
-.bullet-notes li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.65em;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-.bullet-notes strong {
-  color: var(--ink);
 }
 
 /* Features Grid */
@@ -1183,9 +1617,9 @@ code {
 }
 
 /* Responsive */
-@media (max-width: 920px) {
+@media (max-width: 960px) {
   .hero-grid,
-  .showcase-layout,
+  .sim-layout,
   .keypad-layout,
   .setup-grid,
   .footer-grid {
@@ -1193,7 +1627,7 @@ code {
   }
 
   .hero {
-    padding: 3rem 0 3rem;
+    padding: 3rem 0;
   }
 
   .site-nav {
@@ -1206,12 +1640,12 @@ code {
     width: min(100% - 1.5rem, var(--max-width));
   }
 
-  .spec-row,
-  .feature-grid {
+  .spec-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .feature-grid {
+  .feature-grid,
+  .sim-legend {
     grid-template-columns: 1fr;
   }
 
@@ -1219,7 +1653,7 @@ code {
     padding: 3.25rem 0;
   }
 
-  .phone-canvas {
-    padding: 1.15rem 0.75rem;
+  .device-shell {
+    width: min(100%, 320px);
   }
 }
