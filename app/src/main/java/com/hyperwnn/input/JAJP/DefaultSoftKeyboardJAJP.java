@@ -598,15 +598,15 @@ public abstract class DefaultSoftKeyboardJAJP extends DefaultSoftKeyboard {
 		String[][] cycleTable = null;
 		switch (mCurrentKeyMode) {
 			case KEYMODE_JA_FULL_HIRAGANA:
-				cycleTable = JP_FULL_HIRAGANA_CYCLE_TABLE;
+				cycleTable = ToggleCycleHelper.JP_FULL_HIRAGANA_CYCLE_TABLE;
 				break;
 
 			case KEYMODE_JA_FULL_KATAKANA:
-				cycleTable = JP_FULL_KATAKANA_CYCLE_TABLE;
+				cycleTable = ToggleCycleHelper.JP_FULL_KATAKANA_CYCLE_TABLE;
 				break;
 
 			case KEYMODE_JA_FULL_ALPHABET:
-				cycleTable = JP_FULL_ALPHABET_CYCLE_TABLE;
+				cycleTable = ToggleCycleHelper.JP_FULL_ALPHABET_CYCLE_TABLE;
 				break;
 
 			case KEYMODE_JA_FULL_NUMBER:
@@ -615,17 +615,22 @@ public abstract class DefaultSoftKeyboardJAJP extends DefaultSoftKeyboard {
 				break;
 
 			case KEYMODE_JA_HALF_ALPHABET:
-				cycleTable = JP_HALF_ALPHABET_CYCLE_TABLE;
+				cycleTable = ToggleCycleHelper.JP_HALF_ALPHABET_CYCLE_TABLE;
 				break;
 
 			case KEYMODE_JA_HALF_KATAKANA:
-				cycleTable = JP_HALF_KATAKANA_CYCLE_TABLE;
+				cycleTable = ToggleCycleHelper.JP_HALF_KATAKANA_CYCLE_TABLE;
 				break;
 
 			default:
 				break;
 		}
 		return cycleTable;
+	}
+
+	@Override
+	public String[] findCycleTableForChar(final String ch) {
+		return ToggleCycleHelper.findCycleTableRow(ch, getCycleTable());
 	}
 
 	/**

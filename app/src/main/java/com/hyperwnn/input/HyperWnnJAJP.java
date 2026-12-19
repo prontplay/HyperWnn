@@ -1333,17 +1333,33 @@ public class HyperWnnJAJP extends HyperWnn {
 				ret = true;
 				break;
 
-			case HyperWnnEvent.TOGGLE_REVERSE_CHAR:
-				if (((mStatus & ~STATUS_CANDIDATE_FULL) == STATUS_INPUT)
+			case HyperWnnEvent.TOGGLE_REVERSE_CHAR: {
+				final int baseStatus = (mStatus & ~STATUS_CANDIDATE_FULL);
+				if (((baseStatus == STATUS_INPUT) || (baseStatus == STATUS_INPUT_EDIT))
 						&& !(mEngineState.isConvertState())) {
 
 					final int cursor = mComposingText.getCursor(ComposingText.LAYER1);
 					if (cursor > 0) {
 						final String prevChar = mComposingText.getStrSegment(ComposingText.LAYER1, cursor - 1).string;
-						final String c = searchToggleCharacter(prevChar, ev.toggleTable, true);
+						String c = searchToggleCharacter(prevChar, ev.toggleTable, true);
+						if ((c == null) && (mInputViewManager instanceof DefaultSoftKeyboard)) {
+							final DefaultSoftKeyboard softKbd = (DefaultSoftKeyboard) mInputViewManager;
+							final String[] resolvedTable = softKbd.findCycleTableForChar(prevChar);
+							if (resolvedTable != null) {
+								c = searchToggleCharacter(prevChar, resolvedTable, true);
+								if (c != null) {
+									softKbd.setCurrentCycleTable(resolvedTable);
+								}
+							}
+						}
 						if (c != null) {
 							mComposingText.delete(ComposingText.LAYER1, false);
 							appendStrSegment(new StrSegment(c));
+							mStatus = (mStatus & STATUS_CANDIDATE_FULL) | STATUS_INPUT;
+							if ((mInputViewManager instanceof DefaultSoftKeyboard)
+									&& ((DefaultSoftKeyboard) mInputViewManager).isAutoForwardToggle12key()) {
+								setAutoForwardToggle12key();
+							}
 							updateViewStatusForPrediction(true, true, false);
 							ret = true;
 							break;
@@ -1351,6 +1367,7 @@ public class HyperWnnJAJP extends HyperWnn {
 					}
 				}
 				break;
+			}
 
 			case HyperWnnEvent.REPLACE_CHAR:
 				final int cursor = mComposingText.getCursor(ComposingText.LAYER1);
@@ -4383,9 +4400,12 @@ public class HyperWnnJAJP extends HyperWnn {
 				}
 			}
 
-			if (getAutoForwardToggle12key()) {
-				mDisplayText.setSpan(SPAN_TOGGLING_HL, mDisplayText.length()-1, mDisplayText.length(),
-						Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+			if (getAutoForwardToggle12key() && (cursor > 0)) {
+				final int toggleEnd = mComposingText.toString(layer, 0, cursor - 1).length();
+				if ((toggleEnd > 0) && (toggleEnd <= mDisplayText.length())) {
+					mDisplayText.setSpan(SPAN_TOGGLING_HL, toggleEnd - 1, toggleEnd,
+							Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+				}
 			}
 			
 			mDisplayText.setSpan(SPAN_UNDERLINE, 0, mDisplayText.length(),

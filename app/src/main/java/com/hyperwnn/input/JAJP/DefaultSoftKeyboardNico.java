@@ -789,9 +789,6 @@ public class DefaultSoftKeyboardNico extends DefaultSoftKeyboardJAJP {
 					} else {
 						mWnn.onEvent(new HyperWnnEvent(HyperWnnEvent.TOGGLE_REVERSE_CHAR, mCurrentCycleTable));
 					}
-					if (mAutoForwardToggle12key) {
-						mWnn.resetAutoForwardToggle12key();
-					}
 				}
 				break;
 
@@ -1943,5 +1940,10 @@ public class DefaultSoftKeyboardNico extends DefaultSoftKeyboardJAJP {
 		R.xml.key_subten_12key3_half_alphabet_input_0,
 		R.xml.key_subten_12key3_half_num_shift_0,
 	};
+
+	@Override
+	public boolean isAutoForwardToggle12key() {
+		return mAutoForwardToggle12key && (mCurrentKeyMode == KEYMODE_JA_HALF_ALPHABET);
+	}
 
 }

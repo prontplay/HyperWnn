@@ -2515,6 +2515,18 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 	public void restoreReverseKey() {
 		//
 	}
+
+	public boolean isAutoForwardToggle12key() {
+		return mAutoForwardToggle12key;
+	}
+
+	public void setCurrentCycleTable(final String[] table) {
+		mCurrentCycleTable = table;
+	}
+
+	public String[] findCycleTableForChar(final String ch) {
+		return null;
+	}
 	
 	public int getPrevInputKeyCode() {
 		return mPrevInputKeyCode;

@@ -691,9 +691,6 @@ public class DefaultSoftKeyboardToggle extends DefaultSoftKeyboardJAJP {
 					} else {
 						mWnn.onEvent(new HyperWnnEvent(HyperWnnEvent.TOGGLE_REVERSE_CHAR, mCurrentCycleTable));
 					}
-					if (mAutoForwardToggle12key) {
-						mWnn.setAutoForwardToggle12key();
-					}
 				} else {
 					HyperWnnJAJP t = HyperWnnJAJP.getInstance();
 					if (t.candidatesViewManagerIsShown() && t.candidatesViewManagerIsIndicated()) {
