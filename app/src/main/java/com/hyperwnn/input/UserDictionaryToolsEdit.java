@@ -79,8 +79,14 @@ public abstract class UserDictionaryToolsEdit extends Activity implements View.O
 	/** The constant for notifying dialog (The length of specified stroke or candidate exceeds the limit) */
 	private static final int DIALOG_CONTROL_OVER_MAX_TEXT_SIZE = 1;
 
+	/** Optional initial candidate string passed from IME mini-bar menu */
+	public static final String EXTRA_INITIAL_CANDIDATE = "com.hyperwnn.input.EXTRA_INITIAL_CANDIDATE";
+	/** When true, return directly to caller app instead of launching the word list screen */
+	public static final String EXTRA_FROM_IME_MENU = "com.hyperwnn.input.EXTRA_FROM_IME_MENU";
+
 	/** The operation mode of this activity */
 	private int mRequestState;
+	private boolean mFromImeMenu = false;
 
 	/**
 	 * Constructor
@@ -135,12 +141,17 @@ public abstract class UserDictionaryToolsEdit extends Activity implements View.O
 
 		/* get the request and do it */
 		final Intent intent = getIntent();
-		final String action = intent.getAction();
-		if (action.equals(Intent.ACTION_INSERT)) {
+		final String action = (intent != null) ? intent.getAction() : null;
+		mFromImeMenu = (intent != null) && intent.getBooleanExtra(EXTRA_FROM_IME_MENU, false);
+		if (Intent.ACTION_INSERT.equals(action)) {
 			/* add a word */
 			mEntryButton.setEnabled(false);
 			mRequestState = STATE_INSERT;
-		} else if (action.equals(Intent.ACTION_EDIT)) {
+			final String initialCandidate = intent.getStringExtra(EXTRA_INITIAL_CANDIDATE);
+			if (initialCandidate != null && !initialCandidate.trim().isEmpty()) {
+				mCandidateEditText.setText(initialCandidate.trim());
+			}
+		} else if (Intent.ACTION_EDIT.equals(action)) {
 			if (sFocusingView == null) {
 				/* add a word */
 				mEntryButton.setEnabled(false);
@@ -410,6 +421,9 @@ public abstract class UserDictionaryToolsEdit extends Activity implements View.O
 	 */
 	private void screenTransition() {
 		finish();
+		if (mFromImeMenu) {
+			return;
+		}
 
 		/* change to the word listing window */
 		final Intent intent = new Intent();

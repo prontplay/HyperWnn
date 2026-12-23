@@ -254,6 +254,11 @@ public class HyperWnnEvent {
      */
     public static final int FORGET_CANDIDATE  = 0xF0000026;
 
+    /**
+     * Open the 1-row mini-key utility menu
+     */
+    public static final int OPEN_MINIBAR_MENU = 0xF0000027;
+
     /** Event code */
     public int code = UNDEFINED;
     /** Detail mode of the event */

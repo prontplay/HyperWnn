@@ -15,9 +15,9 @@
  limitations under the License.
 -->
 <Keyboard xmlns:android="http://schemas.android.com/apk/res/android" android:keyWidth="33%p" android:horizontalGap="0dip" android:verticalGap="0dip" android:keyHeight="@dimen/key_height_0">
-	<Row>
-		<Key android:codes="-237" android:keyIcon="@drawable/key_qwerty_mode_half_alpha" android:iconPreview="@drawable/key_mode_change_b" android:isRepeatable="false" android:keyEdgeFlags="left" />
-		<Key android:codes="-1006" android:keyLabel="@string/key_usersymbol_han_alphabet" android:keyWidth="34%p" />
-		<Key android:codes="-106" android:keyIcon="@drawable/key_qwerty_sym_mushroom" android:iconPreview="@drawable/key_qwerty_sym_mushroom_b" android:keyEdgeFlags="right" />
+	<Row android:rowEdgeFlags="top|bottom">
+		<Key android:codes="-290" android:keyIcon="@drawable/key_minibar_menu" android:isRepeatable="false" android:keyEdgeFlags="left" android:keyWidth="33%p" />
+		<Key android:codes="-237" android:keyIcon="@drawable/key_qwerty_mode_half_alpha" android:iconPreview="@drawable/key_mode_change_b" android:isRepeatable="false" android:keyWidth="34%p" />
+		<Key android:codes="-106" android:keyIcon="@drawable/key_qwerty_sym_mushroom" android:iconPreview="@drawable/key_qwerty_sym_mushroom_b" android:keyEdgeFlags="right" android:keyWidth="33%p" />
 	</Row>
 </Keyboard>

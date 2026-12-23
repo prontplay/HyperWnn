@@ -1001,7 +1001,7 @@
 	<string name="pref_group_sound_vibe">サウンド・バイブレーション</string>
 	<string name="pref_group_theme">テーマ</string>
 	<string name="pref_group_candidate_bar">候補バー表示（ハードウェアキー）</string>
-	<string name="pref_group_candidate_bar_soft">候補バー表示（ソフトウェアキーボード）</string>
+	<string name="pref_group_candidate_bar_soft">候補バー表示（ソフトウェアキー）</string>
 	<string name="pref_group_keyboard_view">キーボード表示</string>
 	<string name="pref_group_user_dict">ユーザー辞書・記号</string>
 	<string name="pref_group_learning_data">学習データ管理</string>

@@ -34,7 +34,7 @@
         <button id="site-theme-toggle" class="theme-toggle" type="button" aria-pressed="false" title="サイトの表示テーマを切替">
           <span id="site-theme-label">ダーク</span>
         </button>
-        <a id="header-download-btn" class="btn btn-primary btn-sm" href="https://github.com/prontplay/HyperWnn/releases/tag/v1.0.0-beta.3" target="_blank" rel="noopener">ダウンロード</a>
+        <a id="header-download-btn" class="btn btn-primary btn-sm" href="https://github.com/prontplay/HyperWnn/releases/tag/v1.0.0-beta.4" target="_blank" rel="noopener">ダウンロード</a>
       </div>
     </div>
   </header>
@@ -47,11 +47,11 @@
           <p class="eyebrow">Android Open Source Japanese IME</p>
           <h1>物理テンキーの心地よさを、<br>現代の日本語変換で。</h1>
           <p class="hero-lead">
-            <strong>HyperWnn</strong> は、物理テンキー搭載 Android 端末や小型ディスプレイでの快適な日本語入力を目指して開発された、完全オフライン動作のオープンソース IME です。nicoWnnG / OpenWnn をベースに、Mozc OSS 由来の圧縮辞書、初回セットアップウィザード、モダン10列ソフトキーボード、記号・顔文字・絵文字ピッカー、ライト／ダーク対応 UI へ全面モダナイズしました。
+            <strong>HyperWnn</strong> は、物理テンキー搭載 Android 端末や小型ディスプレイでの快適な日本語入力を目指して開発された、完全オフライン動作のオープンソース IME です。nicoWnnG / OpenWnn をベースに、Mozc OSS 由来の圧縮辞書、初回セットアップウィザード、1行ミニキーメニュー（クリップボード・連絡先検索呼出・定型文・辞書登録）、モダン10列ソフトキーボード、記号・顔文字・絵文字ピッカー、ライト／ダーク対応 UI へ全面モダナイズしました。
           </p>
           <div class="hero-actions">
-            <a id="hero-download-btn" class="btn btn-primary" href="https://github.com/prontplay/HyperWnn/releases/tag/v1.0.0-beta.3" target="_blank" rel="noopener">
-              <span id="hero-release-label">v1.0.0-beta.3 APK をダウンロード</span>
+            <a id="hero-download-btn" class="btn btn-primary" href="https://github.com/prontplay/HyperWnn/releases/tag/v1.0.0-beta.4" target="_blank" rel="noopener">
+              <span id="hero-release-label">v1.0.0-beta.4 APK をダウンロード</span>
             </a>
             <a class="btn btn-secondary" href="#preview">実機シミュレーターを試す</a>
           </div>
@@ -151,6 +151,10 @@
 
                   <!-- Authentic HyperWnn Candidate Bar (1-2 rows horizontal / 3-5 rows or expanded vertical grid) -->
                   <div class="lcd-cand-bar" id="lcd-cand-bar" aria-label="変換候補バー">
+                    <div class="lcd-cand-head" id="lcd-cand-head">
+                      <span id="lcd-cand-title">変換候補</span>
+                      <span id="lcd-cand-hint">[十字]選択　[決定]確定</span>
+                    </div>
                     <div class="lcd-cand-top">
                       <div class="lcd-cand-scroll" id="lcd-cand-list"></div>
                       <button type="button" class="lcd-cand-more" id="lcd-cand-more" title="候補を展開 / 格納">∧</button>
@@ -172,7 +176,7 @@
                     </div>
                     <div class="lcd-sym-head">
                       <span id="lcd-sym-head-title">記号（全角）</span>
-                      <span id="lcd-sym-head-hint">[逆トグル]分類切替 [メニュー]タブ切替</span>
+                      <span id="lcd-sym-head-hint">[逆トグル]分類切替　[メニュー]タブ切替</span>
                     </div>
                     <div class="lcd-sym-grid-scroll" id="lcd-sym-grid-scroll">
                       <div class="lcd-sym-grid-body" id="lcd-sym-grid-body"></div>
@@ -184,8 +188,20 @@
                     </div>
                   </div>
 
-                  <!-- Real 1-Row Mini-Key Bar (あA1 / @!? / 記号🍄) -->
+                  <!-- Real Mini-Bar Utility Menu -->
+                  <div class="lcd-mini-menu" id="lcd-mini-menu" aria-label="ミニキーメニュー">
+                    <div class="lcd-mm-head">
+                      <span id="lcd-mm-title">メニュー</span>
+                      <span id="lcd-mm-hint">[決定]実行　[戻る]閉じる</span>
+                    </div>
+                    <div class="lcd-mm-search" id="lcd-mm-search"></div>
+                    <div class="lcd-mm-list" id="lcd-mm-list"></div>
+                    <div class="lcd-mm-footer" id="lcd-mm-footer"></div>
+                  </div>
+
+                  <!-- Real 1-Row Mini-Key Bar (メニュー / あA1 / 記号🍄) -->
                   <div class="lcd-minikey" id="lcd-minikey">
+                    <button type="button" class="lcd-mkey" id="soft-menu-key" title="コピー・クリップボード・呼出・辞書登録メニュー">≡ メニュー</button>
                     <button type="button" class="lcd-mkey" id="soft-mode-key" title="短押し：文字種切替 / 長押し：簡易メニュー">
                       <span class="lcd-mode-trio" id="soft-mode-trio">
                         <span data-trio="kana" class="is-active">あ</span>
@@ -193,7 +209,6 @@
                         <span data-trio="num">1</span>
                       </span>
                     </button>
-                    <button type="button" class="lcd-mkey" id="soft-punct-key" title="記号タブを開く">@!?</button>
                     <button type="button" class="lcd-mkey" id="soft-symbol-key" title="記号・顔文字・絵文字ピッカーを表示">
                       <span>記号</span>
                       <svg class="lcd-mushroom-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -404,12 +419,14 @@
               </div>
 
               <div class="sim-live-log" aria-live="polite">
-                <span id="sim-status-text">左の端末テンキーやソフトキーを押して操作できます（例：2→3で「かさ」、記号🍄でピッカー起動）</span>
+                <span id="sim-status-text">左の端末テンキーやソフトキーを押して操作できます（例：2→3で「かさ」、≡ メニューでコピー／呼出／連絡先検索）</span>
                 <span class="sim-live-key" id="sim-last-key">待機中</span>
               </div>
 
               <div class="sim-btn-row" style="margin-bottom: 0.7rem;">
                 <button type="button" class="sim-action-btn is-active" data-sim-scene="minikey" id="scene-minikey">ミニキー</button>
+                <button type="button" class="sim-action-btn" data-sim-scene="minimenu" id="scene-minimenu">メニュー</button>
+                <button type="button" class="sim-action-btn" data-sim-scene="contacts" id="scene-contacts">連絡先検索</button>
                 <button type="button" class="sim-action-btn" data-sim-scene="soft12" id="scene-soft12">ソフト10キー</button>
                 <button type="button" class="sim-action-btn" data-sim-scene="qwerty" id="scene-qwerty">QWERTY</button>
                 <button type="button" class="sim-action-btn" data-sim-scene="symbol" id="scene-symbol">記号ピッカー</button>
@@ -433,11 +450,11 @@
               <ul class="sim-legend">
                 <li>
                   <strong>左上（ハート）＝ メニューキー</strong>
-                  <span>短押し：あ→A→1 切替（記号時はタブ切替） ／ 長押し：簡易メニュー</span>
+                  <span>短押し：あ→A→1 切替（記号はタブ切替・連絡先は検索文字種切替） ／ 長押し：簡易メニュー</span>
                 </li>
                 <li>
                   <strong>右上 ＝ 戻るキー</strong>
-                  <span>短押し：1文字削除（DEL） ／ 長押し：戻る</span>
+                  <span>短押し：1文字削除（DEL） ／ メニュー・検索時は戻る／1文字消去</span>
                 </li>
                 <li>
                   <strong>左中 ＝ 発話キー</strong>
@@ -445,11 +462,11 @@
                 </li>
                 <li>
                   <strong>中央の丸 ＝ 十字キー＆決定</strong>
-                  <span>カーソル・候補グリッド・記号ピッカー・簡易メニュー・設定を全操作</span>
+                  <span>カーソル・候補・記号・ミニキーメニュー操作（連絡先時は左右で五十音タブ移動）</span>
                 </li>
                 <li>
                   <strong>1〜9 / * / 0 / #</strong>
-                  <span>12キー入力、<code>*</code>で濁点・小文字、<code>0</code>長押しでスペース</span>
+                  <span>12キー入力、<code>*</code>で濁点・小文字、<code>0</code>長押しでスペース（連絡先検索も同様）</span>
                 </li>
                 <li>
                   <strong>自動カーソル移動（1.0秒）</strong>
@@ -457,7 +474,7 @@
                 </li>
               </ul>
               <p class="sim-tip-note">
-                長押し（約 0.5 秒押し続け）もマウス・タッチ操作でそのまま再現されます。QWERTY ではローマ字入力（例：<code>k</code>→<code>a</code> で「か」）、初期設定ウィザードで選んだキーボード構成もそのままシミュレーターに反映されます。
+                長押し（約 0.5 秒押し続け）もマウス・タッチ操作でそのまま再現されます。「連絡先検索」シーンでは <code>← / →</code> で五十音移動、<code>3→→→3→2→2</code> で「ささき」のトグル検索も体験できます。
               </p>
             </div>
 
@@ -479,26 +496,26 @@
         <div class="section-header">
           <p class="section-kicker">Core Capabilities</p>
           <h2>HyperWnn の主な特徴</h2>
-          <p>物理テンキーの軽快な打鍵感とモダンなソフトキーボード体験・初期設定ウィザードをひとつにまとめました。</p>
+          <p>物理テンキーの軽快な打鍵感とモダンなソフトキーボード体験・ミニキーメニュー・初期設定ウィザードをひとつにまとめました。</p>
         </div>
 
         <div class="feature-grid">
           <article class="feature-card">
             <div class="feature-num">01 / SETUP WIZARD</div>
-            <h3>モダン初期設定ウィザード＆文字種別選択</h3>
-            <p>初回起動時に自動で開くステップ式ウィザードを搭載。日本語・英字・数字ごとに「ソフトウェアQWERTY」「ソフトウェア10キー」「ミニキー」をグラフィカルサンプルから選び、候補行数・日本語ミニキー時の入力方式（トグル／ニコタッチ／ベル／2タッチ等）・カスタムハードキーまで一括最適化します。</p>
+            <h3>モダン初期設定ウィザード＆横スクロール選択</h3>
+            <p>初回起動時（再インストール時含む）に自動で開くステップ式ウィザードを搭載。日本語・英字・数字ごとに「ソフトウェアQWERTY」「ソフトウェア10キー」「ミニキー」を横スクロールカルーセルから選び、候補行数・入力方式・カスタムハードキー・呼出権限まで一括セットアップできます。</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-num">02 / DICTIONARY</div>
-            <h3>Mozc OSS 由来システム辞書＋変換精度改善</h3>
-            <p>Mozc オープンソース辞書から生成したゼロコピー圧縮バイナリ辞書（<code>assets/sys_dic_ja.bin</code>）を内蔵。現代語・固有名詞・日付／和暦変換に加え、濁点・学習スコアリングも改善。辞書込みで約 17 MB の軽量サイズを維持しています。</p>
+            <div class="feature-num">02 / MINI-KEY MENU &amp; CALL-UP</div>
+            <h3>1行ミニキーメニュー＆連絡先トグル検索</h3>
+            <p>1行ミニキーを「メニュー」「あA1」「記号🍄」に整理。コピー・クリップボード履歴・呼出（連絡先・通話履歴・定型文）・ユーザー辞書登録（日・英）を即呼出可能。連絡先は最大2,000件対応で、<code>←→</code> の五十音タブ移動と通常入力と同じ <code>あ/A/1</code> トグル検索で素早く探せます。</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-num">03 / SOFT KEYBOARD &amp; CANDIDATES</div>
-            <h3>10列モダンQWERTY＆ハード／ソフト別候補バー</h3>
-            <p>ソフトウェアQWERTYをクリーンな10列デザインへ刷新。変換中のみ「変換」「確定」（通常時は「スペース」「↵」）へ動的切替し、不要なレガシーポップアップを廃止。候補バーもハードキー優先時（最大5行）とソフト時（最大2行・既定1行）で個別管理し、3行以上は縦スクロール＋十字キー選択に対応します。</p>
+            <div class="feature-num">03 / DICTIONARY &amp; CANDIDATES</div>
+            <h3>Mozc OSS 由来辞書＆統一デザイン候補ビュー</h3>
+            <p>Mozc オープンソース辞書由来の圧縮バイナリ辞書（約 17 MB）と濁点・日付／和暦変換を内蔵。変換候補ビューはハードキー時（最大5行）とソフトウェアキー時（最大2行・既定1行）で個別管理し、複数行表示時は他メニューと同じ高さ＆操作ヒントヘッダーで統一表示します。</p>
           </article>
 
           <article class="feature-card">
@@ -508,15 +525,15 @@
           </article>
 
           <article class="feature-card">
-            <div class="feature-num">05 / REVERSE TOGGLE &amp; SLIDE-OUT</div>
-            <h3>カーソル移動後逆トグル＆スライド端末両立</h3>
-            <p>手動カーソル移動や自動カーソル移動（0.3〜2.0秒設定可）のあとでも、カーソル直前の文字からトグル行を自動解決して逆トグル可能。スライド式ハードキーボード端末では、閉じた時＝ウィザード設定、開いた時＝ハードキー接続時設定＆自動ミニキー化として両立できます。</p>
+            <div class="feature-num">05 / SOFT KEYBOARD &amp; SLIDE-OUT</div>
+            <h3>10列モダンQWERTY＆スライド端末両立</h3>
+            <p>ソフトウェアQWERTYをクリーンな10列デザインへ刷新（変換中のみ「変換」「確定」へ動的切替）。手動・自動カーソル移動後の逆トグルに加え、スライド式ハードキーボード端末では閉じた時＝ウィザード設定、開いた時＝ハードキー接続時設定＆自動ミニキー化を両立できます。</p>
           </article>
 
           <article class="feature-card">
             <div class="feature-num">06 / PRIVACY</div>
             <h3>完全オフライン・ネットワーク権限なし</h3>
-            <p><code>INTERNET</code> 権限を持たず、変換処理もユーザー学習もすべて端末内で完結します。入力内容や学習履歴が外部サーバーへ送信されることはありません。</p>
+            <p><code>INTERNET</code> 権限を持たず、変換処理・ユーザー学習・連絡先／通話履歴呼出もすべて端末内で完結します。入力内容や学習履歴が外部サーバーへ送信されることはありません。</p>
           </article>
         </div>
       </div>
@@ -563,12 +580,12 @@
                 </tr>
                 <tr data-key-row="menu">
                   <td><span class="kbd-tag">[メニュー]</span></td>
-                  <td>入力モード順送り切替（記号ピッカー時はタブ切替）</td>
+                  <td>入力モード順送り切替（記号時はタブ切替・連絡先検索時はあ/A/1切替）</td>
                   <td>入力モード簡易メニュー表示（<code>あA1</code> 長押し相当）</td>
                 </tr>
                 <tr data-key-row="call">
                   <td><span class="kbd-tag">[発話]</span></td>
-                  <td>逆トグル（カーソル移動後対応・記号ピッカー時は分類切替）</td>
+                  <td>逆トグル（カーソル移動後対応・記号時は絵文字分類切替）</td>
                   <td><code>Shift</code> キー（ホールド／単独長押しで Shift ロック切替・ON/OFF 設定可）</td>
                 </tr>
                 <tr data-key-row="zero">
@@ -578,7 +595,7 @@
                 </tr>
                 <tr data-key-row="dpad">
                   <td><span class="kbd-tag">[十字キー]</span></td>
-                  <td>カーソル移動・候補選択（展開グリッド含む）・簡易メニュー・記号ピッカー操作</td>
+                  <td>カーソル移動・候補・メニュー・記号操作（連絡先時は左右で五十音移動）</td>
                   <td>決定キーで確定 / 選択中の項目を実行</td>
                 </tr>
               </tbody>
@@ -619,8 +636,8 @@
             <li class="step-item">
               <div class="step-num">3</div>
               <div>
-                <h3>キーボード有効化・選択 → 文字種別キーボードを選ぶ</h3>
-                <p>ステップ 1〜2 で OS のキーボード有効化と切替を行い、ステップ 3〜5 で日本語・英字・数字それぞれのキーボード（ソフトウェアQWERTY／ソフトウェア10キー／ミニキー）、候補行数、日本語ミニキー時の入力方式をグラフィカルサンプルから選びます。</p>
+                <h3>キーボード有効化・権限許可 → 文字種別キーボードを選ぶ</h3>
+                <p>ステップ 1〜2 で OS のキーボード有効化・呼出権限許可・切替を行い、ステップ 3〜5 で日本語・英字・数字それぞれのキーボード（ソフトウェアQWERTY／ソフトウェア10キー／ミニキー）を横スクロールサンプルから選びます。</p>
               </div>
             </li>
             <li class="step-item">
@@ -634,18 +651,18 @@
 
           <aside class="release-panel" aria-label="最新リリース情報">
             <div class="release-meta">
-              <span class="release-version" id="release-tag">v1.0.0-beta.3</span>
+              <span class="release-version" id="release-tag">v1.0.0-beta.4</span>
               <span class="release-kind" id="release-kind">プレリリース</span>
             </div>
-            <p>単体テスト（全 39 件）を通過した最新のビルド済み APK を公開しています。</p>
+            <p>単体テスト（全 50 件）を通過した最新のビルド済み APK を公開しています。</p>
             <ul class="release-notes-list">
-              <li>グラフィカルサンプル付き初期設定ウィザード（日本語ミニキー入力方式プルダウン＆スライド式ハードキー両立対応）</li>
-              <li>モダン10列QWERTY刷新（変換／スペース・確定／↵動的切替＆レガシーポップアップ廃止）</li>
-              <li>記号・顔文字・絵文字8カテゴリ一括縦スクロールピッカー＆ハード／ソフト別候補バー管理</li>
-              <li>発話長押し Shift 改善・Shift ロック ON/OFF・濁点変換精度改善・設定画面整理＆縦横共通化</li>
+              <li>1行ミニキー「メニュー」「あA1」「記号🍄」刷新＆ユーティリティメニュー（コピー／クリップボード／呼出／辞書登録）</li>
+              <li>連絡先呼出の本格検索（最大2,000件・左右キー五十音移動・通常入力と同じ <code>あ/A/1</code> トグル検索＆タッチ入力パッド）</li>
+              <li>変換候補ビューの高さ・操作ヒントヘッダーを他メニューと統一＆メインメニュー4項目をスクロール不要で拡大最適化</li>
+              <li>絵文字ピッカー二重ヘッダー修正・横スクロール初期設定ウィザード・再インストール時の自動起動保証（<code>allowBackup=false</code>）</li>
             </ul>
             <div class="release-actions">
-              <a id="release-download-btn" class="btn btn-primary" href="https://github.com/prontplay/HyperWnn/releases/tag/v1.0.0-beta.3" target="_blank" rel="noopener">リリースページを開く</a>
+              <a id="release-download-btn" class="btn btn-primary" href="https://github.com/prontplay/HyperWnn/releases/tag/v1.0.0-beta.4" target="_blank" rel="noopener">リリースページを開く</a>
               <a class="btn btn-secondary" href="https://github.com/prontplay/HyperWnn/releases" target="_blank" rel="noopener">すべてのリリース一覧</a>
             </div>
             <div class="release-sublinks">

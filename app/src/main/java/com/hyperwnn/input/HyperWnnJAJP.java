@@ -37,10 +37,16 @@ import com.hyperwnn.input.JAJP.SetupKeyboardBell;
 import com.hyperwnn.input.JAJP.SetupKeyboardNico;
 import com.hyperwnn.input.JAJP.SetupKeyboardNico2;
 import com.hyperwnn.input.JAJP.TutorialJAJP;
+import com.hyperwnn.input.EN.UserDictionaryToolsEditEN;
+import com.hyperwnn.input.JAJP.UserDictionaryToolsEditJAJP;
 import com.hyperwnn.input.MyKeyboardView;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
+import android.widget.Toast;
 import android.inputmethodservice.Keyboard;
 import android.inputmethodservice.KeyboardView;
 import android.os.Handler;
@@ -758,6 +764,7 @@ public class HyperWnnJAJP extends HyperWnn {
 			final DefaultSoftKeyboard inputManager = ((DefaultSoftKeyboard) mInputViewManager);
 			inputManager.dismissMyPopupInputImeMode();
 			inputManager.dismissSymbolPicker();
+			inputManager.dismissMiniBarMenu();
 		}
 		
 		final SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(this);
@@ -857,6 +864,7 @@ public class HyperWnnJAJP extends HyperWnn {
 		final DefaultSoftKeyboard inputManager = ((DefaultSoftKeyboard) mInputViewManager);
 		inputManager.dismissMyPopupInputImeMode();
 		inputManager.dismissSymbolPicker();
+		inputManager.dismissMiniBarMenu();
 
 		mComposingText.clear();
 		mInputViewManager.onUpdateState(this);
@@ -1081,6 +1089,10 @@ public class HyperWnnJAJP extends HyperWnn {
 
 			case HyperWnnEvent.DELETE_WORD:
 				mConverterJAJP.deleteWord(ev.word);
+				return true;
+
+			case HyperWnnEvent.OPEN_MINIBAR_MENU:
+				openMiniBarMenu();
 				return true;
 
 			case HyperWnnEvent.CHANGE_MODE:
@@ -5950,6 +5962,146 @@ public class HyperWnnJAJP extends HyperWnn {
 		}
 		mDocomoEmojiCount = 0;
 		resetPrediction();
+	}
+
+	private void openMiniBarMenu() {
+		if (!(mInputViewManager instanceof DefaultSoftKeyboard)) {
+			return;
+		}
+		final DefaultSoftKeyboard inputManager = (DefaultSoftKeyboard) mInputViewManager;
+		if (inputManager.isMiniBarMenuShowing()) {
+			inputManager.dismissMiniBarMenu();
+			return;
+		}
+		if (mCandidatesViewManager != null) {
+			mCandidatesViewManager.clearCandidates();
+		}
+		inputManager.showMiniBarMenu(new MiniBarMenuView.Listener() {
+			@Override
+			public void onCopyRequested() {
+				performMiniMenuCopy();
+				inputManager.dismissMiniBarMenu();
+			}
+
+			@Override
+			public void onInsertTextRequested(final String text) {
+				if (mComposingText.size(ComposingText.LAYER0) > 0) {
+					commitAllText();
+				}
+				commitSymbolFromPicker(text);
+				inputManager.dismissMiniBarMenu();
+			}
+
+			@Override
+			public void onOpenUserDictionaryJaRequested() {
+				inputManager.dismissMiniBarMenu();
+				launchUserDictionaryRegister(UserDictionaryToolsEditJAJP.class);
+			}
+
+			@Override
+			public void onOpenUserDictionaryEnRequested() {
+				inputManager.dismissMiniBarMenu();
+				launchUserDictionaryRegister(UserDictionaryToolsEditEN.class);
+			}
+
+			@Override
+			public void onRequestPermission(final String permission) {
+				inputManager.dismissMiniBarMenu();
+				try {
+					final Intent intent = new Intent(HyperWnnJAJP.this, MiniMenuPermissionActivity.class);
+					intent.putExtra(MiniMenuPermissionActivity.EXTRA_PERMISSION, permission);
+					intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+					startActivity(intent);
+				} catch (final Exception e) {
+					Log.w("HyperWnn", "Failed to launch permission activity", e);
+				}
+			}
+
+			@Override
+			public void onOpenTemplateEditorRequested() {
+				inputManager.dismissMiniBarMenu();
+				try {
+					final Intent intent = new Intent(HyperWnnJAJP.this, TemplatePhraseEditActivity.class);
+					intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+					startActivity(intent);
+				} catch (final Exception e) {
+					Log.w("HyperWnn", "Failed to launch template editor", e);
+				}
+			}
+
+			@Override
+			public void onCloseRequested() {
+				inputManager.dismissMiniBarMenu();
+			}
+		});
+	}
+
+	private void performMiniMenuCopy() {
+		final android.view.inputmethod.InputConnection ic = (mInputConnection != null)
+				? mInputConnection : getCurrentInputConnection();
+		if (ic == null) {
+			return;
+		}
+		final SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+		CharSequence selected = null;
+		try {
+			selected = ic.getSelectedText(0);
+		} catch (final Exception ignored) {
+			// Ignore
+		}
+		if (selected != null && selected.length() > 0) {
+			final String text = selected.toString();
+			try {
+				final ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+				if (cm != null) {
+					cm.setPrimaryClip(ClipData.newPlainText("HyperWnn", text));
+				}
+			} catch (final Exception ignored) {
+				// Ignore
+			}
+			ClipboardHistoryStore.recordClip(pref, text);
+			ic.performContextMenuAction(android.R.id.copy);
+			Toast.makeText(getApplicationContext(), "コピーしました", Toast.LENGTH_SHORT).show();
+			return;
+		}
+		final boolean handled = ic.performContextMenuAction(android.R.id.copy);
+		ClipboardHistoryStore.captureCurrentClipboard(getApplicationContext(), pref);
+		Toast.makeText(
+				getApplicationContext(),
+				handled ? "コピーしました" : "コピーする文字を選択してください",
+				Toast.LENGTH_SHORT).show();
+	}
+
+	private void launchUserDictionaryRegister(final Class<?> editActivityClass) {
+		String initialCandidate = null;
+		final android.view.inputmethod.InputConnection ic = (mInputConnection != null)
+				? mInputConnection : getCurrentInputConnection();
+		if (ic != null) {
+			try {
+				final CharSequence sel = ic.getSelectedText(0);
+				if (sel != null && sel.length() > 0) {
+					initialCandidate = sel.toString().trim();
+				}
+			} catch (final Exception ignored) {
+				// Ignore
+			}
+		}
+		if ((initialCandidate == null || initialCandidate.isEmpty())
+				&& mComposingText != null && mComposingText.size(ComposingText.LAYER2) > 0) {
+			initialCandidate = mComposingText.toString(ComposingText.LAYER2).trim();
+		}
+		try {
+			final Intent intent = new Intent(this, editActivityClass);
+			intent.setAction(Intent.ACTION_INSERT);
+			intent.putExtra(UserDictionaryToolsEdit.EXTRA_FROM_IME_MENU, true);
+			if (initialCandidate != null && !initialCandidate.isEmpty()) {
+				intent.putExtra(UserDictionaryToolsEdit.EXTRA_INITIAL_CANDIDATE, initialCandidate);
+			}
+			intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+			startActivity(intent);
+		} catch (final Exception e) {
+			Log.w("HyperWnn", "Failed to launch user dictionary registration", e);
+		}
 	}
 
 	private int mLastInputMode = 0;

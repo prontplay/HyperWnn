@@ -799,6 +799,10 @@ public class DefaultSoftKeyboardNico extends DefaultSoftKeyboardJAJP {
 				mWnn.onEvent(mWnn.mEventChangeModeSymbol);
 				break;
 
+			case KEYCODE_MINIBAR_MENU:
+				mWnn.onEvent(mWnn.mEventOpenMiniBarMenu);
+				break;
+
 			case KEYCODE_JP12_1:
 			case KEYCODE_JP12_2:
 			case KEYCODE_JP12_3:
@@ -1371,6 +1375,13 @@ public class DefaultSoftKeyboardNico extends DefaultSoftKeyboardJAJP {
 				if (mNicoFirst == false) {
 					commitText();
 					mWnn.onEvent(mWnn.mEventChangeModeSymbol);
+				}
+				retcode = true;
+				break;
+
+			case KEYCODE_MINIBAR_MENU:
+				if (mNicoFirst == false) {
+					mWnn.onEvent(mWnn.mEventOpenMiniBarMenu);
 				}
 				retcode = true;
 				break;

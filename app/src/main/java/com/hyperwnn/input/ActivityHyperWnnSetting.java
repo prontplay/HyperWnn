@@ -55,13 +55,16 @@ public class ActivityHyperWnnSetting extends AppCompatActivity implements Prefer
 
 		if (savedInstanceState == null && !getIntent().getBooleanExtra(EXTRA_SKIP_SETUP_WIZARD, false)) {
 			final SharedPreferences pref = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this);
-			if (!pref.getBoolean(SetupWizardConfig.PREF_SETUP_COMPLETED, false)) {
+			final long firstInstallTime = SetupWizardConfig.getCurrentFirstInstallTime(this);
+			final boolean imeEnabled = FragmentHyperWnnSetting.isThisImeEnabled(this);
+			if (SetupWizardConfig.shouldLaunchSetupWizard(pref, firstInstallTime, imeEnabled)) {
 				final android.content.Intent wizardIntent = new android.content.Intent(this, SetupWizardActivity.class);
 				wizardIntent.putExtra(SetupWizardActivity.EXTRA_OPEN_SETTINGS_ON_FINISH, true);
 				startActivity(wizardIntent);
 				finish();
 				return;
 			}
+			SetupWizardConfig.backfillCompletedInstallTimeIfNeeded(pref, firstInstallTime);
 		}
 
 		me = this;
@@ -90,6 +93,16 @@ public class ActivityHyperWnnSetting extends AppCompatActivity implements Prefer
 			}
 		});
 		updateActionBarNavigation();
+		if (savedInstanceState == null && getWindow() != null && getWindow().getDecorView() != null) {
+			getWindow().getDecorView().post(new Runnable() {
+				@Override
+				public void run() {
+					if (!isFinishing()) {
+						MiniMenuPermissionActivity.requestInitialPermissionsIfNeeded(ActivityHyperWnnSetting.this, 4202);
+					}
+				}
+			});
+		}
 	}
 
 	private void updateActionBarNavigation() {

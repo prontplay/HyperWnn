@@ -61,6 +61,7 @@ public class SymbolPickerView extends LinearLayout {
 	private final TextView[] mEmojiSubcatTabs = new TextView[SymbolCatalog.EMOJI_SUBCAT_COUNT];
 	private final int[] mEmojiSubcatStartIndex = new int[SymbolCatalog.EMOJI_SUBCAT_COUNT];
 	private final TextView[] mEmojiSubcatHeaderViews = new TextView[SymbolCatalog.EMOJI_SUBCAT_COUNT];
+	private final View[] mEmojiSubcatFirstRowViews = new View[SymbolCatalog.EMOJI_SUBCAT_COUNT];
 	private HorizontalScrollView mHistoryScroll;
 	private LinearLayout mHistoryContainer;
 	private TextView mHistoryEmptyView;
@@ -396,7 +397,7 @@ public class SymbolPickerView extends LinearLayout {
 		}
 		mCategoryHeaderLabel.setText(
 				"絵文字 / " + SymbolCatalog.getEmojiSubcategoryTitle(mCurrentEmojiSubcategory));
-		mCategoryCountLabel.setText("[逆トグル]分類切替 [メニュー]タブ切替");
+		mCategoryCountLabel.setText("[逆トグル]分類切替　[メニュー]タブ切替");
 	}
 
 	private int findEmojiSubcategoryForIndex(final int gridIndex) {
@@ -429,11 +430,13 @@ public class SymbolPickerView extends LinearLayout {
 			return;
 		}
 		final int scrollY = mGridScroll.getScrollY();
-		final int threshold = scrollY + dp(12);
+		final int threshold = scrollY + dp(14);
 		int active = 0;
 		for (int s = 0; s < SymbolCatalog.EMOJI_SUBCAT_COUNT; s++) {
-			final TextView hdr = mEmojiSubcatHeaderViews[s];
-			if (hdr != null && hdr.getTop() <= threshold) {
+			final View anchor = (mEmojiSubcatFirstRowViews[s] != null)
+					? mEmojiSubcatFirstRowViews[s]
+					: mEmojiSubcatHeaderViews[s];
+			if (anchor != null && anchor.getTop() <= threshold) {
 				active = s;
 			}
 		}
@@ -447,18 +450,21 @@ public class SymbolPickerView extends LinearLayout {
 	}
 
 	private void scrollEmojiSectionToTop(final int subcategory) {
-		if (mGridScroll == null || subcategory < 0 || subcategory >= mEmojiSubcatHeaderViews.length) {
+		if (mGridScroll == null || subcategory < 0 || subcategory >= mEmojiSubcatFirstRowViews.length) {
 			return;
 		}
-		final TextView hdr = mEmojiSubcatHeaderViews[subcategory];
-		if (hdr == null) {
+		final View target = (mEmojiSubcatFirstRowViews[subcategory] != null)
+				? mEmojiSubcatFirstRowViews[subcategory]
+				: mEmojiSubcatHeaderViews[subcategory];
+		if (target == null) {
 			return;
 		}
 		mGridScroll.post(new Runnable() {
 			@Override
 			public void run() {
 				if (mGridScroll != null) {
-					mGridScroll.smoothScrollTo(0, Math.max(0, hdr.getTop() - dp(2)));
+					final int y = (subcategory == 0) ? 0 : Math.max(0, target.getTop() - dp(2));
+					mGridScroll.scrollTo(0, y);
 				}
 			}
 		});
@@ -583,6 +589,7 @@ public class SymbolPickerView extends LinearLayout {
 		mGridCells.clear();
 		for (int s = 0; s < mEmojiSubcatHeaderViews.length; s++) {
 			mEmojiSubcatHeaderViews[s] = null;
+			mEmojiSubcatFirstRowViews[s] = null;
 		}
 
 		final int cols = SymbolCatalog.getColumnCount(mCurrentCategory);
@@ -595,24 +602,30 @@ public class SymbolPickerView extends LinearLayout {
 			int globalIdx = 0;
 			for (int s = 0; s < SymbolCatalog.EMOJI_SUBCAT_COUNT; s++) {
 				final List<String> subItems = SymbolCatalog.getEmojiSubcategoryItems(s);
-				final TextView sectionHeader = new TextView(mThemedContext);
-				final LayoutParams hdrLp = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
+				// Omit duplicate section header for the first category (s == 0) because the fixed
+				// header ("絵文字 / 表情・人") and selected chip already sit immediately above it.
 				if (s > 0) {
+					final TextView sectionHeader = new TextView(mThemedContext);
+					final LayoutParams hdrLp = new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT);
 					hdrLp.topMargin = dp(6);
+					hdrLp.bottomMargin = dp(2);
+					sectionHeader.setLayoutParams(hdrLp);
+					sectionHeader.setPadding(dp(4), dp(1), dp(4), dp(1));
+					sectionHeader.setText(
+							SymbolCatalog.getEmojiSubcategoryIcon(s)
+									+ " " + SymbolCatalog.getEmojiSubcategoryTitle(s));
+					sectionHeader.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
+					sectionHeader.setTypeface(Typeface.DEFAULT_BOLD);
+					sectionHeader.setTextColor(mColorSubText);
+					mEmojiSubcatHeaderViews[s] = sectionHeader;
+					mGridContainer.addView(sectionHeader);
 				}
-				hdrLp.bottomMargin = dp(2);
-				sectionHeader.setLayoutParams(hdrLp);
-				sectionHeader.setPadding(dp(4), dp(1), dp(4), dp(1));
-				sectionHeader.setText(
-						SymbolCatalog.getEmojiSubcategoryIcon(s)
-								+ " " + SymbolCatalog.getEmojiSubcategoryTitle(s));
-				sectionHeader.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
-				sectionHeader.setTypeface(Typeface.DEFAULT_BOLD);
-				sectionHeader.setTextColor(mColorSubText);
-				mEmojiSubcatHeaderViews[s] = sectionHeader;
-				mGridContainer.addView(sectionHeader);
 
+				final int rowChildIndex = mGridContainer.getChildCount();
 				globalIdx = appendGridSection(subItems, globalIdx, cols, cellH, textSp);
+				if (mGridContainer.getChildCount() > rowChildIndex) {
+					mEmojiSubcatFirstRowViews[s] = mGridContainer.getChildAt(rowChildIndex);
+				}
 			}
 			return;
 		}
@@ -928,15 +941,15 @@ public class SymbolPickerView extends LinearLayout {
 
 			case KeyEvent.KEYCODE_CALL:
 			case DefaultSoftKeyboard.KEYCODE_JP12_REVERSE:
+				// Only cycle emoji subcategories while the Emoji tab is active;
+				// never jump from Symbol or Kaomoji screens into the Emoji screen.
 				if (mCurrentCategory == SymbolCatalog.CATEGORY_EMOJI) {
 					selectEmojiSubcategory(SymbolCatalog.getNextEmojiSubcategory(mCurrentEmojiSubcategory));
-				} else {
-					selectCategory(SymbolCatalog.getPrevCategory(mCurrentCategory), false);
 				}
 				return true;
 
 			case KeyEvent.KEYCODE_STAR:
-				selectCategory(SymbolCatalog.getPrevCategory(mCurrentCategory), false);
+				// Consume toggle/star key safely without jumping across tabs to Emoji
 				return true;
 
 			default:

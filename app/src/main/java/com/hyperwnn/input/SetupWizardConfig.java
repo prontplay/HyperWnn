@@ -16,7 +16,9 @@
 
 package com.hyperwnn.input;
 
+import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 
 /**
  * Pure-Java configuration model and optimal preference synthesizer for the first-launch
@@ -29,6 +31,7 @@ public final class SetupWizardConfig {
 	public static final String STYLE_MINIKEY = "minikey";
 
 	public static final String PREF_SETUP_COMPLETED = "setup_wizard_completed";
+	public static final String PREF_SETUP_COMPLETED_INSTALL_TIME = "setup_wizard_completed_install_time";
 	public static final String PREF_KBD_KANA = "setup_kbd_kana";
 	public static final String PREF_KBD_ALPHA = "setup_kbd_alpha";
 	public static final String PREF_KBD_NUM = "setup_kbd_num";
@@ -353,6 +356,69 @@ public final class SetupWizardConfig {
 
 		editor.putBoolean(PREF_SETUP_COMPLETED, true);
 		editor.commit();
+	}
+
+	public static long getCurrentFirstInstallTime(final Context context) {
+		if (context == null) {
+			return 0L;
+		}
+		try {
+			final PackageInfo info = context.getPackageManager().getPackageInfo(context.getPackageName(), 0);
+			return (info != null) ? info.firstInstallTime : 0L;
+		} catch (final Exception ignored) {
+			return 0L;
+		}
+	}
+
+	/**
+	 * Decides whether the first-launch Setup Wizard should run.
+	 * Protects against stale restored preferences after uninstall/reinstall by verifying
+	 * the recorded install timestamp and IME enabled state.
+	 */
+	public static boolean shouldLaunchSetupWizard(
+			final SharedPreferences pref,
+			final long currentFirstInstallTime,
+			final boolean isImeEnabled) {
+		if (pref == null) {
+			return true;
+		}
+		if (!pref.getBoolean(PREF_SETUP_COMPLETED, false)) {
+			return true;
+		}
+		final long recordedInstallTime = pref.getLong(PREF_SETUP_COMPLETED_INSTALL_TIME, 0L);
+		if (recordedInstallTime > 0L) {
+			if (currentFirstInstallTime > 0L && recordedInstallTime != currentFirstInstallTime) {
+				return true;
+			}
+			return false;
+		}
+		// Legacy preference without install timestamp: if IME is not enabled in OS settings,
+		// this is a fresh reinstall whose prefs were restored by backup, so run the wizard.
+		return !isImeEnabled;
+	}
+
+	public static void markSetupCompleted(final SharedPreferences pref, final long currentFirstInstallTime) {
+		if (pref == null) {
+			return;
+		}
+		final SharedPreferences.Editor editor = pref.edit();
+		editor.putBoolean(PREF_SETUP_COMPLETED, true);
+		if (currentFirstInstallTime > 0L) {
+			editor.putLong(PREF_SETUP_COMPLETED_INSTALL_TIME, currentFirstInstallTime);
+		}
+		editor.commit();
+	}
+
+	public static void backfillCompletedInstallTimeIfNeeded(
+			final SharedPreferences pref,
+			final long currentFirstInstallTime) {
+		if (pref == null || currentFirstInstallTime <= 0L) {
+			return;
+		}
+		if (pref.getBoolean(PREF_SETUP_COMPLETED, false)
+				&& pref.getLong(PREF_SETUP_COMPLETED_INSTALL_TIME, 0L) <= 0L) {
+			pref.edit().putLong(PREF_SETUP_COMPLETED_INSTALL_TIME, currentFirstInstallTime).apply();
+		}
 	}
 
 	private static int parseIntSafe(final String s, final int fallback) {

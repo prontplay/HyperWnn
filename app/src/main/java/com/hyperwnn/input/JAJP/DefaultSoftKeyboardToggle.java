@@ -719,6 +719,10 @@ public class DefaultSoftKeyboardToggle extends DefaultSoftKeyboardJAJP {
 				}
 				break;
 
+			case KEYCODE_MINIBAR_MENU:
+				mWnn.onEvent(mWnn.mEventOpenMiniBarMenu);
+				break;
+
 				/*
 			case KEYCODE_IS01_E_KAO_KI:
 				commitText();

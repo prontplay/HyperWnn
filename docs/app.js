@@ -393,6 +393,11 @@
     symbolHistory: ["😊", "♪", "(^-^)", "✨"],
     symbolFlatItems: [],
     symbolSubcatStarts: [],
+    // Mini-bar utility menu state (mirrors MiniBarMenuView.java)
+    miniMenuOpen: false,
+    miniMenuPage: "main",    // "main" | "clipboard" | "callup" | "contacts" | "calllog" | "templates"
+    miniMenuIdx: 0,
+    clipHistory: ["よろしくお願いします。", "https://prontplay.github.io/HyperWnn/", "090-1234-5678"],
     // Popup & Dialogs
     popupOpen: false,
     popupIndex: 0,
@@ -588,9 +593,13 @@
 
   function scrollEmojiSubcatIntoView(subIdx) {
     if (!symGridBodyEl || !symGridScrollEl) return;
-    var sec = symGridBodyEl.querySelector('[data-emoji-sec="' + subIdx + '"]');
-    if (sec) {
-      symGridScrollEl.scrollTop = Math.max(0, sec.offsetTop - 2);
+    if (subIdx === 0) {
+      symGridScrollEl.scrollTop = 0;
+      return;
+    }
+    var grid = symGridBodyEl.querySelector('[data-emoji-grid="' + subIdx + '"]');
+    if (grid) {
+      symGridScrollEl.scrollTop = Math.max(0, grid.offsetTop - 2);
     }
   }
 
@@ -689,14 +698,17 @@
         var runningIdx = 0;
         EMOJI_SUBCATS.forEach(function (sc, sIdx) {
           state.symbolSubcatStarts.push(runningIdx);
-          var secHead = document.createElement("div");
-          secHead.className = "lcd-sym-sec-title";
-          secHead.setAttribute("data-emoji-sec", String(sIdx));
-          secHead.textContent = sc.icon + " " + sc.title;
-          symGridBodyEl.appendChild(secHead);
+          if (sIdx > 0) {
+            var secHead = document.createElement("div");
+            secHead.className = "lcd-sym-sec-title";
+            secHead.setAttribute("data-emoji-sec", String(sIdx));
+            secHead.textContent = sc.icon + " " + sc.title;
+            symGridBodyEl.appendChild(secHead);
+          }
 
           var grid = document.createElement("div");
           grid.className = "lcd-sym-grid cols-6";
+          grid.setAttribute("data-emoji-grid", String(sIdx));
           sc.items.forEach(function (em) {
             var myIdx = runningIdx++;
             state.symbolFlatItems.push(em);
@@ -789,7 +801,7 @@
       return [
         { title: "アプリテーマ（ライト／ダーク）", sum: "現在：" + (isDark ? "ダーク" : "ライト") + "（タップで切替を試せます）", act: "toggle_lcd_theme" },
         { title: "候補バー表示（ハードウェアキー）", sum: "現在：" + state.wiz.kanaLines + "行（1〜2行横スクロール／3〜5行縦スクロール）", act: "toggle_cand_expand_demo" },
-        { title: "候補バー表示（ソフトウェアキーボード）", sum: "現在：1行（最大2行・画面を広く表示）", act: "info:ソフトキーボード表示時は最大2行・既定1行で個別管理" },
+        { title: "候補バー表示（ソフトウェアキー）", sum: "現在：1行（最大2行・画面を広く表示）", act: "info:ソフトキーボード表示時は最大2行・既定1行で個別管理" },
         { title: "キーボード表示", sum: "キーボードの高さ（縦横共通設定）", act: "info:縦横設定を共通化し、設定の食い違いを防止" }
       ];
     }
@@ -913,7 +925,7 @@
         + "</div>";
     }
     return '<div class="lcd-wiz-mini-preview">'
-      + '<div class="lcd-wiz-mp-row"><span class="lcd-wiz-mp-key is-accent">あ A 1</span><span class="lcd-wiz-mp-key">@!?</span><span class="lcd-wiz-mp-key">記号🍄</span></div>'
+      + '<div class="lcd-wiz-mp-row"><span class="lcd-wiz-mp-key">≡ メニュー</span><span class="lcd-wiz-mp-key is-accent">あ A 1</span><span class="lcd-wiz-mp-key">記号🍄</span></div>'
       + "</div>";
   }
 
@@ -957,14 +969,37 @@
       var curHk = group === "kana" ? w.kanaHardKey : (group === "alpha" ? w.alphaHardKey : w.numHardKey);
 
       var head = document.createElement("div");
-      head.innerHTML = '<div class="lcd-wiz-title">' + gTitle + '</div><div class="lcd-wiz-sub">サンプルをタップして選択してください。</div>';
+      head.innerHTML = '<div class="lcd-wiz-title">' + gTitle + '</div><div class="lcd-wiz-sub">横にスクロール、または上のタブから選択してください。</div>';
       wizBodyEl.appendChild(head);
 
-      [
-        { id: "qwerty", label: "ソフトウェアQWERTY", desc: "モダンな10列キーボード" },
-        { id: "12key",  label: "ソフトウェア10キー", desc: "フリック・トグル対応10キー" },
-        { id: "minikey", label: "ミニキー（物理テンキー向け）", desc: "1行ミニバー＋物理テンキー最適化" }
-      ].forEach(function (opt) {
+      var styleOpts = [
+        { id: "qwerty", shortLabel: "QWERTY", label: "ソフトウェアQWERTY", desc: "モダンな10列キーボード" },
+        { id: "12key",  shortLabel: "10キー",  label: "ソフトウェア10キー", desc: "フリック・トグル対応10キー" },
+        { id: "minikey", shortLabel: "ミニキー", label: "ミニキー（物理テンキー向け）", desc: "1行ミニバー＋物理テンキー最適化" }
+      ];
+
+      var qTabs = document.createElement("div");
+      qTabs.className = "lcd-wiz-pills";
+      styleOpts.forEach(function (opt) {
+        var tb = document.createElement("button");
+        tb.type = "button";
+        tb.className = "lcd-wiz-pill" + (curStyle === opt.id ? " is-active" : "");
+        tb.textContent = opt.shortLabel;
+        tb.addEventListener("click", function () {
+          var defLines = opt.id === "minikey" ? 5 : 1;
+          if (group === "kana") { w.kanaStyle = opt.id; w.kanaLines = defLines; }
+          else if (group === "alpha") { w.alphaStyle = opt.id; w.alphaLines = defLines; }
+          else { w.numStyle = opt.id; }
+          renderWizardView();
+        });
+        qTabs.appendChild(tb);
+      });
+      wizBodyEl.appendChild(qTabs);
+
+      var carousel = document.createElement("div");
+      carousel.className = "lcd-wiz-carousel";
+      var activeCardEl = null;
+      styleOpts.forEach(function (opt) {
         var card = document.createElement("button");
         card.type = "button";
         card.className = "lcd-wiz-card" + (curStyle === opt.id ? " is-selected" : "");
@@ -979,8 +1014,15 @@
           else { w.numStyle = opt.id; }
           renderWizardView();
         });
-        wizBodyEl.appendChild(card);
+        if (curStyle === opt.id) activeCardEl = card;
+        carousel.appendChild(card);
       });
+      wizBodyEl.appendChild(carousel);
+      if (activeCardEl) {
+        setTimeout(function () {
+          carousel.scrollLeft = Math.max(0, activeCardEl.offsetLeft - (carousel.clientWidth - activeCardEl.clientWidth) / 2);
+        }, 0);
+      }
 
       // Candidate lines selector (Steps 3 & 4)
       if (step === 2 || step === 3) {
@@ -1114,6 +1156,7 @@
     if (state.view === "wizard") activeScene = "wizard";
     else if (state.view === "settings") activeScene = "settings";
     else if (state.popupOpen) activeScene = "popup";
+    else if (state.miniMenuOpen) activeScene = (state.miniMenuPage === "contacts") ? "contacts" : "minimenu";
     else if (state.symbolOpen) activeScene = "symbol";
     else if (state.kbdLayout === "qwerty") activeScene = "qwerty";
     else if (state.kbdLayout === "soft12") activeScene = "soft12";
@@ -1159,10 +1202,11 @@
     if (viewSettings) viewSettings.classList.toggle("is-active", state.view === "settings");
     if (viewWizard) viewWizard.classList.toggle("is-active", state.view === "wizard");
 
-    var hideKbdForSymbol = state.symbolOpen && state.view === "input";
-    if (minikeyEl) minikeyEl.classList.toggle("is-hidden", hideKbdForSymbol || state.kbdLayout !== "minikey");
-    if (soft12El) soft12El.classList.toggle("is-visible", !hideKbdForSymbol && state.kbdLayout === "soft12");
-    if (qwertyEl) qwertyEl.classList.toggle("is-visible", !hideKbdForSymbol && state.kbdLayout === "qwerty");
+    var hideKbdForOverlay = (state.symbolOpen || state.miniMenuOpen) && state.view === "input";
+    if (minikeyEl) minikeyEl.classList.toggle("is-hidden", hideKbdForOverlay || state.kbdLayout !== "minikey");
+    if (soft12El) soft12El.classList.toggle("is-visible", !hideKbdForOverlay && state.kbdLayout === "soft12");
+    if (qwertyEl) qwertyEl.classList.toggle("is-visible", !hideKbdForOverlay && state.kbdLayout === "qwerty");
+    renderMiniMenu();
     if (popupBackdrop) popupBackdrop.classList.toggle("is-open", state.popupOpen);
     if (imeDialog) imeDialog.classList.toggle("is-open", state.imeDialogOpen);
 
@@ -1434,14 +1478,12 @@
   function handleReverseToggle() {
     if (state.view !== "input" || state.popupOpen || state.imeDialogOpen) return;
 
-    // Symbol Picker open: [発話] short press cycles Emoji 8 subcategories!
+    // Symbol Picker open: [発話] short press cycles Emoji 8 subcategories ONLY on Emoji tab
     if (state.symbolOpen) {
       if (state.symbolCat !== 2) {
-        state.symbolCat = 2;
-        state.emojiSubcat = 0;
-      } else {
-        state.emojiSubcat = (state.emojiSubcat + 1) % EMOJI_SUBCATS.length;
+        return;
       }
+      state.emojiSubcat = (state.emojiSubcat + 1) % EMOJI_SUBCATS.length;
       renderSymbolPicker();
       state.symbolFocusIdx = state.symbolSubcatStarts[state.emojiSubcat] || 0;
       renderSymbolPicker();
@@ -1576,6 +1618,44 @@
       return;
     }
 
+    if (state.miniMenuOpen) {
+      if (state.miniMenuPage === "contacts") {
+        if (dir === "LEFT") {
+          stepSimContactGroup(-1);
+          return;
+        }
+        if (dir === "RIGHT") {
+          if (state.contactToggleKey !== null && state.contactToggleKey !== undefined) {
+            commitSimContactToggle();
+            renderMiniMenu();
+          } else {
+            stepSimContactGroup(1);
+          }
+          return;
+        }
+      }
+      var mEntries = getMiniMenuEntries();
+      var mLen = mEntries.length;
+      if (mLen > 0) {
+        if (dir === "UP") state.miniMenuIdx = (state.miniMenuIdx - 1 + mLen) % mLen;
+        else if (dir === "DOWN") state.miniMenuIdx = (state.miniMenuIdx + 1) % mLen;
+        else if (dir === "LEFT") {
+          navigateMiniMenuBack();
+          return;
+        } else if (dir === "RIGHT") {
+          var curR = mEntries[state.miniMenuIdx];
+          if (curR && curR.trail && curR.act) curR.act();
+          return;
+        } else if (dir === "CENTER") {
+          var curC = mEntries[state.miniMenuIdx];
+          if (curC && curC.act) curC.act();
+          return;
+        }
+        renderMiniMenu();
+      }
+      return;
+    }
+
     // Symbol Picker D-pad navigation (6 cols for Symbol/Emoji, 3 cols for Kaomoji)
     if (state.symbolOpen) {
       var len = state.symbolFlatItems.length;
@@ -1701,6 +1781,10 @@
         renderAll();
         return;
       }
+      if (state.miniMenuOpen && state.miniMenuPage === "contacts") {
+        cycleSimContactMode();
+        return;
+      }
       // Symbol Picker open -> switch tabs!
       if (state.symbolOpen) {
         state.symbolCat = (state.symbolCat + 1) % 3;
@@ -1747,6 +1831,10 @@
           setFeedback("[戻る] 短押し", "入力画面へ戻りました");
         }
         renderAll();
+        return;
+      }
+      if (state.miniMenuOpen) {
+        navigateMiniMenuBack();
         return;
       }
       if (state.symbolOpen) {
@@ -1808,6 +1896,23 @@
     if (hw === "UP" || hw === "DOWN" || hw === "LEFT" || hw === "RIGHT" || hw === "CENTER") {
       handleDpad(hw);
       return;
+    }
+
+    if (state.miniMenuOpen && state.miniMenuPage === "contacts") {
+      if (/^[0-9]$/.test(hw)) {
+        pressSimContactDigit(Number(hw));
+        return;
+      }
+      if (hw === "STAR") {
+        pressSimContactDakuten();
+        return;
+      }
+      if (hw === "HASH") {
+        commitSimContactToggle();
+        renderMiniMenu();
+        setFeedback("連絡先検索", "入力文字を確定しました（続けて次の文字を入力できます）");
+        return;
+      }
     }
 
     if (hw === "STAR") {
@@ -1961,10 +2066,452 @@
   wireModeKeyWithLongPress(document.getElementById("s12-mode-key"));
   wireModeKeyWithLongPress(document.getElementById("qwerty-mode-key"));
 
-  var softPunctKey = document.getElementById("soft-punct-key");
-  if (softPunctKey) {
-    softPunctKey.addEventListener("click", function () {
-      openSymbolPicker(0);
+  var miniMenuEl = document.getElementById("lcd-mini-menu");
+  var miniMenuTitleEl = document.getElementById("lcd-mm-title");
+  var miniMenuHintEl = document.getElementById("lcd-mm-hint");
+  var miniMenuSearchEl = document.getElementById("lcd-mm-search");
+  var miniMenuListEl = document.getElementById("lcd-mm-list");
+  var miniMenuFooterEl = document.getElementById("lcd-mm-footer");
+
+  var CONTACT_GOJUON = ["全", "あ", "か", "さ", "た", "な", "は", "ま", "や", "ら", "わ", "英"];
+  var SIM_CONTACT_KANA = [
+    ["わ", "を", "ん", "ー"],
+    ["あ", "い", "う", "え", "お"],
+    ["か", "き", "く", "け", "こ"],
+    ["さ", "し", "す", "せ", "そ"],
+    ["た", "ち", "つ", "て", "と"],
+    ["な", "に", "ぬ", "ね", "の"],
+    ["は", "ひ", "ふ", "へ", "ほ"],
+    ["ま", "み", "む", "め", "も"],
+    ["や", "ゆ", "よ"],
+    ["ら", "り", "る", "れ", "ろ"]
+  ];
+  var SIM_CONTACT_ALPHA = [
+    ["0", " "], [".", "@", "-", "_"], ["a", "b", "c"], ["d", "e", "f"], ["g", "h", "i"],
+    ["j", "k", "l"], ["m", "n", "o"], ["p", "q", "r", "s"], ["t", "u", "v"], ["w", "x", "y", "z"]
+  ];
+  var SIM_CONTACT_DAKU = [
+    ["あ", "ぁ"], ["い", "ぃ"], ["う", "ぅ", "ゔ"], ["え", "ぇ"], ["お", "ぉ"],
+    ["か", "が"], ["き", "ぎ"], ["く", "ぐ"], ["け", "げ"], ["こ", "ご"],
+    ["さ", "ざ"], ["し", "じ"], ["す", "ず"], ["せ", "ぜ"], ["そ", "ぞ"],
+    ["た", "だ"], ["ち", "ぢ"], ["つ", "っ", "づ"], ["て", "で"], ["と", "ど"],
+    ["は", "ば", "ぱ"], ["ひ", "び", "ぴ"], ["ふ", "ぶ", "ぷ"], ["へ", "べ", "ぺ"], ["ほ", "ぼ", "ぽ"],
+    ["や", "ゃ"], ["ゆ", "ゅ"], ["よ", "ょ"], ["わ", "ゎ"]
+  ];
+  var simContactAfTimer = null;
+  var DEMO_CONTACTS = [
+    { name: "佐々木 健", reading: "ささき けん", group: 3, sub: "090-3333-4444 / sasaki@example.jp", val: "090-3333-4444" },
+    { name: "佐藤 花子", reading: "さとう はなこ", group: 3, sub: "080-9876-5432", val: "080-9876-5432" },
+    { name: "鈴木 一郎", reading: "すずき いちろう", group: 3, sub: "ichiro@example.jp", val: "ichiro@example.jp" },
+    { name: "田中 太郎", reading: "たなか たろう", group: 4, sub: "090-1234-5678 / tanaka@example.jp", val: "090-1234-5678" },
+    { name: "高橋 健太", reading: "たかはし けんた", group: 4, sub: "070-2222-3333", val: "070-2222-3333" },
+    { name: "山田 太郎", reading: "やまだ たろう", group: 8, sub: "090-5555-6666 / yamada@example.jp", val: "090-5555-6666" },
+    { name: "Alice Kim", reading: "alice kim", group: 11, sub: "alice@example.com", val: "alice@example.com" }
+  ];
+  var DEMO_CALLLOG = [
+    { name: "山田 太郎", sub: "↗発信 090-1234-5678  12/23 09:15", val: "090-1234-5678" },
+    { name: "03-1234-5678", sub: "↙着信  12/22 18:40", val: "03-1234-5678" },
+    { name: "佐藤 花子", sub: "✕不在 080-9876-5432  12/22 14:05", val: "080-9876-5432" }
+  ];
+  var DEMO_TEMPLATES = [
+    "よろしくお願いします。",
+    "ありがとうございます。",
+    "お疲れ様です。",
+    "承知いたしました。",
+    "今向かっています。"
+  ];
+
+  function clearSimContactAfTimer() {
+    if (simContactAfTimer) {
+      clearTimeout(simContactAfTimer);
+      simContactAfTimer = null;
+    }
+  }
+
+  function commitSimContactToggle() {
+    clearSimContactAfTimer();
+    state.contactToggleKey = null;
+    state.contactToggleIdx = 0;
+  }
+
+  function scheduleSimContactAf() {
+    clearSimContactAfTimer();
+    simContactAfTimer = setTimeout(function () {
+      simContactAfTimer = null;
+      if (state.miniMenuOpen && state.miniMenuPage === "contacts" && state.contactToggleKey !== null) {
+        state.contactToggleKey = null;
+        state.contactToggleIdx = 0;
+        renderMiniMenu();
+      }
+    }, 900);
+  }
+
+  function stepSimContactGroup(delta) {
+    commitSimContactToggle();
+    state.contactQuery = "";
+    var n = CONTACT_GOJUON.length;
+    state.contactGroup = (((state.contactGroup || 0) + delta) % n + n) % n;
+    state.miniMenuIdx = 0;
+    renderMiniMenu();
+    setFeedback("連絡先検索", "五十音タブ → 「" + CONTACT_GOJUON[state.contactGroup] + "」");
+  }
+
+  function cycleSimContactMode() {
+    commitSimContactToggle();
+    state.contactMode = ((state.contactMode || 0) + 1) % 3;
+    renderMiniMenu();
+    var mLbl = state.contactMode === 0 ? "かな（あ）" : (state.contactMode === 1 ? "英字（A）" : "数字（1）");
+    setFeedback("検索モード切替", "連絡先検索の入力モード → " + mLbl);
+  }
+
+  function pressSimContactDigit(digit) {
+    state.contactGroup = 0;
+    var mode = state.contactMode || 0;
+    var q = state.contactQuery || "";
+    if (mode === 2) {
+      commitSimContactToggle();
+      if (q.length < 24) state.contactQuery = q + String(digit);
+    } else {
+      var tbl = mode === 1 ? SIM_CONTACT_ALPHA : SIM_CONTACT_KANA;
+      var cyc = tbl[digit];
+      if (state.contactToggleKey === digit && q.length > 0) {
+        state.contactToggleIdx = ((state.contactToggleIdx || 0) + 1) % cyc.length;
+        state.contactQuery = q.slice(0, -1) + cyc[state.contactToggleIdx];
+      } else {
+        commitSimContactToggle();
+        if (q.length < 24) {
+          state.contactQuery = q + cyc[0];
+          state.contactToggleKey = digit;
+          state.contactToggleIdx = 0;
+        }
+      }
+      scheduleSimContactAf();
+    }
+    state.miniMenuIdx = 0;
+    renderMiniMenu();
+    setFeedback("連絡先検索", "「" + state.contactQuery + "」で連絡先を絞り込み中");
+  }
+
+  function pressSimContactDakuten() {
+    if ((state.contactMode || 0) !== 0 || !state.contactQuery) return;
+    var last = state.contactQuery.slice(-1);
+    for (var i = 0; i < SIM_CONTACT_DAKU.length; i++) {
+      var idx = SIM_CONTACT_DAKU[i].indexOf(last);
+      if (idx >= 0) {
+        var next = SIM_CONTACT_DAKU[i][(idx + 1) % SIM_CONTACT_DAKU[i].length];
+        state.contactQuery = state.contactQuery.slice(0, -1) + next;
+        if (state.contactToggleKey !== null) scheduleSimContactAf();
+        state.miniMenuIdx = 0;
+        renderMiniMenu();
+        return;
+      }
+    }
+  }
+
+  function openMiniMenu(page) {
+    state.symbolOpen = false;
+    state.popupOpen = false;
+    state.miniMenuOpen = true;
+    state.miniMenuPage = page || "main";
+    state.miniMenuIdx = 0;
+    if (state.miniMenuPage === "contacts" || state.miniMenuPage === "main") {
+      commitSimContactToggle();
+      state.contactQuery = "";
+      state.contactGroup = 0;
+      state.contactMode = 0;
+    }
+    renderAll();
+  }
+
+  function closeMiniMenu() {
+    commitSimContactToggle();
+    state.miniMenuOpen = false;
+    renderAll();
+  }
+
+  function navigateMiniMenuBack() {
+    if (state.miniMenuPage === "contacts") {
+      commitSimContactToggle();
+      if (state.contactQuery && state.contactQuery.length > 0) {
+        state.contactQuery = state.contactQuery.slice(0, -1);
+        state.miniMenuIdx = 0;
+        renderMiniMenu();
+        return;
+      }
+      if (state.contactGroup && state.contactGroup > 0) {
+        state.contactGroup = 0;
+        state.miniMenuIdx = 0;
+        renderMiniMenu();
+        return;
+      }
+    }
+    if (state.miniMenuPage === "contacts" || state.miniMenuPage === "calllog" || state.miniMenuPage === "templates") {
+      commitSimContactToggle();
+      state.contactQuery = "";
+      state.contactGroup = 0;
+      state.miniMenuPage = "callup";
+      state.miniMenuIdx = 0;
+      renderMiniMenu();
+    } else if (state.miniMenuPage !== "main") {
+      state.miniMenuPage = "main";
+      state.miniMenuIdx = 0;
+      renderMiniMenu();
+    } else {
+      closeMiniMenu();
+      setFeedback("メニュー", "ミニキーメニューを閉じました");
+    }
+  }
+
+  function getFilteredDemoContacts() {
+    var q = (state.contactQuery || "").trim().toLowerCase().replace(/\s+/g, "");
+    var g = state.contactGroup || 0;
+    return DEMO_CONTACTS.filter(function (c) {
+      if (g > 0 && c.group !== g) return false;
+      if (!q) return true;
+      var phoneDigits = c.sub.replace(/[^0-9]/g, "");
+      if (/^[0-9]+$/.test(q)) {
+        return phoneDigits.indexOf(q) >= 0 || c.name.toLowerCase().indexOf(q) >= 0;
+      }
+      var rCompact = (c.reading || "").replace(/\s+/g, "").toLowerCase();
+      var nCompact = c.name.replace(/\s+/g, "").toLowerCase();
+      return rCompact.indexOf(q) >= 0 || nCompact.indexOf(q) >= 0 || c.sub.toLowerCase().indexOf(q) >= 0;
+    });
+  }
+
+  function insertFromMiniMenu(text, label) {
+    if (state.composing.length > 0) {
+      commitText(state.composing.join(""));
+    }
+    state.committed += text;
+    state.miniMenuOpen = false;
+    setFeedback(label || "メニュー入力", "「" + text + "」を挿入しました");
+    renderAll();
+  }
+
+  function getMiniMenuEntries() {
+    if (state.miniMenuPage === "clipboard") {
+      return state.clipHistory.map(function (txt) {
+        return {
+          title: txt,
+          sub: "",
+          trail: "",
+          act: function () { insertFromMiniMenu(txt, "クリップボード"); }
+        };
+      });
+    }
+    if (state.miniMenuPage === "callup") {
+      return [
+        { title: "連絡先", sub: "名前・フリガナ・番号で検索して入力", trail: "›", act: function () { openMiniMenu("contacts"); } },
+        { title: "通話履歴", sub: "直近の発着信履歴から番号を呼出", trail: "›", act: function () { openMiniMenu("calllog"); } },
+        { title: "定型文", sub: "登録済みの定型文を一覧から入力", trail: "›", act: function () { openMiniMenu("templates"); } }
+      ];
+    }
+    if (state.miniMenuPage === "contacts") {
+      return getFilteredDemoContacts().map(function (c) {
+        return {
+          title: c.name,
+          sub: c.sub,
+          trail: "",
+          act: function () { insertFromMiniMenu(c.val, "呼出 › 連絡先"); }
+        };
+      });
+    }
+    if (state.miniMenuPage === "calllog") {
+      return DEMO_CALLLOG.map(function (c) {
+        return {
+          title: c.name,
+          sub: c.sub,
+          trail: "",
+          act: function () { insertFromMiniMenu(c.val, "呼出 › 通話履歴"); }
+        };
+      });
+    }
+    if (state.miniMenuPage === "templates") {
+      return DEMO_TEMPLATES.map(function (t) {
+        return {
+          title: t,
+          sub: "",
+          trail: "",
+          act: function () { insertFromMiniMenu(t, "呼出 › 定型文"); }
+        };
+      });
+    }
+    if (state.miniMenuPage === "userdict") {
+      return [
+        {
+          title: "ユーザー辞書登録（日）",
+          sub: "日本語の単語と読みを登録",
+          trail: "",
+          act: function () {
+            closeMiniMenu();
+            setFeedback("ユーザー辞書登録（日）", "日本語ユーザー辞書登録画面を開きます（選択中テキストを自動セット）");
+          }
+        },
+        {
+          title: "ユーザー辞書登録（英）",
+          sub: "英語の単語をユーザー辞書へ登録",
+          trail: "",
+          act: function () {
+            closeMiniMenu();
+            setFeedback("ユーザー辞書登録（英）", "英語ユーザー辞書登録画面を開きます（選択中テキストを自動セット）");
+          }
+        }
+      ];
+    }
+    var clipSub = state.clipHistory.length > 0
+      ? "履歴 " + state.clipHistory.length + "件（最新: " + state.clipHistory[0].slice(0, 12) + "）"
+      : "履歴なし";
+    return [
+      {
+        title: "コピー",
+        sub: "選択中のテキストをコピー",
+        trail: "",
+        act: function () {
+          var sample = state.committed || state.composing.join("") || "HyperWnn";
+          state.clipHistory = [sample].concat(state.clipHistory.filter(function (x) { return x !== sample; })).slice(0, 20);
+          closeMiniMenu();
+          setFeedback("コピー", "「" + sample + "」をクリップボードへコピーしました");
+        }
+      },
+      { title: "クリップボード", sub: clipSub, trail: "›", act: function () { openMiniMenu("clipboard"); } },
+      { title: "呼出", sub: "連絡先・通話履歴・定型文", trail: "›", act: function () { openMiniMenu("callup"); } },
+      { title: "ユーザー辞書登録", sub: "日本語・英語のユーザー辞書へ登録", trail: "›", act: function () { openMiniMenu("userdict"); } }
+    ];
+  }
+
+  function renderMiniMenu() {
+    if (!miniMenuEl) return;
+    var show = state.miniMenuOpen && state.view === "input";
+    miniMenuEl.classList.toggle("is-open", show);
+    if (!show) return;
+
+    var titles = {
+      main: "メニュー",
+      clipboard: "← クリップボード",
+      callup: "← 呼出",
+      contacts: "← 連絡先",
+      calllog: "← 呼出 › 通話履歴",
+      templates: "← 呼出 › 定型文",
+      userdict: "← ユーザー辞書登録"
+    };
+    if (miniMenuTitleEl) miniMenuTitleEl.textContent = titles[state.miniMenuPage] || "メニュー";
+    if (miniMenuHintEl) {
+      miniMenuHintEl.textContent = state.miniMenuPage === "contacts"
+        ? "[←→]行　[メニュー]あA1　[決定]選択"
+        : (state.miniMenuPage === "main" ? "[決定]実行　[戻る]閉じる" : "[決定]選択　[戻る]戻る");
+    }
+
+    var entries = getMiniMenuEntries();
+    if (state.miniMenuIdx >= entries.length) state.miniMenuIdx = Math.max(0, entries.length - 1);
+
+    if (miniMenuSearchEl) {
+      var showSearch = (state.miniMenuPage === "contacts");
+      miniMenuSearchEl.classList.toggle("is-visible", showSearch);
+      miniMenuSearchEl.innerHTML = "";
+      if (showSearch) {
+        var q = state.contactQuery || "";
+        var g = state.contactGroup || 0;
+        var mode = state.contactMode || 0;
+        var sbar = document.createElement("div");
+        sbar.className = "lcd-mm-sbar";
+
+        var modeBtn = document.createElement("button");
+        modeBtn.type = "button";
+        modeBtn.className = "lcd-mm-mode-badge";
+        modeBtn.textContent = mode === 0 ? "あ" : (mode === 1 ? "A" : "1");
+        modeBtn.addEventListener("click", function () {
+          cycleSimContactMode();
+        });
+        sbar.appendChild(modeBtn);
+
+        var sText = document.createElement("span");
+        sText.className = "lcd-mm-sbar-text" + ((q || g > 0) ? " is-active" : "");
+        if (q) {
+          sText.textContent = q + " (" + entries.length + "件)";
+        } else if (g > 0) {
+          sText.textContent = CONTACT_GOJUON[g] + (g === 11 ? "字" : "行") + "（" + entries.length + "件）";
+        } else {
+          var mName = mode === 0 ? "かな" : (mode === 1 ? "英字" : "数字");
+          sText.textContent = "🔍 " + mName + "検索（全" + DEMO_CONTACTS.length + "件）";
+        }
+        sbar.appendChild(sText);
+        if (q || g > 0) {
+          var clrBtn = document.createElement("button");
+          clrBtn.type = "button";
+          clrBtn.className = "lcd-mm-sbtn";
+          clrBtn.textContent = "×";
+          clrBtn.addEventListener("click", function () {
+            commitSimContactToggle();
+            state.contactQuery = "";
+            state.contactGroup = 0;
+            state.miniMenuIdx = 0;
+            renderMiniMenu();
+          });
+          sbar.appendChild(clrBtn);
+        }
+        miniMenuSearchEl.appendChild(sbar);
+
+        var chips = document.createElement("div");
+        chips.className = "lcd-mm-chips";
+        CONTACT_GOJUON.forEach(function (lbl, idx) {
+          var chip = document.createElement("button");
+          chip.type = "button";
+          chip.className = "lcd-mm-chip" + (!q && g === idx ? " is-active" : "");
+          chip.textContent = lbl;
+          chip.addEventListener("click", function () {
+            commitSimContactToggle();
+            state.contactQuery = "";
+            state.contactGroup = idx;
+            state.miniMenuIdx = 0;
+            renderMiniMenu();
+          });
+          chips.appendChild(chip);
+        });
+        miniMenuSearchEl.appendChild(chips);
+      }
+    }
+
+    if (miniMenuListEl) {
+      miniMenuListEl.classList.toggle("is-main-grid", state.miniMenuPage === "main" && entries.length === 4);
+      miniMenuListEl.innerHTML = "";
+      entries.forEach(function (e, idx) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "lcd-mm-row" + (idx === state.miniMenuIdx ? " is-focused" : "");
+        btn.innerHTML = '<span class="lcd-mm-row-main"><span class="lcd-mm-row-title"></span>'
+          + (e.sub ? '<span class="lcd-mm-row-sub"></span>' : "")
+          + "</span>"
+          + (e.trail ? '<span class="lcd-mm-row-trail">' + e.trail + "</span>" : "");
+        btn.querySelector(".lcd-mm-row-title").textContent = e.title;
+        if (e.sub) btn.querySelector(".lcd-mm-row-sub").textContent = e.sub;
+        btn.addEventListener("click", function () {
+          state.miniMenuIdx = idx;
+          if (e.act) e.act();
+        });
+        miniMenuListEl.appendChild(btn);
+      });
+    }
+
+    if (miniMenuFooterEl) {
+      miniMenuFooterEl.innerHTML = "";
+      miniMenuFooterEl.style.display = "none";
+    }
+  }
+
+  var miniMenuHeadEl = miniMenuEl ? miniMenuEl.querySelector(".lcd-mm-head") : null;
+  if (miniMenuHeadEl) {
+    miniMenuHeadEl.style.cursor = "pointer";
+    miniMenuHeadEl.addEventListener("click", function () {
+      if (state.miniMenuPage !== "main") navigateMiniMenuBack();
+    });
+  }
+
+  var softMenuKey = document.getElementById("soft-menu-key");
+  if (softMenuKey) {
+    softMenuKey.addEventListener("click", function () {
+      if (state.miniMenuOpen) closeMiniMenu();
+      else openMiniMenu("main");
+      setFeedback("メニュー", "ミニキーメニュー（コピー・クリップボード・呼出・ユーザー辞書登録）を表示しました");
     });
   }
 
@@ -2013,6 +2560,17 @@
       setFeedback(state.candExpanded ? "候補展開" : "候補格納", state.candExpanded
         ? "候補を縦スクロールグリッドへ展開しました（十字キー上下左右で選択可能）"
         : "候補バーを1行表示へ格納しました");
+      renderAll();
+    });
+  }
+
+  var candHeadEl = document.getElementById("lcd-cand-head");
+  if (candHeadEl) {
+    candHeadEl.style.cursor = "pointer";
+    candHeadEl.addEventListener("click", function () {
+      if (!state.candExpanded) return;
+      state.candExpanded = false;
+      setFeedback("候補格納", "候補バーを1行表示へ格納しました");
       renderAll();
     });
   }
@@ -2170,12 +2728,26 @@
         state.kbdLayout = "minikey";
         state.popupOpen = false;
         state.symbolOpen = false;
-        setFeedback("ミニキー", "物理テンキー向け1列ミニキー（あA1 / @!? / 記号🍄）を表示しました");
+        state.miniMenuOpen = false;
+        setFeedback("ミニキー", "物理テンキー向け1列ミニキー（≡ メニュー / あA1 / 記号🍄）を表示しました");
+      } else if (sc === "minimenu") {
+        state.view = "input";
+        state.kbdLayout = "minikey";
+        openMiniMenu("main");
+        setFeedback("メニュー", "ミニキーメニュー（コピー／クリップボード／呼出／ユーザー辞書登録）を表示しました");
+        return;
+      } else if (sc === "contacts") {
+        state.view = "input";
+        state.kbdLayout = "minikey";
+        openMiniMenu("contacts");
+        setFeedback("連絡先検索", "連絡先呼出を表示（←→で五十音移動、テンキーで「ささき」等のトグル検索、[メニュー]であ/A/1切替）");
+        return;
       } else if (sc === "soft12") {
         state.view = "input";
         state.kbdLayout = "soft12";
         state.popupOpen = false;
         state.symbolOpen = false;
+        state.miniMenuOpen = false;
         state.candExpanded = false;
         setFeedback("ソフト10キー", "ソフトウェア10キー（候補バーは省スペース1行表示）へ切り替えました");
       } else if (sc === "qwerty") {
@@ -2183,14 +2755,17 @@
         state.kbdLayout = "qwerty";
         state.popupOpen = false;
         state.symbolOpen = false;
+        state.miniMenuOpen = false;
         state.candExpanded = false;
         setFeedback("QWERTY", "モダン10列QWERTY（ローマ字入力・変換/スペース＆確定/↵動的切替）を表示しました");
       } else if (sc === "symbol") {
+        state.miniMenuOpen = false;
         openSymbolPicker(2);
         return;
       } else if (sc === "popup") {
         state.view = "input";
         state.symbolOpen = false;
+        state.miniMenuOpen = false;
         state.popupOpen = true;
         var meta = MODE_META[state.mode];
         state.popupIndex = meta ? meta.pidx : 0;
@@ -2200,9 +2775,11 @@
         state.settingsSub = null;
         state.popupOpen = false;
         state.symbolOpen = false;
+        state.miniMenuOpen = false;
         state.settingsIndex = 0;
         setFeedback("設定画面", "HyperWnn の設定画面を表示しました（各項目をタップで詳細表示）");
       } else if (sc === "wizard") {
+        state.miniMenuOpen = false;
         openWizard(2);
         return;
       }

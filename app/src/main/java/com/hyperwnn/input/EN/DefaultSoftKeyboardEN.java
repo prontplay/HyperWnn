@@ -247,6 +247,10 @@ public class DefaultSoftKeyboardEN extends DefaultSoftKeyboard {
 				mWnn.onEvent(new HyperWnnEvent(HyperWnnEvent.LIST_SYMBOLS));
 				break;
 
+			case KEYCODE_MINIBAR_MENU:
+				mWnn.onEvent(mWnn.mEventOpenMiniBarMenu);
+				break;
+
 			case KEYCODE_QWERTY_TOGGLE_MODE:
 			case KEYCODE_QWERTY_TOGGLE_MODE2:
 				switch(mCurrentKeyMode){

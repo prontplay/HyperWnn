@@ -20,6 +20,7 @@ import java.util.StringTokenizer;
 
 import android.annotation.SuppressLint;
 import android.content.BroadcastReceiver;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -149,6 +150,41 @@ public class HyperWnn extends InputMethodService {
 	/***********************************************************************
 	 * InputMethodService
 	 **********************************************************************/
+	private ClipboardManager mClipboardManager;
+	private ClipboardManager.OnPrimaryClipChangedListener mClipboardListener;
+
+	private void registerClipboardWatcher() {
+		try {
+			mClipboardManager = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+			if (mClipboardManager != null) {
+				final SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(getApplicationContext());
+				ClipboardHistoryStore.captureCurrentClipboard(getApplicationContext(), pref);
+				mClipboardListener = new ClipboardManager.OnPrimaryClipChangedListener() {
+					@Override
+					public void onPrimaryClipChanged() {
+						ClipboardHistoryStore.captureCurrentClipboard(
+								getApplicationContext(),
+								PreferenceManager.getDefaultSharedPreferences(getApplicationContext()));
+					}
+				};
+				mClipboardManager.addPrimaryClipChangedListener(mClipboardListener);
+			}
+		} catch (final Exception ignored) {
+			// Ignore if clipboard service is unavailable
+		}
+	}
+
+	private void unregisterClipboardWatcher() {
+		if (mClipboardManager != null && mClipboardListener != null) {
+			try {
+				mClipboardManager.removePrimaryClipChangedListener(mClipboardListener);
+			} catch (final Exception ignored) {
+				// Ignore
+			}
+		}
+		mClipboardListener = null;
+	}
+
 	/** @see android.inputmethodservice.InputMethodService#onCreate */
 	@Override public void onCreate() {
 		super.onCreate();
@@ -166,6 +202,7 @@ public class HyperWnn extends InputMethodService {
 		if (mComposingText != null) { mComposingText.clear(); }
 
 		registerMushroomReceiver();
+		registerClipboardWatcher();
 
 		final SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(this);
 		loadOption(pref);
@@ -204,6 +241,7 @@ public class HyperWnn extends InputMethodService {
 	/** @see android.inputmethodservice.InputMethodService#onDestroy */
 	@Override public void onDestroy() {
 		mCustomHardKeyHook.reset();
+		unregisterClipboardWatcher();
 		super.onDestroy();
 
 		unregisterMushroomReceiver();
@@ -457,6 +495,14 @@ public class HyperWnn extends InputMethodService {
 		if (mInputViewManager instanceof DefaultSoftKeyboard
 				&& ((DefaultSoftKeyboard) mInputViewManager).isSymbolPickerShowing()) {
 			if (((DefaultSoftKeyboard) mInputViewManager).onKeyDownSymbolPicker(event.getKeyCode())) {
+				mPopupConsumedKeyCode = event.getKeyCode();
+				mConsumeDownEvent = true;
+				return true;
+			}
+		}
+		if (mInputViewManager instanceof DefaultSoftKeyboard
+				&& ((DefaultSoftKeyboard) mInputViewManager).isMiniBarMenuShowing()) {
+			if (((DefaultSoftKeyboard) mInputViewManager).onKeyDownMiniBarMenu(event.getKeyCode())) {
 				mPopupConsumedKeyCode = event.getKeyCode();
 				mConsumeDownEvent = true;
 				return true;
@@ -2423,6 +2469,7 @@ public class HyperWnn extends InputMethodService {
 	public static final HyperWnnEvent mEventInputDpadDown    = new HyperWnnEvent(HyperWnnEvent.INPUT_SOFT_KEY, new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_DPAD_DOWN));
 
 	public static final HyperWnnEvent mEventForwardToggle    = new HyperWnnEvent(HyperWnnEvent.FORWARD_TOGGLE);
+	public static final HyperWnnEvent mEventOpenMiniBarMenu  = new HyperWnnEvent(HyperWnnEvent.OPEN_MINIBAR_MENU);
 
 	/** 候補選択に左右矢印キーを使う */
 	protected boolean mUseLeftRightKeyCandidateSelection = true;

@@ -25,6 +25,7 @@ import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.media.AudioManager;
 import android.media.SoundPool;
 import android.os.Build;
@@ -129,6 +130,10 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 	private RelativeLayout mViewCandidateList2nd;
 
 	private Button mViewCandidateButtonFullList;
+	private View mHeaderDivider;
+	private LinearLayout mHeaderBar;
+	private TextView mHeaderTitle;
+	private TextView mHeaderHint;
 
 	/** {@link HyperWnn} instance using this manager */
 	private HyperWnn mWnn;
@@ -560,6 +565,7 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 		mThemedContext = ThemeHelper.createImeThemedContext(parent, pref);
 		final Context uiCtx = (mThemedContext != null) ? mThemedContext : mWnn;
 		final Resources r = uiCtx.getResources();
+		mMetrics.setTo(r.getDisplayMetrics());
 		mTextColor = r.getColor(R.color.candidate_text);
 		mTextBackgroundColor = r.getColor(R.color.candidate_textback);
 		mTextBackgroundSelectColor = r.getColor(R.color.candidate_textback_select);
@@ -567,6 +573,19 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 
 		final LayoutInflater inflater = LayoutInflater.from(uiCtx);
 		mViewBody = (ViewGroup)inflater.inflate(R.layout.candidates, null);
+
+		mHeaderDivider = mViewBody.findViewById(R.id.candidates_head);
+		mHeaderBar = (LinearLayout) mViewBody.findViewById(R.id.candidates_header_bar);
+		mHeaderTitle = (TextView) mViewBody.findViewById(R.id.candidates_header_title);
+		mHeaderHint = (TextView) mViewBody.findViewById(R.id.candidates_header_hint);
+		if (mHeaderBar != null) {
+			final GradientDrawable headerBg = new GradientDrawable();
+			headerBg.setShape(GradientDrawable.RECTANGLE);
+			headerBg.setCornerRadius(Math.round(6f * getDensity()));
+			headerBg.setColor(r.getColor(R.color.candidate_back));
+			headerBg.setStroke(Math.max(1, Math.round(getDensity())), r.getColor(R.color.ime_key_stroke));
+			mHeaderBar.setBackground(headerBg);
+		}
 
 		mViewBodyVScroll2nd = (ScrollView)mViewBody.findViewById(R.id.candview_scroll);
 		mViewBodyVScroll2nd.setOnTouchListener(mCandidateOnTouch);
@@ -726,6 +745,126 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 				|| isVerticalScrollNormalMode();
 	}
 
+	private float getDensity() {
+		return (mMetrics != null && mMetrics.density > 0f) ? mMetrics.density : 1.0f;
+	}
+
+	private int dpToPx(final float dp) {
+		return Math.round(dp * getDensity());
+	}
+
+	/**
+	 * Computes the unified IME panel height shared with MiniBarMenuView and SymbolPickerView.
+	 */
+	public static int computeUnifiedPanelHeightPx(
+			final int screenHeightPx,
+			final boolean isLandscape,
+			final float density) {
+		final float d = (density > 0f) ? density : 1.0f;
+		if (isLandscape) {
+			return Math.max(Math.round(188f * d), Math.min(Math.round(248f * d), (int) (screenHeightPx * 0.54f)));
+		}
+		return Math.max(Math.round(236f * d), Math.min(Math.round(336f * d), (int) (screenHeightPx * 0.49f)));
+	}
+
+	/**
+	 * Computes the candidate grid scroll viewport height so that candidate panel + mini-key bar
+	 * matches the unified height of MiniBarMenuView and SymbolPickerView.
+	 */
+	public static int computeUnifiedGridHeightPx(
+			final int screenHeightPx,
+			final boolean isLandscape,
+			final float density,
+			final boolean reserveMiniKey) {
+		final float d = (density > 0f) ? density : 1.0f;
+		final int panelTotal = computeUnifiedPanelHeightPx(screenHeightPx, isLandscape, d);
+		final int miniKeyReserve = reserveMiniKey ? Math.round(50f * d) : 0;
+		final int headerAndPadReserve = Math.round(31f * d);
+		return Math.max(Math.round(120f * d), panelTotal - miniKeyReserve - headerAndPadReserve);
+	}
+
+	/**
+	 * Fits the configured row height cleanly into the unified candidate grid height so 5 rows
+	 * align with the same total panel height as MiniBarMenuView and SymbolPickerView.
+	 */
+	public static int computeFittedRowHeightPx(
+			final int preferredRowHeightPx,
+			final int targetGridHeightPx,
+			final int rowCount,
+			final float density) {
+		final float d = (density > 0f) ? density : 1.0f;
+		final int rows = Math.max(1, rowCount);
+		final int minRowPx = Math.round(28f * d);
+		final int fitted = targetGridHeightPx / rows;
+		return Math.max(minRowPx, Math.min(preferredRowHeightPx, fitted));
+	}
+
+	private int getUnifiedCandidateGridMaxHeightPx() {
+		final int screenH = (mViewHeight > 0) ? mViewHeight
+				: ((mThemedContext != null) ? mThemedContext.getResources().getDisplayMetrics().heightPixels : 640);
+		final boolean isLandscape = !mPortrait;
+		final boolean reserveMiniKey = !isSoftwareKeyboardCandidateMode();
+		return computeUnifiedGridHeightPx(screenH, isLandscape, getDensity(), reserveMiniKey);
+	}
+
+	private int getEffectiveCandidateRowHeight() {
+		final int preferred = getCandidateMinimumHeight();
+		if (isUsingGrid2ndView()) {
+			final int targetRows = (mViewType == CandidatesViewManager.VIEW_TYPE_FULL)
+					? Math.max(5, getMaxLine())
+					: Math.max(1, getMaxLine());
+			return computeFittedRowHeightPx(preferred, getUnifiedCandidateGridMaxHeightPx(), targetRows, getDensity());
+		}
+		return preferred;
+	}
+
+	private float getEffectiveCandidateTextSizeSp(final int rowHeightPx) {
+		final float configured = candidateTextSizeTable[mCandidateTextSizeIndex];
+		final float rowHeightDp = rowHeightPx / getDensity();
+		if (isUsingGrid2ndView() && rowHeightDp > 0f) {
+			final float maxFitSp = Math.max(12f, rowHeightDp * 0.48f);
+			return Math.min(configured, maxFitSp);
+		}
+		return configured;
+	}
+
+	private boolean shouldShowFullListButtonNow() {
+		if (!mShowCandidateButtonFullList) {
+			return false;
+		}
+		if (mViewType == CandidatesViewManager.VIEW_TYPE_FULL) {
+			return true;
+		}
+		// When already displaying 5 rows at unified panel height, hide the right expand button
+		// so candidates use the full panel width just like MiniBarMenuView & SymbolPickerView.
+		if (isVerticalScrollNormalMode() && getMaxLine() >= 5) {
+			return false;
+		}
+		return true;
+	}
+
+	private void updateCandidateHeaderAndChrome() {
+		final boolean showUnifiedHeader = isUsingGrid2ndView();
+		if (mHeaderBar != null) {
+			mHeaderBar.setVisibility(showUnifiedHeader ? View.VISIBLE : View.GONE);
+		}
+		if (mHeaderDivider != null) {
+			mHeaderDivider.setVisibility(showUnifiedHeader ? View.GONE : View.VISIBLE);
+		}
+		if (showUnifiedHeader) {
+			if (mHeaderTitle != null) {
+				mHeaderTitle.setText(mViewType == CandidatesViewManager.VIEW_TYPE_FULL
+						? "変換候補（全表示）"
+						: "変換候補");
+			}
+			if (mHeaderHint != null) {
+				mHeaderHint.setText(mViewType == CandidatesViewManager.VIEW_TYPE_FULL
+						? "[十字]選択　[決定]確定　[戻る]戻す"
+						: "[十字]選択　[決定]確定");
+			}
+		}
+	}
+
 	private void setScrollViewHeight(final int heightPx) {
 		if (mViewBodyVScroll2nd == null) {
 			return;
@@ -741,7 +880,9 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 		final int maxLines = Math.max(1, getMaxLine());
 		final int actualRows = mCreateCandidateDone ? Math.max(1, mLineCount - 1) : Math.max(1, mLineCount);
 		final int visibleRows = mShrinkCandidateLines ? Math.min(actualRows, maxLines) : maxLines;
-		setScrollViewHeight(visibleRows * getCandidateMinimumHeight());
+		final int rowH = getEffectiveCandidateRowHeight();
+		final int maxGridH = getUnifiedCandidateGridMaxHeightPx();
+		setScrollViewHeight(Math.min(maxGridH, visibleRows * rowH));
 	}
 
 	/** @see CandidatesViewManager#setViewType */
@@ -818,7 +959,9 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 
 		mViewType = type;
 		setViewScaleUp(false, null);
-		final int height = getCandidateMinimumHeight();
+		updateCandidateHeaderAndChrome();
+		final int height = getEffectiveCandidateRowHeight();
+		final float textSizeSp = getEffectiveCandidateTextSizeSp(height);
 
 		switch (type) {
 			case CandidatesViewManager.VIEW_TYPE_CLOSE:
@@ -839,7 +982,7 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 					applyNormalVerticalScrollHeight();
 					for (int i = 0; i < mViewCandidateList2nd.getChildCount(); i++) {
 						final TextView v = (TextView) mViewCandidateList2nd.getChildAt(i);
-						v.setTextSize(candidateTextSizeTable[mCandidateTextSizeIndex]);
+						v.setTextSize(textSizeSp);
 						v.setMinHeight(height);
 						v.setMaxHeight(height);
 						v.setHeight(height);
@@ -864,7 +1007,7 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 							lineView.setMinimumHeight(height);
 							for (int i=0; i<lineView.getChildCount(); i++) {
 								final TextView v = (TextView)lineView.getChildAt(i);
-								v.setTextSize(candidateTextSizeTable[mCandidateTextSizeIndex]);
+								v.setTextSize(textSizeSp);
 								v.setMinHeight(height);
 								v.setMaxHeight(height);
 								v.setHeight(height);
@@ -874,27 +1017,28 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 						}
 					}
 				}
-				mViewCandidateTemplate.setTextSize(candidateTextSizeTable[mCandidateTextSizeIndex]);
-				mViewCandidateTemplate.setHeight(getCandidateMinimumHeight());
-				// mViewCandidateList1st.requestLayout();
+				mViewCandidateTemplate.setTextSize(textSizeSp);
+				mViewCandidateTemplate.setHeight(height);
 				mViewCandidateList2nd.requestLayout();
 				mViewCandidateButtonFullList.setBackgroundResource(R.drawable.bg_candidate_expand);
-				// mViewCandidateButtonFullList.setText(R.string.key_dic_listup);
 				if (T) Log.v(TAG, M()+"@out: false");
 				return false;
 
 			case CandidatesViewManager.VIEW_TYPE_FULL:
-			default:
-				setScrollViewHeight(ViewGroup.LayoutParams.WRAP_CONTENT);
+			default: {
+				final int fullGridH = getUnifiedCandidateGridMaxHeightPx();
+				setScrollViewHeight(fullGridH);
 				mViewCandidateList1st.setVisibility(View.GONE);
 				mViewCandidateList2nd.setVisibility(View.VISIBLE);
-				mViewCandidateList2nd.setMinimumHeight(mViewHeight);
-				mViewCandidateBase.setMinimumHeight(mViewHeight);
+				mViewCandidateList2nd.setMinimumHeight(fullGridH);
+				mViewCandidateBase.setMinimumHeight(fullGridH);
 				mViewCandidateButtonFullList.setBackgroundResource(R.drawable.bg_candidate_collapse);
-				// mViewCandidateButtonFullList.setText(R.string.key_dic_listdown);
+				if (mViewCandidateButtonFullList != null) {
+					mViewCandidateButtonFullList.setVisibility(mShowCandidateButtonFullList ? View.VISIBLE : View.GONE);
+				}
 				for (int i=0; i<mViewCandidateList2nd.getChildCount(); i++) {
 					final TextView v = (TextView)mViewCandidateList2nd.getChildAt(i);
-					v.setTextSize(candidateTextSizeTable[mCandidateTextSizeIndex]);
+					v.setTextSize(textSizeSp);
 					v.setMinHeight(height);
 					v.setMaxHeight(height);
 					v.setHeight(height);
@@ -902,6 +1046,7 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 				mViewCandidateList2nd.requestLayout();
 				if (T) Log.v(TAG, M()+"@out: true");
 				return true;
+			}
 		}
 	}
 
@@ -945,11 +1090,13 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 		clearCandidates();
 		mConverter = converter;
 
-		mCandidateViewWidth = mViewWidth;
-		if (mShowCandidateButtonFullList && mViewBody != null) {
+		final boolean showExpandBtn = shouldShowFullListButtonNow();
+		mCandidateViewWidth = mViewWidth - dpToPx(8);
+		if (showExpandBtn && mViewBody != null) {
 			final LinearLayout v = (LinearLayout)mViewBody.findViewById(R.id.button_fulllist_inner_layout);
 			if (v != null) {
-				mCandidateViewWidth -= v.getWidth();
+				final int btnW = (v.getWidth() > 0) ? v.getWidth() : dpToPx(37);
+				mCandidateViewWidth -= btnW;
 			}
 		}
 		final int minCandWidth = Math.max(1, getCandidateMinimumWidth());
@@ -979,17 +1126,19 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 				mCanReadMore = true;
 				applyNormalVerticalScrollHeight();
 			}
-			if (mShowCandidateButtonFullList) {
+			final LinearLayout btnWrap = (LinearLayout) mViewBody.findViewById(R.id.button_fulllist_inner_layout);
+			if (showExpandBtn) {
 				final LinearLayout.LayoutParams layoutParams =
 					new LinearLayout.LayoutParams(
 							ViewGroup.LayoutParams.WRAP_CONTENT,
 							ViewGroup.LayoutParams.FILL_PARENT
 					);
-				final LinearLayout v = (LinearLayout) mViewBody.findViewById(R.id.button_fulllist_inner_layout);
-				v.setLayoutParams(layoutParams);
+				btnWrap.setLayoutParams(layoutParams);
+				btnWrap.setVisibility(View.VISIBLE);
 				mViewCandidateButtonFullList.setVisibility(View.VISIBLE);
-				v.requestLayout();
+				btnWrap.requestLayout();
 			} else {
+				btnWrap.setVisibility(View.GONE);
 				mViewCandidateButtonFullList.setVisibility(View.GONE);
 			}
 			mViewBodyVScroll2nd.scrollTo(0, 0);
@@ -1753,18 +1902,19 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 				}
 			}
 		}
+		final LinearLayout btnWrap1st = (LinearLayout)mViewBody.findViewById(R.id.button_fulllist_inner_layout);
 		if (mShowCandidateButtonFullList) {
 			final LinearLayout.LayoutParams layoutParams =
 				new LinearLayout.LayoutParams(
 						ViewGroup.LayoutParams.WRAP_CONTENT,
 						ViewGroup.LayoutParams.FILL_PARENT
-						// getCandidateMinimumHeight(),
 				);
-			final LinearLayout v = (LinearLayout)mViewBody.findViewById(R.id.button_fulllist_inner_layout);
-			v.setLayoutParams(layoutParams);
+			btnWrap1st.setLayoutParams(layoutParams);
+			btnWrap1st.setVisibility(View.VISIBLE);
 			mViewCandidateButtonFullList.setVisibility(View.VISIBLE);
-			v.requestLayout();
+			btnWrap1st.requestLayout();
 		} else {
+			btnWrap1st.setVisibility(View.GONE);
 			mViewCandidateButtonFullList.setVisibility(View.GONE);
 		}
 		if (mSpaceBelowCandidate) {
@@ -1961,7 +2111,8 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 
 		final int width = indentWidth * occupyCount;
 		// final int width = textLength;
-		final int height = getCandidateMinimumHeight();
+		final int height = getEffectiveCandidateRowHeight();
+		final float textSizeSp = getEffectiveCandidateTextSizeSp(height);
 		boolean iscreate = false;
 		int ct = lineView.getChildCount();
 		if (ct > 0) ct--;
@@ -1980,7 +2131,7 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 		final int padH = getCandidateHorizontalPadding();
 		final int padV = getCandidateVerticalPadding();
 		
-		textView.setTextSize(candidateTextSizeTable[mCandidateTextSizeIndex]);
+		textView.setTextSize(textSizeSp);
 		textView.setText(word.candidate);
 		if (mCandidateTextColors != null) {
 			textView.setTextColor(mCandidateTextColors);
@@ -2029,7 +2180,8 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 		final RelativeLayout layout = mViewCandidateList2nd;
 
 		final int width = indentWidth * occupyCount;
-		final int height = getCandidateMinimumHeight();
+		final int height = getEffectiveCandidateRowHeight();
+		final float textSizeSp = getEffectiveCandidateTextSizeSp(height);
 		final RelativeLayout.LayoutParams params = new RelativeLayout.LayoutParams(width, height);
 
 		final int textId = mWordCount+1;
@@ -2073,7 +2225,7 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 
 		final int padH = getCandidateHorizontalPadding();
 		final int padV = getCandidateVerticalPadding();
-		textView.setTextSize(candidateTextSizeTable[mCandidateTextSizeIndex]);
+		textView.setTextSize(textSizeSp);
 		textView.setText(word.candidate);
 		if (mCandidateTextColors != null) {
 			textView.setTextColor(mCandidateTextColors);
@@ -2185,8 +2337,8 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 
 		final Context uiCtx = (mThemedContext != null) ? mThemedContext : me;
 		final TextView text = new TextView(uiCtx);
-		final int height = getCandidateMinimumHeight();
-		text.setTextSize(candidateTextSizeTable[mCandidateTextSizeIndex]);
+		final int height = getEffectiveCandidateRowHeight();
+		text.setTextSize(getEffectiveCandidateTextSizeSp(height));
 		if (mCandidateTextColors != null) {
 			text.setTextColor(mCandidateTextColors);
 		} else {

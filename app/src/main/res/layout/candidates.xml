@@ -6,7 +6,7 @@
     you may not use this file except in compliance with the License.
     You may obtain a copy of the License at
 
-    http://www.apache.org/licenses/LICENSE-2.0
+        http://www.apache.org/licenses/LICENSE-2.0
 
     Unless required by applicable law or agreed to in writing, software
     distributed under the License is distributed on an "AS IS" BASIS,
@@ -27,6 +27,10 @@
 	  android:layout_width="fill_parent"
 	  android:layout_height="wrap_content"
 	  android:background="@color/ime_surface_bg"
+	  android:paddingLeft="4dp"
+	  android:paddingRight="4dp"
+	  android:paddingTop="3dp"
+	  android:paddingBottom="2dp"
 	  >
 		<LinearLayout
 		  android:id="@+id/candidates_head"
@@ -37,6 +41,44 @@
 		  >
 		</LinearLayout>
 
+		<!-- Unified header bar matching MiniBarMenuView & SymbolPickerView -->
+		<LinearLayout
+		  android:id="@+id/candidates_header_bar"
+		  android:orientation="horizontal"
+		  android:gravity="center_vertical"
+		  android:layout_width="fill_parent"
+		  android:layout_height="wrap_content"
+		  android:paddingLeft="8dp"
+		  android:paddingRight="8dp"
+		  android:paddingTop="4dp"
+		  android:paddingBottom="4dp"
+		  android:layout_marginBottom="3dp"
+		  android:visibility="gone"
+		  >
+			<TextView
+			  android:id="@+id/candidates_header_title"
+			  android:layout_width="0dp"
+			  android:layout_height="wrap_content"
+			  android:layout_weight="1"
+			  android:singleLine="true"
+			  android:ellipsize="end"
+			  android:text="変換候補"
+			  android:textColor="@color/ime_key_text"
+			  android:textSize="12sp"
+			  android:textStyle="bold"
+			  />
+			<TextView
+			  android:id="@+id/candidates_header_hint"
+			  android:layout_width="wrap_content"
+			  android:layout_height="wrap_content"
+			  android:paddingLeft="6dp"
+			  android:singleLine="true"
+			  android:text="[十字]選択　[決定]確定"
+			  android:textColor="@color/theme_text_secondary"
+			  android:textSize="9.5sp"
+			  />
+		</LinearLayout>
+
 		<LinearLayout
 			android:id="@+id/candview_base1"
 			android:layout_width="fill_parent"
@@ -44,10 +86,10 @@
 			android:baselineAligned="false"
 			android:gravity="center_vertical"
 			android:orientation="horizontal"
-			android:paddingLeft="3dp"
-			android:paddingRight="3dp"
-			android:paddingTop="2dp"
-			android:paddingBottom="2dp">
+			android:paddingLeft="0dp"
+			android:paddingRight="0dp"
+			android:paddingTop="0dp"
+			android:paddingBottom="0dp">
 
 			<LinearLayout
 				android:id="@+id/candidates_left"
@@ -116,16 +158,6 @@
 					android:background="@drawable/bg_candidate_expand"
 					tools:ignore="TouchTargetSizeCheck,SpeakableTextPresentCheck" />
 			</LinearLayout>
-
-			<!-- 
-			<Button
-			  android:id="@+id/button_fulllist"
-			  android:layout_width="wrap_content" 
-			  android:layout_height="wrap_content"
-			  android:text="@string/button_candidate_fulllist"
-			  android:textSize="20sp"
-			  />
-			-->
 		</LinearLayout>
 	</LinearLayout>
 </FrameLayout>

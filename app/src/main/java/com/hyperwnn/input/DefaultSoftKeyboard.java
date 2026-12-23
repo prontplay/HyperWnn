@@ -169,6 +169,8 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 	public static final int KEYCODE_FUNCTION_PASTE = -243;
 	/** Function [Select Toggle] */
 	public static final int KEYCODE_FUNCTION_SELECT = -244;
+	/** 1-row mini-key bar [Menu] */
+	public static final int KEYCODE_MINIBAR_MENU = -290;
 	/** Japanese qwerty-key keyboard [ZENKAKU SPACE] Shift */
 	public static final int KEYCODE_QWERTY_ZEN_SPACE_SHIFT = -245;
 	/** Japanese qwerty-key keyboard [ZENKAKU SPACE] without convert */
@@ -575,10 +577,15 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 	}
 	
 	protected SymbolPickerView mSymbolPickerView;
+	protected MiniBarMenuView mMiniBarMenuView;
 	private int mKeyboardViewPrevVisibility = View.VISIBLE;
 
 	public boolean isSymbolPickerShowing() {
 		return mSymbolPickerView != null && mSymbolPickerView.getVisibility() == View.VISIBLE;
+	}
+
+	public boolean isMiniBarMenuShowing() {
+		return mMiniBarMenuView != null && mMiniBarMenuView.getVisibility() == View.VISIBLE;
 	}
 
 	public boolean isHalfWidthKeyMode() {
@@ -607,6 +614,7 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 			final boolean halfWidthSymbols,
 			final SymbolPickerView.Listener listener) {
 		dismissMyPopupInputImeMode();
+		dismissMiniBarMenu();
 		if (mSymbolPickerView == null) {
 			return false;
 		}
@@ -639,6 +647,40 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 		return false;
 	}
 
+	public boolean showMiniBarMenu(final MiniBarMenuView.Listener listener) {
+		dismissMyPopupInputImeMode();
+		dismissSymbolPicker();
+		if (mMiniBarMenuView == null) {
+			return false;
+		}
+		mMiniBarMenuView.setListener(listener);
+		mMiniBarMenuView.openMenu();
+		if (mKeyboardView != null && mMiniBarMenuView.getVisibility() != View.VISIBLE) {
+			mKeyboardViewPrevVisibility = mKeyboardView.getVisibility();
+			mKeyboardView.setVisibility(View.GONE);
+		}
+		mMiniBarMenuView.setVisibility(View.VISIBLE);
+		return true;
+	}
+
+	public boolean dismissMiniBarMenu() {
+		if (mMiniBarMenuView != null && mMiniBarMenuView.getVisibility() == View.VISIBLE) {
+			mMiniBarMenuView.setVisibility(View.GONE);
+			if (mKeyboardView != null) {
+				mKeyboardView.setVisibility(mKeyboardViewPrevVisibility);
+			}
+			return true;
+		}
+		return false;
+	}
+
+	public boolean onKeyDownMiniBarMenu(final int keyCode) {
+		if (isMiniBarMenuShowing()) {
+			return mMiniBarMenuView.handleKeyDown(keyCode);
+		}
+		return false;
+	}
+
 	public boolean isMyPopupInputImeModeShowing() {
 		return mMyPopupInputImeMode != null && mMyPopupInputImeMode.isShowing();
 	}
@@ -664,6 +706,7 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 	public void invokeMyPopupInputImeMode() {
 		if (Build.VERSION.SDK_INT >= 11) {
 			dismissSymbolPicker();
+			dismissMiniBarMenu();
 			dismissMyPopupInputImeMode();
 			View v = mKeyboardView;
 			if ((v == null || v.getWindowToken() == null) && mWnn != null && mWnn.getWindow() != null
@@ -1722,6 +1765,9 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 		mSymbolPickerView = new SymbolPickerView(themedCtx != null ? themedCtx : mWnn);
 		mSymbolPickerView.setVisibility(View.GONE);
 		mMainView.addView(mSymbolPickerView);
+		mMiniBarMenuView = new MiniBarMenuView(themedCtx != null ? themedCtx : mWnn);
+		mMiniBarMenuView.setVisibility(View.GONE);
+		mMainView.addView(mMiniBarMenuView);
 		// entry gesture detector
 		mDetector = new GestureDetector(this);
 		mDetector.setIsLongpressEnabled(false);
@@ -2038,6 +2084,7 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 	@Override
 	public void closing() {
 		dismissSymbolPicker();
+		dismissMiniBarMenu();
 		if (mKeyboardView != null) {
 			dismissMyPopupInputImeMode();
 			mKeyboardView.closing();

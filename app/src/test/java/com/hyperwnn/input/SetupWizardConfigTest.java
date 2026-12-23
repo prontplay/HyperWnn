@@ -241,4 +241,42 @@ public class SetupWizardConfigTest {
 		assertTrue(pref.getBoolean("change_kana_12key", false));
 		assertEquals(SetupWizardConfig.STYLE_12KEY, pref.getString(SetupWizardConfig.PREF_KBD_KANA, ""));
 	}
+
+	@Test
+	public void shouldLaunchSetupWizard_handlesFreshInstallReinstallUpdateAndSkip() throws Exception {
+		final MapSharedPreferences pref = new MapSharedPreferences();
+
+		// 1. Brand new install -> must launch wizard
+		assertTrue(SetupWizardConfig.shouldLaunchSetupWizard(pref, 1000L, false));
+
+		// 2. Completed or skipped on install 1000L -> must NOT re-launch on same install (even if IME not enabled)
+		SetupWizardConfig.markSetupCompleted(pref, 1000L);
+		assertFalse(SetupWizardConfig.shouldLaunchSetupWizard(pref, 1000L, false));
+		assertFalse(SetupWizardConfig.shouldLaunchSetupWizard(pref, 1000L, true));
+
+		// 3. Uninstall & reinstall gets a new firstInstallTime (2000L) -> MUST launch wizard even if prefs restored
+		assertTrue(SetupWizardConfig.shouldLaunchSetupWizard(pref, 2000L, false));
+
+		// 4. Legacy backup restored (PREF_SETUP_COMPLETED=true, no install timestamp):
+		//    - IME disabled (reinstall) -> MUST launch wizard
+		//    - IME enabled (in-place update) -> skip wizard and backfill install time
+		final MapSharedPreferences legacyPref = new MapSharedPreferences();
+		legacyPref.edit().putBoolean(SetupWizardConfig.PREF_SETUP_COMPLETED, true).commit();
+		assertTrue(SetupWizardConfig.shouldLaunchSetupWizard(legacyPref, 3000L, false));
+		assertFalse(SetupWizardConfig.shouldLaunchSetupWizard(legacyPref, 3000L, true));
+		SetupWizardConfig.backfillCompletedInstallTimeIfNeeded(legacyPref, 3000L);
+		assertEquals(3000L, legacyPref.getLong(SetupWizardConfig.PREF_SETUP_COMPLETED_INSTALL_TIME, 0L));
+
+		// 5. Verify AndroidManifest disables Auto Backup so uninstall/reinstall starts clean
+		java.io.File manifest = new java.io.File("src/main/AndroidManifest.xml");
+		if (!manifest.isFile()) {
+			manifest = new java.io.File("app/src/main/AndroidManifest.xml");
+		}
+		assertTrue("AndroidManifest.xml should exist", manifest.isFile());
+		final String manifestXml = new String(
+				java.nio.file.Files.readAllBytes(manifest.toPath()),
+				java.nio.charset.StandardCharsets.UTF_8);
+		assertTrue("AndroidManifest must disable allowBackup",
+				manifestXml.contains("android:allowBackup=\"false\""));
+	}
 }

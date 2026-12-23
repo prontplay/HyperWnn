@@ -36,6 +36,7 @@ import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.CompoundButton;
+import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
@@ -85,6 +86,8 @@ public class SetupWizardActivity extends AppCompatActivity {
 	private static final int STEP_NUM = 4;
 	private static final int STEP_CUSTOM_HARDKEY = 5;
 
+	private static final int REQ_CODE_INITIAL_PERMS = 4201;
+
 	private SetupWizardConfig mConfig;
 	private int mCurrentStep = STEP_ENABLE_IME;
 	private boolean mOpenSettingsOnFinish = true;
@@ -121,6 +124,29 @@ public class SetupWizardActivity extends AppCompatActivity {
 		loadColors();
 		setContentView(buildRootLayout());
 		renderCurrentStep();
+
+		if (savedInstanceState == null && getWindow() != null && getWindow().getDecorView() != null) {
+			getWindow().getDecorView().post(new Runnable() {
+				@Override
+				public void run() {
+					if (!isFinishing()) {
+						MiniMenuPermissionActivity.requestInitialPermissionsIfNeeded(
+								SetupWizardActivity.this, REQ_CODE_INITIAL_PERMS);
+					}
+				}
+			});
+		}
+	}
+
+	@Override
+	public void onRequestPermissionsResult(
+			final int requestCode,
+			final String[] permissions,
+			final int[] grantResults) {
+		super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+		if (requestCode == REQ_CODE_INITIAL_PERMS && mCurrentStep == STEP_ENABLE_IME) {
+			renderCurrentStep();
+		}
 	}
 
 	@Override
@@ -421,6 +447,58 @@ public class SetupWizardActivity extends AppCompatActivity {
 		card.addView(actionBtn, btnLp);
 
 		mContentContainer.addView(card);
+
+		// Batch permissions card for mini-bar menu call-up (Contacts + Call Log)
+		final boolean permsGranted = MiniMenuPermissionActivity.areAllGranted(this);
+		final LinearLayout permCard = makeCardContainer(false);
+		final LinearLayout.LayoutParams permCardLp = new LinearLayout.LayoutParams(
+				ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+		permCardLp.topMargin = dp(12);
+		permCard.setLayoutParams(permCardLp);
+
+		final TextView permBadge = new TextView(this);
+		permBadge.setText(permsGranted ? "✓ 呼出権限（連絡先・通話履歴）許可済み" : "呼出権限（連絡先・通話履歴）未許可");
+		permBadge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+		permBadge.setTypeface(Typeface.DEFAULT_BOLD);
+		permBadge.setTextColor(permsGranted ? 0xFF1E8E3E : mColorPrimary);
+		permBadge.setPadding(dp(10), dp(4), dp(10), dp(4));
+		permBadge.setBackground(makeRoundedBg(permsGranted ? 0x221E8E3E : mColorPrimarySoft, 0, 0, dp(8)));
+		permCard.addView(permBadge, new LinearLayout.LayoutParams(
+				ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+		final TextView permDesc = new TextView(this);
+		permDesc.setText(permsGranted
+				? "メニューの「呼出（連絡先・通話履歴）」がすぐ使える状態です。"
+				: "メニューから連絡先や通話履歴を素早く呼び出して入力するために、権限をまとめて許可できます。");
+		permDesc.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+		permDesc.setTextColor(mColorTextSecondary);
+		permDesc.setLineSpacing(dp(2), 1.0f);
+		final LinearLayout.LayoutParams permDescLp = new LinearLayout.LayoutParams(
+				ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+		permDescLp.topMargin = dp(8);
+		permCard.addView(permDesc, permDescLp);
+
+		if (!permsGranted) {
+			final Button permBtn = new Button(this);
+			permBtn.setAllCaps(false);
+			permBtn.setText("連絡先・通話履歴の権限をまとめて許可する");
+			permBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+			permBtn.setTypeface(Typeface.DEFAULT_BOLD);
+			permBtn.setTextColor(mColorPrimary);
+			permBtn.setBackground(makeButtonBg(mColorPrimarySoft, mColorPrimary, dp(10)));
+			permBtn.setOnClickListener(new View.OnClickListener() {
+				@Override
+				public void onClick(final View v) {
+					MiniMenuPermissionActivity.requestAllMissingPermissions(
+							SetupWizardActivity.this, REQ_CODE_INITIAL_PERMS);
+				}
+			});
+			final LinearLayout.LayoutParams permBtnLp = new LinearLayout.LayoutParams(
+					ViewGroup.LayoutParams.MATCH_PARENT, dp(42));
+			permBtnLp.topMargin = dp(10);
+			permCard.addView(permBtn, permBtnLp);
+		}
+		mContentContainer.addView(permCard);
 	}
 
 	private void renderStepSelectIme() {
@@ -497,21 +575,95 @@ public class SetupWizardActivity extends AppCompatActivity {
 		mTitleView.setText(title);
 		mSubtitleView.setText(subtitle);
 
-		// 3 Graphical Selection Cards: Software QWERTY / Software 10-Key / Mini-Key
-		addStyleCard(sampleMode, SetupWizardConfig.STYLE_QWERTY,
+		// Compact quick-switch tabs + horizontal scroll hint so users immediately see all 3 styles
+		final LinearLayout quickRow = new LinearLayout(this);
+		quickRow.setOrientation(LinearLayout.HORIZONTAL);
+		final LinearLayout.LayoutParams quickRowLp = new LinearLayout.LayoutParams(
+				ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+		quickRowLp.bottomMargin = dp(8);
+		final String[] styleIds = {
+			SetupWizardConfig.STYLE_QWERTY,
+			SetupWizardConfig.STYLE_12KEY,
+			SetupWizardConfig.STYLE_MINIKEY
+		};
+		final String[] shortLabels = { "QWERTY", "10キー", "ミニキー" };
+		for (int i = 0; i < styleIds.length; i++) {
+			final String sId = styleIds[i];
+			final boolean active = sId.equals(currentStyle);
+			final TextView tab = new TextView(this);
+			tab.setText(shortLabels[i]);
+			tab.setGravity(Gravity.CENTER);
+			tab.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+			tab.setTypeface(active ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
+			tab.setTextColor(active ? 0xFFFFFFFF : mColorTextPrimary);
+			tab.setBackground(makeRoundedBg(
+					active ? mColorPrimary : mColorSurface,
+					active ? mColorPrimary : mColorDivider,
+					dp(1), dp(8)));
+			tab.setFocusable(true);
+			tab.setClickable(true);
+			tab.setOnClickListener(new View.OnClickListener() {
+				@Override
+				public void onClick(final View v) {
+					applyStyleChoice(sampleMode, sId);
+				}
+			});
+			final LinearLayout.LayoutParams tabLp = new LinearLayout.LayoutParams(0, dp(32), 1f);
+			if (i > 0) {
+				tabLp.leftMargin = dp(6);
+			}
+			quickRow.addView(tab, tabLp);
+		}
+		mContentContainer.addView(quickRow, quickRowLp);
+
+		// Horizontal Scroll Carousel for the 3 Graphical Keyboard Sample Cards
+		final HorizontalScrollView carouselScroll = new HorizontalScrollView(this);
+		carouselScroll.setHorizontalScrollBarEnabled(false);
+		carouselScroll.setClipToPadding(false);
+		final LinearLayout.LayoutParams carouselLp = new LinearLayout.LayoutParams(
+				ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+		carouselLp.bottomMargin = dp(10);
+
+		final LinearLayout carouselRow = new LinearLayout(this);
+		carouselRow.setOrientation(LinearLayout.HORIZONTAL);
+		carouselRow.setPadding(dp(2), dp(2), dp(2), dp(2));
+
+		final int screenW = getResources().getDisplayMetrics().widthPixels;
+		final int cardWidth = Math.max(dp(216), Math.min(dp(286), (int) (screenW * 0.78f)));
+
+		final View cardQwerty = buildStyleCard(sampleMode, SetupWizardConfig.STYLE_QWERTY,
 				"ソフトウェアQWERTY",
-				"パソコン配列のモダンな10列キーボード（画面タッチ入力）",
-				SetupWizardConfig.STYLE_QWERTY.equals(currentStyle));
-
-		addStyleCard(sampleMode, SetupWizardConfig.STYLE_12KEY,
+				"パソコン配列のモダンな10列キーボード",
+				SetupWizardConfig.STYLE_QWERTY.equals(currentStyle), cardWidth, false);
+		final View card12Key = buildStyleCard(sampleMode, SetupWizardConfig.STYLE_12KEY,
 				"ソフトウェア10キー",
-				"フリック・トグル対応のスマホ標準10キー（画面タッチ入力）",
-				SetupWizardConfig.STYLE_12KEY.equals(currentStyle));
-
-		addStyleCard(sampleMode, SetupWizardConfig.STYLE_MINIKEY,
+				"フリック・トグル対応のスマホ標準10キー",
+				SetupWizardConfig.STYLE_12KEY.equals(currentStyle), cardWidth, true);
+		final View cardMiniKey = buildStyleCard(sampleMode, SetupWizardConfig.STYLE_MINIKEY,
 				"ミニキー（物理テンキー向け）",
-				"画面を広く使える1行ミニバー＋物理テンキー操作に最適化",
-				SetupWizardConfig.STYLE_MINIKEY.equals(currentStyle));
+				"1行ミニバー＋物理テンキー操作に最適化",
+				SetupWizardConfig.STYLE_MINIKEY.equals(currentStyle), cardWidth, true);
+
+		carouselRow.addView(cardQwerty);
+		carouselRow.addView(card12Key);
+		carouselRow.addView(cardMiniKey);
+		carouselScroll.addView(carouselRow);
+		mContentContainer.addView(carouselScroll, carouselLp);
+
+		// Auto-center the currently selected card in the horizontal carousel
+		final View selectedCard = SetupWizardConfig.STYLE_QWERTY.equals(currentStyle)
+				? cardQwerty
+				: (SetupWizardConfig.STYLE_12KEY.equals(currentStyle) ? card12Key : cardMiniKey);
+		carouselScroll.post(new Runnable() {
+			@Override
+			public void run() {
+				final int scrollW = carouselScroll.getWidth();
+				if (scrollW > 0) {
+					final int targetX = Math.max(0, selectedCard.getLeft() - (scrollW - selectedCard.getWidth()) / 2);
+					carouselScroll.scrollTo(targetX, 0);
+				}
+			}
+		});
 
 		// Candidate Rows Selector (Steps 3 & 4)
 		if (showCandLines) {
@@ -706,26 +858,45 @@ public class SetupWizardActivity extends AppCompatActivity {
 		}
 	}
 
-	private void addStyleCard(
+	private void applyStyleChoice(final int sampleMode, final String styleValue) {
+		if (sampleMode == KeyboardSampleView.MODE_KANA) {
+			mConfig.setKanaStyle(styleValue);
+		} else if (sampleMode == KeyboardSampleView.MODE_ALPHA) {
+			mConfig.setAlphaStyle(styleValue);
+		} else {
+			mConfig.setNumStyle(styleValue);
+		}
+		renderCurrentStep();
+	}
+
+	private View buildStyleCard(
 			final int sampleMode,
 			final String styleValue,
 			final String label,
 			final String desc,
-			final boolean selected) {
-		final LinearLayout card = makeCardContainer(selected);
+			final boolean selected,
+			final int cardWidthPx,
+			final boolean addStartMargin) {
+		final LinearLayout card = new LinearLayout(this);
+		card.setOrientation(LinearLayout.VERTICAL);
+		card.setPadding(dp(12), dp(10), dp(12), dp(10));
+		card.setBackground(makeRoundedBg(
+				selected ? mColorPrimarySoft : mColorSurface,
+				selected ? mColorPrimary : mColorDivider,
+				selected ? dp(2) : dp(1),
+				dp(14)));
+		final LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
+				cardWidthPx, ViewGroup.LayoutParams.WRAP_CONTENT);
+		if (addStartMargin) {
+			cardLp.leftMargin = dp(10);
+		}
+		card.setLayoutParams(cardLp);
 		card.setFocusable(true);
 		card.setClickable(true);
 		card.setOnClickListener(new View.OnClickListener() {
 			@Override
 			public void onClick(final View v) {
-				if (sampleMode == KeyboardSampleView.MODE_KANA) {
-					mConfig.setKanaStyle(styleValue);
-				} else if (sampleMode == KeyboardSampleView.MODE_ALPHA) {
-					mConfig.setAlphaStyle(styleValue);
-				} else {
-					mConfig.setNumStyle(styleValue);
-				}
-				renderCurrentStep();
+				applyStyleChoice(sampleMode, styleValue);
 			}
 		});
 
@@ -736,17 +907,18 @@ public class SetupWizardActivity extends AppCompatActivity {
 
 		final TextView titleTv = new TextView(this);
 		titleTv.setText(label);
-		titleTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+		titleTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
 		titleTv.setTypeface(Typeface.DEFAULT_BOLD);
 		titleTv.setTextColor(selected ? mColorPrimary : mColorTextPrimary);
+		titleTv.setSingleLine(true);
 		headerRow.addView(titleTv, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
 		final TextView checkTv = new TextView(this);
 		checkTv.setText(selected ? "✓ 選択中" : "選択");
-		checkTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+		checkTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f);
 		checkTv.setTypeface(selected ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
 		checkTv.setTextColor(selected ? 0xFFFFFFFF : mColorTextSecondary);
-		checkTv.setPadding(dp(8), dp(3), dp(8), dp(3));
+		checkTv.setPadding(dp(7), dp(2), dp(7), dp(2));
 		checkTv.setBackground(makeRoundedBg(
 				selected ? mColorPrimary : mColorSurfaceVariant, 0, 0, dp(10)));
 		headerRow.addView(checkTv);
@@ -755,22 +927,23 @@ public class SetupWizardActivity extends AppCompatActivity {
 
 		final TextView descTv = new TextView(this);
 		descTv.setText(desc);
-		descTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+		descTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
 		descTv.setTextColor(mColorTextSecondary);
+		descTv.setSingleLine(true);
 		final LinearLayout.LayoutParams descLp = new LinearLayout.LayoutParams(
 				ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-		descLp.topMargin = dp(3);
+		descLp.topMargin = dp(2);
 		card.addView(descTv, descLp);
 
 		// Graphical keyboard sample preview
 		final KeyboardSampleView sample = new KeyboardSampleView(this);
 		sample.setSample(styleValue, sampleMode);
 		final LinearLayout.LayoutParams sampleLp = new LinearLayout.LayoutParams(
-				ViewGroup.LayoutParams.MATCH_PARENT, dp(104));
+				ViewGroup.LayoutParams.MATCH_PARENT, dp(102));
 		sampleLp.topMargin = dp(8);
 		card.addView(sample, sampleLp);
 
-		mContentContainer.addView(card);
+		return card;
 	}
 
 	private void renderStepCustomHardKey() {
@@ -1037,6 +1210,7 @@ public class SetupWizardActivity extends AppCompatActivity {
 	private void completeWizard() {
 		final SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(this);
 		mConfig.applyToPreferences(pref);
+		SetupWizardConfig.markSetupCompleted(pref, SetupWizardConfig.getCurrentFirstInstallTime(this));
 		final HyperWnnJAJP ime = HyperWnnJAJP.getInstance();
 		if (ime != null) {
 			ime.reloadFlags();
@@ -1047,7 +1221,7 @@ public class SetupWizardActivity extends AppCompatActivity {
 
 	private void skipWizard() {
 		final SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(this);
-		pref.edit().putBoolean(SetupWizardConfig.PREF_SETUP_COMPLETED, true).commit();
+		SetupWizardConfig.markSetupCompleted(pref, SetupWizardConfig.getCurrentFirstInstallTime(this));
 		openSettingsAndFinish();
 	}
 

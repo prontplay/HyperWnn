@@ -50,6 +50,7 @@ public class SoftKeyIconDrawable extends Drawable {
 	private static final int KIND_12_ASTER_ENTER = 25;
 	private static final int KIND_12_KANA_ASTER_ENTER = 26;
 	private static final int KIND_12_FLICK_KANA_ASTER = 27;
+	private static final int KIND_MINIBAR_MENU = 28;
 
 	private static final class Spec {
 		final int kind;
@@ -123,6 +124,7 @@ public class SoftKeyIconDrawable extends Drawable {
 		putPair(m, R.drawable.key_12key_eisukana, R.drawable.key_12key_eisukana_b, new Spec(KIND_TWO_LINE_TEXT, "英数", "カナ"));
 		putPair(m, R.drawable.key_qwerty_eisu_kana, R.drawable.key_qwerty_eisu_kana_b, new Spec(KIND_TWO_LINE_TEXT, "英数", "カナ"));
 		putPair(m, R.drawable.key_12key_usersymbol, R.drawable.key_12key_usersymbol_b, new Spec(KIND_SINGLE_TEXT, "@!?"));
+		m.put(R.drawable.key_minibar_menu, new Spec(KIND_MINIBAR_MENU, "メニュー"));
 
 		// 12-key Hiragana (toggle)
 		putPair(m, R.drawable.key_12key_hiragana1, R.drawable.key_12key_hiragana1_b, new Spec(KIND_12_KANA, "あ", "1", ".@"));
@@ -474,7 +476,49 @@ public class SoftKeyIconDrawable extends Drawable {
 				drawFittedText(canvas, "゛", b.left + w * 0.26f, b.top + h * 0.70f, w * 0.36f, h * 0.42f, mTextPaint);
 				drawFittedText(canvas, "゜", b.left + w * 0.74f, b.top + h * 0.70f, w * 0.36f, h * 0.42f, mTextPaint);
 				break;
+			case KIND_MINIBAR_MENU:
+				drawMenuIconText(canvas, cx, cy, w, h, mSpec.a);
+				break;
 		}
+	}
+
+	private void drawMenuIconText(
+			final Canvas canvas,
+			final float cx,
+			final float cy,
+			final float w,
+			final float h,
+			final String label) {
+		float textSize = Math.min(h * 0.56f, 15.0f * mDensity);
+		mTextPaint.setTextSize(textSize);
+		float textW = mTextPaint.measureText(label);
+		float iconH = Math.min(h * 0.40f, textSize * 0.78f);
+		float iconW = iconH * 1.20f;
+		float gap = Math.max(3f * mDensity, iconH * 0.32f);
+		float totalW = iconW + gap + textW;
+		final float maxW = w * 0.92f;
+		if (totalW > maxW && totalW > 0f) {
+			final float scale = maxW / totalW;
+			textSize *= scale;
+			iconH *= scale;
+			iconW *= scale;
+			gap *= scale;
+			mTextPaint.setTextSize(textSize);
+			textW = mTextPaint.measureText(label);
+			totalW = iconW + gap + textW;
+		}
+		final float startX = cx - totalW * 0.5f;
+		final float left = startX;
+		final float right = startX + iconW;
+		final float halfH = iconH * 0.5f;
+		mStrokePaint.setStrokeWidth(Math.max(1.5f * mDensity, iconH * 0.17f));
+		canvas.drawLine(left, cy - halfH, right, cy - halfH, mStrokePaint);
+		canvas.drawLine(left, cy, right, cy, mStrokePaint);
+		canvas.drawLine(left, cy + halfH, right, cy + halfH, mStrokePaint);
+
+		final Paint.FontMetrics fm = mTextPaint.getFontMetrics();
+		final float baseline = cy - (fm.ascent + fm.descent) * 0.5f;
+		canvas.drawText(label, right + gap + textW * 0.5f, baseline, mTextPaint);
 	}
 
 	private void drawFittedText(
