@@ -31,6 +31,9 @@ public final class DefaultPreferencesInitializer {
 	public static final String KEY_DEFAULTS_INITIALIZED = "custom_defaults_initialized_v1";
 	public static final String KEY_DEFAULTS_INITIALIZED_V2 = "custom_defaults_initialized_v2";
 	public static final String KEY_DEFAULTS_INITIALIZED_V3 = "custom_defaults_initialized_v3";
+	public static final String KEY_DEFAULTS_INITIALIZED_V4 = "custom_defaults_initialized_v4";
+	public static final String KEY_DEFAULTS_INITIALIZED_V5 = "custom_defaults_initialized_v5";
+	public static final String KEY_DEFAULTS_INITIALIZED_V6 = "custom_defaults_initialized_v6";
 	public static final String KEY_AUTOFORWARD_TIMEOUT = "autoforward_toggle_12key_timeout";
 	public static final String DEFAULT_AUTOFORWARD_TIMEOUT_MS = "1000";
 	public static final String DEFAULT_EMOJI_TYPE_UNICODE = "4";
@@ -47,6 +50,30 @@ public final class DefaultPreferencesInitializer {
 		}
 		final SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(context);
 		ensureDefaultsInitialized(pref);
+	}
+
+	private static void putSoftCandidateBarDefaultsIfMissing(final SharedPreferences pref, final SharedPreferences.Editor editor) {
+		final String[] suffixes = { "", "_portrait", "_landscape" };
+		for (final String sfx : suffixes) {
+			if (!pref.contains("soft_candidateview_height_mode2" + sfx)) {
+				editor.putString("soft_candidateview_height_mode2" + sfx, "2");
+			}
+			if (!pref.contains("soft_candidate_font_size" + sfx)) {
+				editor.putString("soft_candidate_font_size" + sfx, "2");
+			}
+			if (!pref.contains("soft_nico_candidate_lines" + sfx)) {
+				editor.putString("soft_nico_candidate_lines" + sfx, "1");
+			}
+			if (!pref.contains("soft_nico_candidate_vertical" + sfx)) {
+				editor.putBoolean("soft_nico_candidate_vertical" + sfx, true);
+			}
+			if (!pref.contains("soft_shrink_candidate_lines" + sfx)) {
+				editor.putBoolean("soft_shrink_candidate_lines" + sfx, false);
+			}
+			if (!pref.contains("soft_show_candidate_fulllist_button" + sfx)) {
+				editor.putBoolean("soft_show_candidate_fulllist_button" + sfx, true);
+			}
+		}
 	}
 
 	/**
@@ -78,6 +105,35 @@ public final class DefaultPreferencesInitializer {
 				mig3.putString("emoji_type_portrait", DEFAULT_EMOJI_TYPE_UNICODE);
 				mig3.putBoolean(KEY_DEFAULTS_INITIALIZED_V3, true);
 				mig3.commit();
+			}
+			if (!pref.getBoolean(KEY_DEFAULTS_INITIALIZED_V4, false)) {
+				final SharedPreferences.Editor mig4 = pref.edit();
+				if (!pref.contains(CustomHardKeyHook.PREF_CALL_LONG_SHIFT_LATCH)) {
+					mig4.putBoolean(CustomHardKeyHook.PREF_CALL_LONG_SHIFT_LATCH, true);
+				}
+				mig4.putBoolean(KEY_DEFAULTS_INITIALIZED_V4, true);
+				mig4.commit();
+			}
+			if (!pref.getBoolean(KEY_DEFAULTS_INITIALIZED_V5, false)) {
+				final SharedPreferences.Editor mig5 = pref.edit();
+				putSoftCandidateBarDefaultsIfMissing(pref, mig5);
+				mig5.putBoolean(KEY_DEFAULTS_INITIALIZED_V5, true);
+				mig5.commit();
+			}
+			if (!pref.getBoolean(KEY_DEFAULTS_INITIALIZED_V6, false)) {
+				final SharedPreferences.Editor mig6 = pref.edit();
+				mig6.putBoolean("different_pl", false);
+				mig6.putString("hidden_softkeyboard4", "2");
+				mig6.putString("hidden_softkeyboard4_portrait", "2");
+				mig6.putString("hidden_softkeyboard4_landscape", "2");
+				if (!pref.contains(SetupWizardConfig.PREF_MINIMIZE_ONHARDKEY)) {
+					mig6.putBoolean(SetupWizardConfig.PREF_MINIMIZE_ONHARDKEY, true);
+				}
+				if (!pref.getBoolean(SetupWizardConfig.PREF_CHANGE_ONHARDKEY_USER_CONFIGURED, false)) {
+					mig6.putBoolean("change_onhardkey", false);
+				}
+				mig6.putBoolean(KEY_DEFAULTS_INITIALIZED_V6, true);
+				mig6.commit();
 			}
 			return false;
 		}
@@ -111,15 +167,15 @@ public final class DefaultPreferencesInitializer {
 		editor.putBoolean("change_alphamode_portrait", false);
 		editor.putBoolean("change_alphanum_12key", true);
 		editor.putBoolean("change_alphanum_12key_landscape", false);
-		editor.putBoolean("change_alphanum_12key_onhardkey", true);
+		editor.putBoolean("change_alphanum_12key_onhardkey", false);
 		editor.putBoolean("change_alphanum_12key_onhardkey_landscape", false);
-		editor.putBoolean("change_alphanum_12key_onhardkey_portrait", true);
+		editor.putBoolean("change_alphanum_12key_onhardkey_portrait", false);
 		editor.putBoolean("change_alphanum_12key_portrait", true);
 		editor.putBoolean("change_kana_12key", true);
 		editor.putBoolean("change_kana_12key_landscape", false);
-		editor.putBoolean("change_kana_12key_onhardkey", true);
+		editor.putBoolean("change_kana_12key_onhardkey", false);
 		editor.putBoolean("change_kana_12key_onhardkey_landscape", false);
-		editor.putBoolean("change_kana_12key_onhardkey_portrait", true);
+		editor.putBoolean("change_kana_12key_onhardkey_portrait", false);
 		editor.putBoolean("change_kana_12key_portrait", true);
 		editor.putBoolean("change_noalpha_qwerty", false);
 		editor.putBoolean("change_noalpha_qwerty_landscape", false);
@@ -135,18 +191,19 @@ public final class DefaultPreferencesInitializer {
 		editor.putBoolean("change_nonumber_qwerty_portrait", false);
 		editor.putBoolean("change_num_12key", true);
 		editor.putBoolean("change_num_12key_landscape", false);
-		editor.putBoolean("change_num_12key_onhardkey", true);
+		editor.putBoolean("change_num_12key_onhardkey", false);
 		editor.putBoolean("change_num_12key_onhardkey_landscape", false);
-		editor.putBoolean("change_num_12key_onhardkey_portrait", true);
+		editor.putBoolean("change_num_12key_onhardkey_portrait", false);
 		editor.putBoolean("change_num_12key_portrait", true);
-		editor.putBoolean("change_onhardkey", true);
+		editor.putBoolean("change_onhardkey", false);
+		editor.putBoolean(SetupWizardConfig.PREF_MINIMIZE_ONHARDKEY, true);
 		editor.putString("convert_keymap_type", "0");
 		editor.putString("convert_keymap_type_landscape", "0");
 		editor.putString("convert_keymap_type_portrait", "0");
 		editor.putString("cutpasteaction_byime", "1");
 		editor.putString("cutpasteaction_byime_landscape", "1");
 		editor.putString("cutpasteaction_byime_portrait", "1");
-		editor.putBoolean("different_pl", true);
+		editor.putBoolean("different_pl", false);
 		editor.putString("emoji_type", DEFAULT_EMOJI_TYPE_UNICODE);
 		editor.putString("emoji_type_landscape", DEFAULT_EMOJI_TYPE_UNICODE);
 		editor.putString("emoji_type_portrait", DEFAULT_EMOJI_TYPE_UNICODE);
@@ -163,9 +220,9 @@ public final class DefaultPreferencesInitializer {
 		editor.putString("flick_sensitivity_mode_landscape", "4");
 		editor.putString("flick_sensitivity_mode_portrait", "4");
 		editor.putBoolean("fullscreen", false);
-		editor.putString("hidden_softkeyboard4", "3");
-		editor.putString("hidden_softkeyboard4_landscape", "3");
-		editor.putString("hidden_softkeyboard4_portrait", "3");
+		editor.putString("hidden_softkeyboard4", "2");
+		editor.putString("hidden_softkeyboard4_landscape", "2");
+		editor.putString("hidden_softkeyboard4_portrait", "2");
 		editor.putString("input_mode", "input_normal");
 		editor.putString("input_mode_landscape", "input_normal");
 		editor.putString("input_mode_next", "0");
@@ -218,7 +275,7 @@ public final class DefaultPreferencesInitializer {
 		editor.putBoolean("opt_prediction_afterenter", true);
 		editor.putString("opt_prediction_mode2", "0");
 		editor.putBoolean("opt_spell_correction", true);
-		editor.putBoolean("popup_preview", true);
+		editor.putBoolean("popup_preview", false);
 		editor.putString("qwerty_kana_mode3", "0");
 		editor.putString("qwerty_kana_mode3_landscape", "3");
 		editor.putString("qwerty_kana_mode3_portrait", "0");
@@ -289,7 +346,11 @@ public final class DefaultPreferencesInitializer {
 		editor.putBoolean(CustomHardKeyHook.PREF_ZERO_LONG_SPACE, true);
 		editor.putBoolean(CustomHardKeyHook.PREF_CALL_SHORT_REVERSE, true);
 		editor.putBoolean(CustomHardKeyHook.PREF_CALL_LONG_SHIFT, true);
+		editor.putBoolean(CustomHardKeyHook.PREF_CALL_LONG_SHIFT_LATCH, true);
 		editor.putInt(CustomHardKeyHook.PREF_LONGPRESS_TIMEOUT, CustomHardKeyHook.DEFAULT_LONGPRESS_TIMEOUT_MS);
+
+		// --- Software keyboard candidate bar defaults (max 2 lines, default 1 line) ---
+		putSoftCandidateBarDefaultsIfMissing(pref, editor);
 
 		// --- Theme mode default (follow system; supports manual light / dark) ---
 		editor.putString(ThemeHelper.PREF_THEME_MODE, ThemeHelper.MODE_SYSTEM);
@@ -301,6 +362,9 @@ public final class DefaultPreferencesInitializer {
 		editor.putBoolean(KEY_DEFAULTS_INITIALIZED, true);
 		editor.putBoolean(KEY_DEFAULTS_INITIALIZED_V2, true);
 		editor.putBoolean(KEY_DEFAULTS_INITIALIZED_V3, true);
+		editor.putBoolean(KEY_DEFAULTS_INITIALIZED_V4, true);
+		editor.putBoolean(KEY_DEFAULTS_INITIALIZED_V5, true);
+		editor.putBoolean(KEY_DEFAULTS_INITIALIZED_V6, true);
 		editor.commit();
 		return true;
 	}

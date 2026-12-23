@@ -40,4 +40,13 @@ public class ActivityHyperWnnSettingPreferenceKeyboardQwerty extends PreferenceF
 	public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
 		setPreferencesFromResource(R.xml.hyperwnn_pref_ja_keyboard_qwerty, rootKey);
 	}
+
+	@Override
+	public void onPause() {
+		super.onPause();
+		final ActivityHyperWnnSetting activity = ActivityHyperWnnSetting.getInstance();
+		if (activity != null && activity.getFragment() != null) {
+			activity.getFragment().saveAndReloadPreferences();
+		}
+	}
 }

@@ -22,6 +22,15 @@
 	</Preference>
 
 	<Preference
+		app:key="pref_sub_appearance_candidates_soft"
+		app:title="@string/pref_group_candidate_bar_soft"
+		app:summary="@string/pref_group_candidate_bar_soft_summary"
+		app:fragment="com.hyperwnn.input.FragmentSettingXmlScreen"
+		>
+		<extra android:name="xml_name" android:value="pref_ja_appearance_candidates_soft" />
+	</Preference>
+
+	<Preference
 		app:key="pref_sub_appearance_keyboard"
 		app:title="@string/pref_group_keyboard_view"
 		app:summary="@string/pref_group_keyboard_view_summary"

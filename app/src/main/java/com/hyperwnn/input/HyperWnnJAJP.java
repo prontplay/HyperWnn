@@ -757,6 +757,7 @@ public class HyperWnnJAJP extends HyperWnn {
 		if (mInputViewManager != null) {
 			final DefaultSoftKeyboard inputManager = ((DefaultSoftKeyboard) mInputViewManager);
 			inputManager.dismissMyPopupInputImeMode();
+			inputManager.dismissSymbolPicker();
 		}
 		
 		final SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(this);
@@ -855,6 +856,7 @@ public class HyperWnnJAJP extends HyperWnn {
 
 		final DefaultSoftKeyboard inputManager = ((DefaultSoftKeyboard) mInputViewManager);
 		inputManager.dismissMyPopupInputImeMode();
+		inputManager.dismissSymbolPicker();
 
 		mComposingText.clear();
 		mInputViewManager.onUpdateState(this);
@@ -1189,17 +1191,18 @@ public class HyperWnnJAJP extends HyperWnn {
 			case KeyEvent.KEYCODE_DPAD_LEFT:
 			case KeyEvent.KEYCODE_DPAD_RIGHT:
 				if (isCandidatesViewShown()) {
-					if (mCandidatesViewManager.getIndicateCandidateView() > 0) {
-						if (mUseLeftRightKeyCandidateSelection) {
-							cci = false;
-						}
+					if (mCandidatesViewManager.getViewType() == CandidatesViewManager.VIEW_TYPE_FULL
+							|| (mCandidatesViewManager.getIndicateCandidateView() > 0 && mUseLeftRightKeyCandidateSelection)) {
+						cci = false;
 					}
 				}
 				break;
 			case KeyEvent.KEYCODE_DPAD_CENTER:
 			case KeyEvent.KEYCODE_ENTER:
+			case KeyEvent.KEYCODE_NUMPAD_ENTER:
 				if (isCandidatesViewShown()) {
-					if (mEngineState.isSymbolList() || mEngineState.isDocomoSymbolList()) {
+					if (mCandidatesViewManager.getViewType() == CandidatesViewManager.VIEW_TYPE_FULL
+							|| mEngineState.isSymbolList() || mEngineState.isDocomoSymbolList()) {
 						cci = false;
 					}
 				}
@@ -1248,17 +1251,18 @@ public class HyperWnnJAJP extends HyperWnn {
 			case KeyEvent.KEYCODE_DPAD_LEFT:
 			case KeyEvent.KEYCODE_DPAD_RIGHT:
 				if (isCandidatesViewShown()) {
-					if (mCandidatesViewManager.getIndicateCandidateView() > 0) {
-						if (mUseLeftRightKeyCandidateSelection) {
-							ues = false;
-						}
+					if (mCandidatesViewManager.getViewType() == CandidatesViewManager.VIEW_TYPE_FULL
+							|| (mCandidatesViewManager.getIndicateCandidateView() > 0 && mUseLeftRightKeyCandidateSelection)) {
+						ues = false;
 					}
 				}
 				break;
 			case KeyEvent.KEYCODE_DPAD_CENTER:
 			case KeyEvent.KEYCODE_ENTER:
+			case KeyEvent.KEYCODE_NUMPAD_ENTER:
 				if (isCandidatesViewShown()) {
-					if (mEngineState.isSymbolList() || mEngineState.isDocomoSymbolList() || mEngineState.isUserSymbol()) {
+					if (mCandidatesViewManager.getViewType() == CandidatesViewManager.VIEW_TYPE_FULL
+							|| mEngineState.isSymbolList() || mEngineState.isDocomoSymbolList() || mEngineState.isUserSymbol()) {
 						ues = false;
 					}
 				}
@@ -1581,12 +1585,21 @@ public class HyperWnnJAJP extends HyperWnn {
 					case KeyEvent.KEYCODE_DPAD_LEFT:
 					case KeyEvent.KEYCODE_DPAD_RIGHT:
 						if (mInputConnection != null) {
-							if (!mEngineState.isConvertState() && keyEvent.isShiftPressed()) {
-								mHardAlt = 0;
-								mHardShift = 0;
-								mHardCtrl = 0;
-								updateMetaKeyStateDisplay();
-								mInputConnection.sendKeyEvent(keyEvent);
+							final boolean callShift = mCustomHardKeyHook.isShiftActive();
+							if (!mEngineState.isConvertState() && (keyEvent.isShiftPressed() || callShift)) {
+								if (mComposingText.size(ComposingText.LAYER0) > 0) {
+									commitAllText();
+								}
+								if (!callShift) {
+									mHardAlt = 0;
+									mHardShift = 0;
+									mHardCtrl = 0;
+									updateMetaKeyStateDisplay();
+								}
+								final KeyEvent shiftedDown = withVirtualShiftMeta(keyEvent);
+								final KeyEvent shiftedUp = KeyEvent.changeAction(shiftedDown, KeyEvent.ACTION_UP);
+								mInputConnection.sendKeyEvent(shiftedDown);
+								mInputConnection.sendKeyEvent(shiftedUp);
 								return true;
 							}
 						}
@@ -3554,6 +3567,62 @@ public class HyperWnnJAJP extends HyperWnn {
 			return true;
 		}
 
+		/* Hardware D-pad / Enter / Back navigation while expanded full candidate view is open */
+		if (mCandidatesViewManager != null
+				&& mCandidatesViewManager.getViewType() == CandidatesViewManager.VIEW_TYPE_FULL
+				&& isCandidatesViewShown()) {
+			switch (key) {
+				case KeyEvent.KEYCODE_DPAD_LEFT: {
+					final WnnWord s = mCandidatesViewManager.getLeftWnnWordCandidate();
+					applyFullViewCandidateFocus(s);
+					return true;
+				}
+				case KeyEvent.KEYCODE_DPAD_RIGHT: {
+					final WnnWord s = mCandidatesViewManager.getRightWnnWordCandidate();
+					applyFullViewCandidateFocus(s);
+					return true;
+				}
+				case KeyEvent.KEYCODE_DPAD_UP: {
+					final WnnWord s = mCandidatesViewManager.getUpWnnWordCandidate();
+					applyFullViewCandidateFocus(s);
+					return true;
+				}
+				case KeyEvent.KEYCODE_DPAD_DOWN: {
+					final WnnWord s = mCandidatesViewManager.getDownWnnWordCandidate();
+					applyFullViewCandidateFocus(s);
+					return true;
+				}
+				case KeyEvent.KEYCODE_SPACE: {
+					final WnnWord s = inputWithShift(ev)
+							? mCandidatesViewManager.getPrevWnnWordCandidate()
+							: mCandidatesViewManager.getNextWnnWordCandidate();
+					applyFullViewCandidateFocus(s);
+					return true;
+				}
+				case KeyEvent.KEYCODE_DPAD_CENTER:
+				case KeyEvent.KEYCODE_ENTER:
+				case KeyEvent.KEYCODE_NUMPAD_ENTER: {
+					final WnnWord s = (mCandidatesViewManager.getIndicateCandidateView() > 0)
+							? mCandidatesViewManager.getNowWnnWordCandidate()
+							: mCandidatesViewManager.getFirstWnnWordCandidate();
+					if (s != null) {
+						mStatus &= ~STATUS_CANDIDATE_FULL;
+						mCandidatesViewManager.setViewType(CandidatesViewManager.VIEW_TYPE_NORMAL);
+						onEvent(new HyperWnnEvent(HyperWnnEvent.SELECT_CANDIDATE, s));
+						return true;
+					}
+					break;
+				}
+				case KeyEvent.KEYCODE_BACK:
+				case 111: // KeyEvent.KEYCODE_ESCAPE
+					mStatus &= ~STATUS_CANDIDATE_FULL;
+					mCandidatesViewManager.setViewType(CandidatesViewManager.VIEW_TYPE_NORMAL);
+					return true;
+				default:
+					break;
+			}
+		}
+
 		/* Functional key */
 		if (mComposingText.size(ComposingText.LAYER1) > 0) {
 			switch (key) {
@@ -3935,8 +4004,18 @@ public class HyperWnnJAJP extends HyperWnn {
 	private boolean inputWithShift(final KeyEvent ev) {
 		final DefaultSoftKeyboard inputManager = ((DefaultSoftKeyboard) mInputViewManager);
 		final MyKeyboardView v = (MyKeyboardView)(inputManager.getKeyboardView());
-		final boolean softShift = v.isShifted();
-		return (ev.isShiftPressed() || softShift);
+		final boolean softShift = (v != null && v.isShifted());
+		return (ev.isShiftPressed() || softShift || (mHardShift > 0) || mCustomHardKeyHook.isShiftActive());
+	}
+
+	private void applyFullViewCandidateFocus(final WnnWord s) {
+		if (s == null) {
+			return;
+		}
+		mCandidatesViewManager.setIndicateCandidateView();
+		if (mComposingText != null && mComposingText.size(ComposingText.LAYER2) > 0) {
+			processChangeWnnWordCandidate(s);
+		}
 	}
 
 	private void processChangeWnnWordCandidate(final WnnWord s) {
@@ -3946,6 +4025,10 @@ public class HyperWnnJAJP extends HyperWnn {
 			mComposingText.setCursor(ComposingText.LAYER2, 0);
 			final StrSegment[] ss = new StrSegment[1];
 			StrSegment old = mComposingText.getStrSegment(ComposingText.LAYER2, 0);
+			if (old == null) {
+				mCandidatesViewManager.setIndicateCandidateView();
+				return;
+			}
 			ss[0] = new StrSegment(s.candidate, old.from, old.to);
 			mComposingText.replaceStrSegment(ComposingText.LAYER2, ss);
 			updateViewStatus(ComposingText.LAYER2, false, true, true);
@@ -4667,6 +4750,52 @@ public class HyperWnnJAJP extends HyperWnn {
 
 			case ENGINE_MODE_SYMBOL:
 				if (mEnableSymbolList && !mDirectInputMode) {
+					if (mInputViewManager instanceof DefaultSoftKeyboard) {
+						final DefaultSoftKeyboard inputManager = (DefaultSoftKeyboard) mInputViewManager;
+						if (inputManager.isSymbolPickerShowing()) {
+							inputManager.dismissSymbolPicker();
+							mDocomoEmojiCount = 0;
+							resetPrediction();
+							return;
+						}
+						if (mComposingText.size(ComposingText.LAYER0) > 0) {
+							commitAllText();
+						}
+						if (mCandidatesViewManager != null) {
+							mCandidatesViewManager.clearCandidates();
+						}
+						final boolean halfWidthSymbols = inputManager.isHalfWidthKeyMode();
+						final java.util.List<String> extraSymbols = (mConverterSymbolEngineBack != null)
+								? (halfWidthSymbols
+										? mConverterSymbolEngineBack.getHalfSymbolsForPicker()
+										: mConverterSymbolEngineBack.getFullSymbolsForPicker())
+								: null;
+						final java.util.List<String> extraKaomoji = (mConverterSymbolEngineBack != null)
+								? mConverterSymbolEngineBack.getKaomojiForPicker() : null;
+						final boolean shown = inputManager.showSymbolPicker(
+								extraSymbols,
+								extraKaomoji,
+								halfWidthSymbols,
+								new SymbolPickerView.Listener() {
+									@Override
+									public void onSymbolSelected(final String symbol, final boolean keepOpen) {
+										commitSymbolFromPicker(symbol);
+										if (!keepOpen) {
+											inputManager.dismissSymbolPicker();
+										}
+									}
+
+									@Override
+									public void onCloseRequested() {
+										inputManager.dismissSymbolPicker();
+									}
+								});
+						if (shown) {
+							mDocomoEmojiCount = 0;
+							resetPrediction();
+							return;
+						}
+					}
 					state.temporaryMode = EngineState.TEMPORARY_DICTIONARY_MODE_SYMBOL;
 					updateEngineState(state);
 					updateViewStatusForPrediction(true, true, true);
@@ -4992,12 +5121,14 @@ public class HyperWnnJAJP extends HyperWnn {
 			}
 
 			String str = table[0];
-			/* shift on */
-			if (mAutoCaps
-					&& isEnglishPrediction()
-					&& (getShiftKeyState(getCurrentInputEditorInfo()) == 1)) {
-
-				final char top = table[0].charAt(0);
+			/* shift on (CALL long-press Shift, hard Shift, or auto-caps) */
+			final boolean shiftOn = mCustomHardKeyHook.isShiftActive()
+					|| (mHardShift > 0)
+					|| (mAutoCaps
+							&& isEnglishPrediction()
+							&& (getShiftKeyState(getCurrentInputEditorInfo()) == 1));
+			if (shiftOn && str.length() == 1) {
+				final char top = str.charAt(0);
 				if (Character.isLowerCase(top)) {
 					str = Character.toString(Character.toUpperCase(top));
 				}
@@ -5258,6 +5389,11 @@ public class HyperWnnJAJP extends HyperWnn {
 			mode = DefaultSoftKeyboard.HARD_KEYMODE_SHIFT_OFF_ALT_OFF;
 		}
 		((DefaultSoftKeyboard) mInputViewManager).updateIndicator(mode);
+	}
+
+	@Override
+	public boolean isShiftIndicatorActive() {
+		return super.isShiftIndicatorActive() || (mHardShift != 0);
 	}
 
 	/**
@@ -5537,7 +5673,7 @@ public class HyperWnnJAJP extends HyperWnn {
 
 		if((key == KeyEvent.KEYCODE_SHIFT_LEFT) || (key == KeyEvent.KEYCODE_SHIFT_RIGHT)){
 			send = true;
-			if(!mShiftPressing){
+			if(!mShiftPressing || !mCustomHardKeyHook.isShiftActive()){
 				mHardShift = 0;
 				mShiftPressing = true;
 			}
@@ -5546,7 +5682,7 @@ public class HyperWnnJAJP extends HyperWnn {
 				mInputConnection.clearMetaKeyStates(KeyEvent.META_SHIFT_ON|KeyEvent.META_SHIFT_LEFT_ON|KeyEvent.META_SHIFT_RIGHT_ON);
 			}
 		} else {
-			if (ev.isShiftPressed()) {
+			if (ev.isShiftPressed() && !mCustomHardKeyHook.isShiftActive()) {
 				mHardShift = 0;
 				updateMetaKeyStateDisplay();
 			}
@@ -5803,6 +5939,17 @@ public class HyperWnnJAJP extends HyperWnn {
 			return true;
 		}
 		return false;
+	}
+
+	private void commitSymbolFromPicker(final String symbol) {
+		if (symbol == null || symbol.isEmpty()) {
+			return;
+		}
+		if (mInputConnection != null) {
+			mInputConnection.commitText(symbol, 1);
+		}
+		mDocomoEmojiCount = 0;
+		resetPrediction();
 	}
 
 	private int mLastInputMode = 0;

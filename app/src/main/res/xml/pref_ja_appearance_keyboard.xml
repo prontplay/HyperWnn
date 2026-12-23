@@ -11,18 +11,4 @@
 		app:defaultValue="2"
 		app:useSimpleSummaryProvider="true"
 		/>
-	<ListPreference
-		app:key="hidden_softkeyboard4"
-		app:title="@string/preference_hyperwnn_hidden_softkeyboard"
-		app:entries="@array/hidden_softkeyboard_entries"
-		app:entryValues="@array/hidden_softkeyboard_values"
-		app:defaultValue="3"
-		app:useSimpleSummaryProvider="true"
-		/>
-	<SwitchPreferenceCompat
-		app:key="different_pl"
-		app:title="@string/preference_hyperwnn_different_pl_title"
-		app:summary="@string/preference_hyperwnn_different_pl_summary"
-		app:defaultValue="true"
-		/>
 </PreferenceScreen>

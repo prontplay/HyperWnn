@@ -120,7 +120,9 @@
     <string name="preference_hyperwnn_different_pl_summary">設定画面を縦画面で開くと縦用、横画面で開くと横用の設定ができます</string>
     <string name="preference_hyperwnn_category_onhardkey">ハードキー接続時のみの設定</string>
     <string name="preference_hyperwnn_change_onhardkey_title">ハードキー接続時のみ設定を変更する</string>
-    <string name="preference_hyperwnn_change_onhardkey_summary">以下の設定は、ハードキー接続時のみ有効となります</string>
+    <string name="preference_hyperwnn_change_onhardkey_summary">スライド式キーボードを開いた時や外付けキー接続時のみ下の設定に切替え、閉じている時は通常のキーボード設定を使います</string>
+    <string name="preference_hyperwnn_minimize_onhardkey_title">ハードキー接続時はミニキー表示にする</string>
+    <string name="preference_hyperwnn_minimize_onhardkey_summary">物理キーボード展開時にソフトキーボードを省スペースのミニキーバーへ自動で切替えます</string>
     <string name="preference_hyperwnn_change_kana_12key">かな文字を12キーで入力する</string>
     <string name="preference_hyperwnn_change_kana_12key_summary_ja">かな文字を入力するときの初期配列を12キーにします</string>
     <string name="preference_hyperwnn_change_alphanum_12key">英字モードで12キーで入力する</string>
@@ -286,10 +288,10 @@
 
     <string name="preference_qwerty_kana_mode_title">QWERTYキー入力方式</string>
     <string name="preference_qwerty_kana_mode_summary">QWERTYキーでの文字入力方式を選びます</string>
-    <string name="preference_qwerty_kana_mode_0">ローマ字 (旧)</string>
+    <string name="preference_qwerty_kana_mode_0">ローマ字（標準・5段）</string>
     <string name="preference_qwerty_kana_mode_1">JISかな (旧)</string>
     <string name="preference_qwerty_kana_mode_2">五十音かな (旧)</string>
-    <string name="preference_qwerty_kana_mode_3">ローマ字（ミニ）</string>
+    <string name="preference_qwerty_kana_mode_3">ローマ字（ミニ・4段）</string>
     <string name="preference_qwerty_kana_mode_4">ローマ字 (default)</string>
     <string name="preference_qwerty_kana_mode_5">JISかな</string>
     <string name="preference_qwerty_kana_mode_6">五十音かな</string>
@@ -998,7 +1000,8 @@
 	<string name="pref_group_input_layout">入力方式・配列</string>
 	<string name="pref_group_sound_vibe">サウンド・バイブレーション</string>
 	<string name="pref_group_theme">テーマ</string>
-	<string name="pref_group_candidate_bar">候補バー表示</string>
+	<string name="pref_group_candidate_bar">候補バー表示（ハードウェアキー）</string>
+	<string name="pref_group_candidate_bar_soft">候補バー表示（ソフトウェアキーボード）</string>
 	<string name="pref_group_keyboard_view">キーボード表示</string>
 	<string name="pref_group_user_dict">ユーザー辞書・記号</string>
 	<string name="pref_group_learning_data">学習データ管理</string>
@@ -1023,20 +1026,21 @@
 	<string name="pref_group_toggle_12key_summary">自動カーソル移動と待機時間、つ/づ/っ変換、全角スペース</string>
 	<string name="pref_group_english_input_summary">英字予測、自動大文字、スペーススキップ、メールかな入力</string>
 	<string name="pref_group_input_layout_summary">入力方式、フリック設定、起動時・切替時の文字種</string>
-	<string name="pref_group_12key_detail_summary">12キーの表示・入力・サブテンキー詳細</string>
-	<string name="pref_group_qwerty_detail_summary">QWERTY配列・シフト・キーマップ詳細</string>
+	<string name="pref_group_12key_detail_summary">12キーのサブテンキー・Shift・ニコタッチ表示詳細</string>
+	<string name="pref_group_qwerty_detail_summary">QWERTY段数（標準5段／ミニ4段）、サブテンキー、Shift・キーマップ</string>
 	<string name="pref_group_onhardkey_detail_summary">ハードキーボード接続時の配列・文字種切替</string>
-	<string name="pref_group_sound_vibe_summary">キータッチ音、音量、バイブレーション、キープレビュー</string>
+	<string name="pref_group_sound_vibe_summary">キータッチ音、音量、バイブレーション</string>
 	<string name="pref_group_custom_hardkey_summary">物理キー長押し／短押し割り当て、長押し時間、左右キー移動</string>
-	<string name="pref_group_theme_summary">ライト／ダーク／システム切替、キーボードスキン</string>
-	<string name="pref_group_candidate_bar_summary">候補バーの高さ、文字サイズ、行数、全候補ボタン</string>
+	<string name="pref_group_theme_summary">ライト／ダーク／システム設定の切替</string>
+	<string name="pref_group_candidate_bar_summary">ハードウェアキー優先時の高さ、文字サイズ、行数、全候補ボタン</string>
+	<string name="pref_group_candidate_bar_soft_summary">ソフトキーボード表示時の高さ、文字サイズ、行数（最大2行）、全候補ボタン</string>
 	<string name="pref_group_keyboard_view_summary">キーボード高さ、ソフトキーボード非表示条件、縦横別設定</string>
 	<string name="pref_group_user_dict_summary">日本語・英語ユーザー辞書の編集、ユーザー記号</string>
 	<string name="pref_group_learning_data_summary">学習辞書の初期化</string>
 	<string name="pref_group_backup_summary">設定の保存・復元、ユーザー記号のエクスポート・インポート</string>
 	<string name="pref_group_about_summary">アプリバージョンとライセンス情報</string>
 	<string name="pref_group_advanced_keyboard_summary">文字種トグル対象やフリック対象の細かい設定</string>
-	<string name="pref_group_advanced_diagnostics_summary">絵文字形式、外部キー音、マッシュルーム、キーコードテスト</string>
+	<string name="pref_group_advanced_diagnostics_summary">外部キー音、マッシュルーム、全画面表示、キーコードテスト</string>
 
 	<!-- 追加カスタムハードキー割り当て -->
 	<string name="preference_custom_hardkey_menu_long_mode_menu_title">[メニュー] 長押し → 入力モード簡易メニュー</string>
@@ -1045,6 +1049,10 @@
 	<string name="preference_custom_hardkey_call_short_reverse_summary">キーボード表示中に物理 [発話] キー短押しでトグル文字を逆順に戻します（例：か→こ→け）</string>
 	<string name="preference_custom_hardkey_call_long_shift_title">[発話] 長押し → Shift</string>
 	<string name="preference_custom_hardkey_call_long_shift_summary">キーボード表示中に物理 [発話] キー長押しで Shift キーとして動作します</string>
+	<string name="preference_custom_hardkey_call_long_shift_latch_title">Shift長押しロック</string>
+	<string name="preference_custom_hardkey_call_long_shift_latch_summary">[発話] キーを長押しして他キーを操作せず離したとき、Shiftをロック状態に維持します（OFFにすると長押し中のみ有効）</string>
+	<string name="preference_setup_wizard_title">初期設定ウィザード</string>
+	<string name="preference_setup_wizard_summary">有効化・キーボード選択・文字種別レイアウトをステップ形式で再設定します</string>
 
 </resources>
 

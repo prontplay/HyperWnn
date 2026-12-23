@@ -4,6 +4,13 @@
 	xmlns:android="http://schemas.android.com/apk/res/android"
 	>
 	<Preference
+		app:key="launch_setup_wizard"
+		app:title="@string/preference_setup_wizard_title"
+		app:summary="@string/preference_setup_wizard_summary"
+		app:persistent="false"
+		/>
+
+	<Preference
 		app:key="pref_sub_other_backup"
 		app:title="@string/pref_group_backup"
 		app:summary="@string/pref_group_backup_summary"

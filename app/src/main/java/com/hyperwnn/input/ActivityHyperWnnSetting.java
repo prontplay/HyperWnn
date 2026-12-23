@@ -36,6 +36,7 @@ import net.gorry.mydocument.MyDocumentTreeSelector;
 public class ActivityHyperWnnSetting extends AppCompatActivity implements PreferenceFragmentCompat.OnPreferenceStartFragmentCallback {
 
 	private static final String ROOT_FRAGMENT_TAG = "root_setting_fragment";
+	public static final String EXTRA_SKIP_SETUP_WIZARD = "skip_setup_wizard";
 
 	public static ActivityHyperWnnSetting me;
 	public static ActivityHyperWnnSetting getInstance() {
@@ -51,6 +52,18 @@ public class ActivityHyperWnnSetting extends AppCompatActivity implements Prefer
 		DefaultPreferencesInitializer.ensureDefaultsInitialized(this);
 		ThemeHelper.applyActivityThemeMode(this);
 		super.onCreate(savedInstanceState);
+
+		if (savedInstanceState == null && !getIntent().getBooleanExtra(EXTRA_SKIP_SETUP_WIZARD, false)) {
+			final SharedPreferences pref = androidx.preference.PreferenceManager.getDefaultSharedPreferences(this);
+			if (!pref.getBoolean(SetupWizardConfig.PREF_SETUP_COMPLETED, false)) {
+				final android.content.Intent wizardIntent = new android.content.Intent(this, SetupWizardActivity.class);
+				wizardIntent.putExtra(SetupWizardActivity.EXTRA_OPEN_SETTINGS_ON_FINISH, true);
+				startActivity(wizardIntent);
+				finish();
+				return;
+			}
+		}
+
 		me = this;
 
 		mMyDocumentTreeSelector = new MyDocumentTreeSelector(this);

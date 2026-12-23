@@ -79,6 +79,13 @@
 			</intent-filter>
 		</activity>
 		<activity
+			android:name=".SetupWizardActivity"
+			android:label="@string/preference_setup_wizard_title"
+			android:theme="@style/Theme.HyperWnn.DayNight.NoActionBar"
+			android:configChanges="orientation|keyboardHidden|screenSize"
+			android:exported="false"
+			/>
+		<activity
 			android:name="HyperWnnMain"
 			android:label="@string/hyperwnn_title"
 			android:theme="@style/Theme.HyperWnn.DayNight.NoActionBar"

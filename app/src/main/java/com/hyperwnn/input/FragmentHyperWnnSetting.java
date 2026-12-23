@@ -29,12 +29,12 @@ import android.widget.Toast;
 import androidx.annotation.Nullable;
 
 import androidx.fragment.app.DialogFragment;
-import androidx.preference.CheckBoxPreference;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceManager;
 import androidx.preference.PreferenceScreen;
+import androidx.preference.TwoStatePreference;
 
 import java.util.List;
 
@@ -51,8 +51,8 @@ public class FragmentHyperWnnSetting extends PreferenceFragmentCompat {
 
 	SharedPreferences mPref;
 	PreferenceScreen mpsHyperWnnMenu;
-	CheckBoxPreference mcpDifferentPl;
-	CheckBoxPreference mcpChangeHardkey;
+	TwoStatePreference mcpDifferentPl;
+	TwoStatePreference mcpChangeHardkey;
 	ListPreference mlNicoFlickMode;
 	ListPreference mlInputMode12key;
 
@@ -140,7 +140,8 @@ public class FragmentHyperWnnSetting extends PreferenceFragmentCompat {
 		mIsLandscape = (orientation == Configuration.ORIENTATION_LANDSCAPE);
 
 		mPref = PreferenceManager.getDefaultSharedPreferences(me);
-		mDifferent_pl = mPref.getBoolean("different_pl", true);
+		// Portrait & landscape settings are unified (different_pl = false) so user edits apply consistently.
+		mDifferent_pl = false;
 
 		copyInPreferences(mIsLandscape, mPref);
 
@@ -161,13 +162,9 @@ public class FragmentHyperWnnSetting extends PreferenceFragmentCompat {
 
 		mpsHyperWnnMenu = (PreferenceScreen)findPreference("hyperwnn_menu");
 		if (mpsHyperWnnMenu != null) {
-			if (mDifferent_pl) {
-				mpsHyperWnnMenu.setSummary(getString(mIsLandscape ? R.string.preference_hyperwnn_menu_summary_ja_landscape : R.string.preference_hyperwnn_menu_summary_ja_portrait));
-			} else {
-				mpsHyperWnnMenu.setSummary("");
-			}
+			mpsHyperWnnMenu.setSummary("");
 		}
-		mcpDifferentPl = (CheckBoxPreference)findPreference("different_pl");
+		mcpDifferentPl = findPreference("different_pl");
 		if (mcpDifferentPl != null) {
 			mcpDifferentPl.setOnPreferenceChangeListener(onPreferenceChangeListener);
 		}
@@ -252,53 +249,61 @@ public class FragmentHyperWnnSetting extends PreferenceFragmentCompat {
 	public void onCreatePreferences_Keyboard_OnHardKey(PreferenceScreen prefScreen) {
 		// onhardkey
 		// 自前でprefScreenを取ったり、FragmentからのfindPreference()だと失敗する
-		mcpChangeHardkey =(CheckBoxPreference)prefScreen.findPreference("change_onhardkey");
-		setPreferenceEnabled_onhardkey(prefScreen);
-		mcpChangeHardkey.setOnPreferenceChangeListener(onPreferenceChangeListener);
+		mcpChangeHardkey = prefScreen.findPreference("change_onhardkey");
+		if (mcpChangeHardkey != null) {
+			setPreferenceEnabled_onhardkey(prefScreen);
+			mcpChangeHardkey.setOnPreferenceChangeListener(onPreferenceChangeListener);
+		}
 	}
 
 
 	private void setPreferenceEnabled_onhardkey(PreferenceScreen prefScreen) {
-		Preference p;
-		boolean sw;
-
-		sw = mcpChangeHardkey.isChecked();
-		
-		p = prefScreen.findPreference("change_kana_12key_onhardkey");
-		p.setEnabled(sw);
-		p = prefScreen.findPreference("change_noalpha_qwerty_onhardkey");
-		p.setEnabled(sw);
-		p = prefScreen.findPreference("change_alphanum_12key_onhardkey");
-		p.setEnabled(sw);
-		p = prefScreen.findPreference("change_nonumber_qwerty_onhardkey");
-		p.setEnabled(sw);
-		p = prefScreen.findPreference("change_num_12key_onhardkey");
-		p.setEnabled(sw);
-		p = prefScreen.findPreference("input_mode_start_onhardkey");
-		p.setEnabled(sw);
-		p = prefScreen.findPreference("input_mode_next_onhardkey");
-		p.setEnabled(sw);
+		if (prefScreen == null || mcpChangeHardkey == null) {
+			return;
+		}
+		final boolean sw = mcpChangeHardkey.isChecked();
+		final String[] keys = {
+			SetupWizardConfig.PREF_MINIMIZE_ONHARDKEY,
+			"change_kana_12key_onhardkey",
+			"change_noalpha_qwerty_onhardkey",
+			"change_alphanum_12key_onhardkey",
+			"change_nonumber_qwerty_onhardkey",
+			"change_num_12key_onhardkey",
+			"input_mode_start_onhardkey",
+			"input_mode_next_onhardkey"
+		};
+		for (final String key : keys) {
+			final Preference p = prefScreen.findPreference(key);
+			if (p != null) {
+				p.setEnabled(sw);
+			}
+		}
 	}
 
 	public Preference.OnPreferenceChangeListener onPreferenceChangeListener = new Preference.OnPreferenceChangeListener() {
 		@Override
 		public boolean onPreferenceChange(final Preference p, final Object value) {
 			if (p == mcpDifferentPl) {
-				mDifferent_pl = (Boolean)value;
-				if (mDifferent_pl) {
-					mpsHyperWnnMenu.setSummary(getString(mIsLandscape ? R.string.preference_hyperwnn_menu_summary_ja_landscape : R.string.preference_hyperwnn_menu_summary_ja_portrait));
-				} else {
+				mDifferent_pl = false;
+				if (mpsHyperWnnMenu != null) {
 					mpsHyperWnnMenu.setSummary("");
 				}
 			}
 			else if (p == mcpChangeHardkey) {
-				mcpChangeHardkey.setChecked((Boolean)value);
+				final boolean enabled = Boolean.TRUE.equals(value);
+				mcpChangeHardkey.setChecked(enabled);
+				if (mPref != null) {
+					mPref.edit()
+							.putBoolean("change_onhardkey", enabled)
+							.putBoolean(SetupWizardConfig.PREF_CHANGE_ONHARDKEY_USER_CONFIGURED, true)
+							.apply();
+				}
 				PreferenceScreen prefScreen = (PreferenceScreen) p.getParent();
 				setPreferenceEnabled_onhardkey(prefScreen);
 			}
 			else if (p == mlNicoFlickMode) {
 				ListPreference lp = mlInputMode12key;
-				String v = lp.getValue();
+				String v = (lp != null) ? lp.getValue() : "";
 				if (HyperWnn.INPUTMODE_2TOUCH.equals(v)) {
 					ListPreference lp2 = mlNicoFlickMode; 
 					String v2 = (String)value;
@@ -379,15 +384,12 @@ public class FragmentHyperWnnSetting extends PreferenceFragmentCompat {
 			}
 			mPref = PreferenceManager.getDefaultSharedPreferences(me);
 		}
-		mDifferent_pl = mPref.getBoolean("different_pl", true);
-		if (mDifferent_pl) {
-			copyOutPreferences(mIsLandscape, mPref);
-		} else {
-			copyOutPreferences(true, mPref);
-			copyOutPreferences(false, mPref);
-		}
+		mDifferent_pl = false;
+		copyOutPreferences(true, mPref);
+		copyOutPreferences(false, mPref);
 
 		final SharedPreferences.Editor editor = mPref.edit();
+		editor.putBoolean("different_pl", false);
 		editor.putBoolean("request_reboot", false);
 		editor.commit();
 
@@ -491,6 +493,12 @@ public class FragmentHyperWnnSetting extends PreferenceFragmentCompat {
 		copyInPreferenceString(sw, pref, editor, "shiftkey_style");
 		copyInPreferenceBoolean(sw, pref, editor, "show_candidate_fulllist_button");
 		copyInPreferenceBoolean(sw, pref, editor, "shrink_candidate_lines");
+		copyInPreferenceString(sw, pref, editor, "soft_candidate_font_size");
+		copyInPreferenceString(sw, pref, editor, "soft_candidateview_height_mode2");
+		copyInPreferenceString(sw, pref, editor, "soft_nico_candidate_lines");
+		copyInPreferenceBoolean(sw, pref, editor, "soft_nico_candidate_vertical");
+		copyInPreferenceBoolean(sw, pref, editor, "soft_show_candidate_fulllist_button");
+		copyInPreferenceBoolean(sw, pref, editor, "soft_shrink_candidate_lines");
 		copyInPreferenceBoolean(sw, pref, editor, "space_below_keyboard");
 		copyInPreferenceString(sw, pref, editor, "subten_12key_mode2");
 		copyInPreferenceString(sw, pref, editor, "subten_qwerty_mode");
@@ -556,6 +564,12 @@ public class FragmentHyperWnnSetting extends PreferenceFragmentCompat {
 		copyOutPreferenceString(sw, pref, editor, "shiftkey_style");
 		copyOutPreferenceBoolean(sw, pref, editor, "show_candidate_fulllist_button");
 		copyOutPreferenceBoolean(sw, pref, editor, "shrink_candidate_lines");
+		copyOutPreferenceString(sw, pref, editor, "soft_candidate_font_size");
+		copyOutPreferenceString(sw, pref, editor, "soft_candidateview_height_mode2");
+		copyOutPreferenceString(sw, pref, editor, "soft_nico_candidate_lines");
+		copyOutPreferenceBoolean(sw, pref, editor, "soft_nico_candidate_vertical");
+		copyOutPreferenceBoolean(sw, pref, editor, "soft_show_candidate_fulllist_button");
+		copyOutPreferenceBoolean(sw, pref, editor, "soft_shrink_candidate_lines");
 		copyOutPreferenceBoolean(sw, pref, editor, "space_below_keyboard");
 		copyOutPreferenceString(sw, pref, editor, "subten_12key_mode2");
 		copyOutPreferenceString(sw, pref, editor, "subten_qwerty_mode");

@@ -41,6 +41,18 @@ public class ActivityHyperWnnSettingPreferenceKeyboardOnHardKey extends Preferen
 	public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
 		setPreferencesFromResource(R.xml.hyperwnn_pref_ja_keyboard_onhardkey, rootKey);
 		PreferenceScreen prefScreen = getPreferenceScreen();
-		ActivityHyperWnnSetting.getInstance().getFragment().onCreatePreferences_Keyboard_OnHardKey(prefScreen);
+		ActivityHyperWnnSetting activity = ActivityHyperWnnSetting.getInstance();
+		if (activity != null && activity.getFragment() != null) {
+			activity.getFragment().onCreatePreferences_Keyboard_OnHardKey(prefScreen);
+		}
+	}
+
+	@Override
+	public void onPause() {
+		super.onPause();
+		ActivityHyperWnnSetting activity = ActivityHyperWnnSetting.getInstance();
+		if (activity != null && activity.getFragment() != null) {
+			activity.getFragment().saveAndReloadPreferences();
+		}
 	}
 }

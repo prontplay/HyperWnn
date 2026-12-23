@@ -574,6 +574,71 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 		return ret;
 	}
 	
+	protected SymbolPickerView mSymbolPickerView;
+	private int mKeyboardViewPrevVisibility = View.VISIBLE;
+
+	public boolean isSymbolPickerShowing() {
+		return mSymbolPickerView != null && mSymbolPickerView.getVisibility() == View.VISIBLE;
+	}
+
+	public boolean isHalfWidthKeyMode() {
+		switch (mCurrentKeyMode) {
+			case KEYMODE_JA_HALF_ALPHABET:
+			case KEYMODE_JA_HALF_NUMBER:
+			case KEYMODE_JA_HALF_KATAKANA:
+			case KEYMODE_JA_HALF_PHONE:
+			case KEYMODE_JA_HALF_NICO_KATAKANA:
+				return true;
+			default:
+				return false;
+		}
+	}
+
+	public boolean showSymbolPicker(
+			final List<String> extraSymbols,
+			final List<String> extraKaomoji,
+			final SymbolPickerView.Listener listener) {
+		return showSymbolPicker(extraSymbols, extraKaomoji, isHalfWidthKeyMode(), listener);
+	}
+
+	public boolean showSymbolPicker(
+			final List<String> extraSymbols,
+			final List<String> extraKaomoji,
+			final boolean halfWidthSymbols,
+			final SymbolPickerView.Listener listener) {
+		dismissMyPopupInputImeMode();
+		if (mSymbolPickerView == null) {
+			return false;
+		}
+		mSymbolPickerView.setExtraItems(extraSymbols, extraKaomoji);
+		mSymbolPickerView.setListener(listener);
+		mSymbolPickerView.openPicker(halfWidthSymbols);
+		if (mKeyboardView != null && mSymbolPickerView.getVisibility() != View.VISIBLE) {
+			mKeyboardViewPrevVisibility = mKeyboardView.getVisibility();
+			mKeyboardView.setVisibility(View.GONE);
+		}
+		mSymbolPickerView.setVisibility(View.VISIBLE);
+		return true;
+	}
+
+	public boolean dismissSymbolPicker() {
+		if (mSymbolPickerView != null && mSymbolPickerView.getVisibility() == View.VISIBLE) {
+			mSymbolPickerView.setVisibility(View.GONE);
+			if (mKeyboardView != null) {
+				mKeyboardView.setVisibility(mKeyboardViewPrevVisibility);
+			}
+			return true;
+		}
+		return false;
+	}
+
+	public boolean onKeyDownSymbolPicker(final int keyCode) {
+		if (isSymbolPickerShowing()) {
+			return mSymbolPickerView.handleKeyDown(keyCode);
+		}
+		return false;
+	}
+
 	public boolean isMyPopupInputImeModeShowing() {
 		return mMyPopupInputImeMode != null && mMyPopupInputImeMode.isShowing();
 	}
@@ -598,6 +663,7 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 
 	public void invokeMyPopupInputImeMode() {
 		if (Build.VERSION.SDK_INT >= 11) {
+			dismissSymbolPicker();
 			dismissMyPopupInputImeMode();
 			View v = mKeyboardView;
 			if ((v == null || v.getWindowToken() == null) && mWnn != null && mWnn.getWindow() != null
@@ -996,20 +1062,8 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 			if (mInputViewHeightIndex != i) {
 				return true;
 			}
-			i = Integer.valueOf(mWnn.getOrientPrefString(pref, "qwerty_kana_mode3", "0"));
+			i = normalizeQwertyKanaMode(Integer.valueOf(mWnn.getOrientPrefString(pref, "qwerty_kana_mode3", "0")));
 			if (mQwertyKanaMode != i) {
-				return true;
-			}
-			b = mWnn.getOrientPrefBoolean(pref, "qwerty_matrix_mode", false);
-			if (mQwertySwapShiftAlt != b) {
-				return true;
-			}
-			b = mWnn.getOrientPrefBoolean(pref, "qwerty_swap_minienter", false);
-			if (mQwertySwapMiniEnter != b) {
-				return true;
-			}
-			b = mWnn.getOrientPrefBoolean(pref, "qwerty_swap_shift_alt", true);
-			if (mQwertyMatrixMode != b) {
 				return true;
 			}
 			b = pref.getBoolean("tsu_du_ltu", false);
@@ -1032,10 +1086,6 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 			if (mEnglishPredict12Key != b) {
 				return true;
 			}
-			b = mWnn.getOrientPrefBoolean(pref, "space_below_keyboard", false);
-			if (mSpaceBelowKeyboard != b) {
-				return true;
-			}
 			i = Integer.valueOf(mWnn.getOrientPrefString(pref, "shiftkey_style", "0"));
 			if (mShiftKeyStyle != i) {
 				return true;
@@ -1050,6 +1100,10 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 			}
 			boolean h = pref.getBoolean("change_onhardkey", false);
 			if (mChangeOnHardKey != h) {
+				return true;
+			}
+			b = pref.getBoolean(SetupWizardConfig.PREF_MINIMIZE_ONHARDKEY, true);
+			if (mMinimizeOnHardKey != b) {
 				return true;
 			}
 			String onhardkey = ((h&&isEnabledHardKeyboard()) ? "_onhardkey" : "");
@@ -1085,22 +1139,82 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 			if (mInputModeNext != i) {
 				return true;
 			}
+			if (!mSetupKbdKana.equals(pref.getString(SetupWizardConfig.PREF_KBD_KANA, ""))
+					|| !mSetupKbdAlpha.equals(pref.getString(SetupWizardConfig.PREF_KBD_ALPHA, ""))
+					|| !mSetupKbdNum.equals(pref.getString(SetupWizardConfig.PREF_KBD_NUM, ""))) {
+				return true;
+			}
 
 		return false;
 	}
 
+	protected String mSetupKbdKana = "";
+	protected String mSetupKbdAlpha = "";
+	protected String mSetupKbdNum = "";
+	protected boolean mMinimizeOnHardKey = true;
+
+	/**
+	 * Returns {@code true} when the user enabled slide-out/external hardware-keyboard override
+	 * ({@code change_onhardkey}) AND a hardware keyboard is currently open/connected.
+	 */
+	protected boolean isHardKeyOverrideActive() {
+		return mChangeOnHardKey && isEnabledHardKeyboard();
+	}
+
+	/**
+	 * Returns {@code true} when QWERTY layouts should be minimized to the compact mini-bar
+	 * (e.g., when a slide-out QWERTY keyboard is opened with hardware-keyboard override enabled).
+	 */
+	protected boolean shouldMinimizeQwertyByHardKey() {
+		return isMinimizeSoftKeyboardByHardKeyboard() || (isHardKeyOverrideActive() && mMinimizeOnHardKey);
+	}
+
+	/**
+	 * Resolves whether a 12-key character group (kana / alphabet / number) should use the compact
+	 * mini-key bar or the full software 10-key keyboard.
+	 * When slide-out/external hardware-keyboard override is active, follows {@link #mMinimizeOnHardKey};
+	 * otherwise follows the Setup Wizard per-group choice.
+	 */
+	protected boolean isMiniKeyForGroup(final String groupStyle, final boolean fallbackMini) {
+		if (isHardKeyOverrideActive()) {
+			return mMinimizeOnHardKey;
+		}
+		if (SetupWizardConfig.STYLE_MINIKEY.equals(groupStyle)) {
+			return true;
+		}
+		if (SetupWizardConfig.STYLE_12KEY.equals(groupStyle)) {
+			return false;
+		}
+		return fallbackMini;
+	}
+
+	/**
+	 * Normalizes legacy QWERTY kana mode preferences to the two modernized layouts:
+	 * {@link #KANAMODE_ROMAN} (standard 5 rows) or {@link #KANAMODE_ROMAN_MINI} (compact 4 rows).
+	 */
+	public static int normalizeQwertyKanaMode(final int mode) {
+		if (mode == KANAMODE_ROMAN_MINI || mode == KANAMODE_ROMAN_MINI2) {
+			return KANAMODE_ROMAN_MINI;
+		}
+		return KANAMODE_ROMAN;
+	}
+
 	public void loadOption(final SharedPreferences pref) {
 		// 先行で取得
-		mHiddenSoftKeyboard     = Integer.valueOf(mWnn.getOrientPrefString(pref, "hidden_softkeyboard4", "3"));
+		mHiddenSoftKeyboard     = Integer.valueOf(mWnn.getOrientPrefString(pref, "hidden_softkeyboard4", "2"));
 
-		boolean mChangeOnHardKey = pref.getBoolean("change_onhardkey", false);
-		String onhardkey = ((mChangeOnHardKey && isEnabledHardKeyboard()) ? "_onhardkey" : "");
+		mChangeOnHardKey        = pref.getBoolean("change_onhardkey", false);
+		mMinimizeOnHardKey      = pref.getBoolean(SetupWizardConfig.PREF_MINIMIZE_ONHARDKEY, true);
+		String onhardkey = (isHardKeyOverrideActive() ? "_onhardkey" : "");
 
+		mSetupKbdKana           = pref.getString(SetupWizardConfig.PREF_KBD_KANA, "");
+		mSetupKbdAlpha          = pref.getString(SetupWizardConfig.PREF_KBD_ALPHA, "");
+		mSetupKbdNum            = pref.getString(SetupWizardConfig.PREF_KBD_NUM, "");
 		mInputViewHeightIndex   = Integer.valueOf(mWnn.getOrientPrefString(pref, "mainview_height_mode2", "0"));
-		mQwertyKanaMode         = Integer.valueOf(mWnn.getOrientPrefString(pref, "qwerty_kana_mode3", "0"));
-		mQwertyMatrixMode       = mWnn.getOrientPrefBoolean(pref, "qwerty_matrix_mode", false);
-		mQwertySwapShiftAlt     = mWnn.getOrientPrefBoolean(pref, "qwerty_swap_shift_alt", true);
-		mQwertySwapMiniEnter    = mWnn.getOrientPrefBoolean(pref, "qwerty_swap_minienter", false);
+		mQwertyKanaMode         = normalizeQwertyKanaMode(Integer.valueOf(mWnn.getOrientPrefString(pref, "qwerty_kana_mode3", "0")));
+		mQwertyMatrixMode       = false;
+		mQwertySwapShiftAlt     = false;
+		mQwertySwapMiniEnter    = false;
 		mTsuMode                = mWnn.getOrientPrefBoolean(pref, "tsu_du_ltu", false);
 		mKana12SpaceZen         = mWnn.getOrientPrefBoolean(pref, "kana12_space_zen", false);
 		mQwertySpaceZen         = mWnn.getOrientPrefBoolean(pref, "qwerty_space_zen", true);
@@ -1111,13 +1225,13 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 		mGetNoFlipScreen        = mWnn.getOrientPrefBoolean(pref, "no_flip_screen", false);
 		mUse12KeySubTen         = mWnn.getOrientPrefBoolean(pref, "use_12key_subten", false);
 		mUse12KeyShift          = mWnn.getOrientPrefBoolean(pref, "use_12key_shift", true);
-		mUseQwertySubTen        = mWnn.getOrientPrefBoolean(pref, "use_qwerty_subten", false);
+		mUseQwertySubTen        = false;
 		mSubTen12KeyMode        = Integer.valueOf(mWnn.getOrientPrefString(pref, "subten_12key_mode2", "1"));
-		mSubTenQwertyMode       = Integer.valueOf(mWnn.getOrientPrefString(pref, "subten_qwerty_mode", "0"));
+		mSubTenQwertyMode       = 0;
 		mFlickNicoInput         = Integer.valueOf(mWnn.getOrientPrefString(pref, "nicoflick_mode", "0"));
 		mFlickSensitivity       = Integer.valueOf(mWnn.getOrientPrefString(pref, "flick_sensitivity_mode", "2"));
 		mFlickGuide             = mWnn.getOrientPrefBoolean(pref, "flick_guide", true);
-		mSpaceBelowKeyboard     = mWnn.getOrientPrefBoolean(pref, "space_below_keyboard", false);
+		mSpaceBelowKeyboard     = false;
 		mAutoForwardToggle12key = mWnn.getOrientPrefBoolean(pref, "autoforward_toggle_12key", true);
 		mCutPasteActionByIme    = Integer.valueOf(mWnn.getOrientPrefString(pref, "cutpasteaction_byime", "3"));
 		mCanFlickModeKey        = mWnn.getOrientPrefBoolean(pref, "can_flick_mode_key", true);
@@ -1519,14 +1633,21 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 		showPreview(NOT_A_KEY, -1);
 
 		if (mCurrentKeyboard != keyboard) {
+			final boolean prevFullSoft = isFullSoftKeyboardActive();
 			keyboard.setShiftKeyIndicator((mShiftOn == 0) ? false : true);
+			mKeyboardView.setComposing(!mNoInput);
 			mKeyboardView.setKeyboard(keyboard);
 			mKeyboardView.setShifted((mShiftOn == 0) ? false : true);
 			mCurrentKeyboard = keyboard;
 			mKeyboardView.setPadding(0, 0, 0, (mSpaceBelowKeyboard ? mKeyboardPaddingTable[mInputViewHeightIndex] : 0));
 			initShowPreview();
+			if (prevFullSoft != isFullSoftKeyboardActive()
+					&& mWnn != null && mWnn.mCandidatesViewManager instanceof TextCandidatesViewManager) {
+				((TextCandidatesViewManager) mWnn.mCandidatesViewManager).refreshForKeyboardModeChange();
+			}
 			return true;
 		} else {
+			mKeyboardView.setComposing(!mNoInput);
 			mKeyboardView.setShifted((mShiftOn == 0) ? false : true);
 			return false;
 		}
@@ -1570,17 +1691,15 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 		 */
 		createKeyboards();
 
-		final String skin = pref.getString("keyboard_skin", mWnn.getResources().getString(R.string.keyboard_skin_id_default));
-		final int id = mWnn.getResources().getIdentifier(skin, "layout", HyperWnn.PACKAGE_NAME);
+		final int id = R.layout.keyboard_android_default;
 		final Context themedCtx = ThemeHelper.createImeThemedContext(mWnn, pref);
 		final LayoutInflater themedInflater = (themedCtx != null)
 				? LayoutInflater.from(themedCtx)
 				: mWnn.getLayoutInflater();
-		final boolean isDayNightSkin = skin.equals(mWnn.getResources().getString(R.string.keyboard_skin_id_default));
 
 		mKeyboardViewLayoutId = id;
 		mKeyboardView = (MyKeyboardView) themedInflater.inflate(id, null);
-		mKeyboardView.setDayNightIconTintEnabled(isDayNightSkin);
+		mKeyboardView.setDayNightIconTintEnabled(true);
 		mKeyboardView.setOnKeyboardActionListener(this);
 		mKeyboardView.setOnTouchListener(this);
 		mKeyboardView.setDefaultKeyboardView(this);
@@ -1600,6 +1719,9 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 		if (mKeyboardView != null) {
 			mMainView.addView(mKeyboardView);
 		}
+		mSymbolPickerView = new SymbolPickerView(themedCtx != null ? themedCtx : mWnn);
+		mSymbolPickerView.setVisibility(View.GONE);
+		mMainView.addView(mSymbolPickerView);
 		// entry gesture detector
 		mDetector = new GestureDetector(this);
 		mDetector.setIsLongpressEnabled(false);
@@ -1691,33 +1813,72 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 				break;
 		}
 		*/
-		if (mCurrentKeyboard == null) {
-			return;
+		if (mCurrentKeyboard != null) {
+			switch (mode) {
+			case HARD_KEYMODE_SHIFT_OFF_ALT_OFF:
+			case HARD_KEYMODE_SHIFT_OFF_ALT_ON:
+			case HARD_KEYMODE_SHIFT_OFF_ALT_LOCK:
+				mCurrentKeyboard.setShiftKeyIconLock(false);
+				break;
+			case HARD_KEYMODE_SHIFT_ON_ALT_OFF:
+			case HARD_KEYMODE_SHIFT_ON_ALT_ON:
+			case HARD_KEYMODE_SHIFT_ON_ALT_LOCK:
+				mCurrentKeyboard.setShiftKeyIconLock(false);
+				break;
+			case HARD_KEYMODE_SHIFT_LOCK_ALT_OFF:
+			case HARD_KEYMODE_SHIFT_LOCK_ALT_ON:
+			case HARD_KEYMODE_SHIFT_LOCK_ALT_LOCK:
+				mCurrentKeyboard.setShiftKeyIconLock(true);
+				break;
+			default:
+				mCurrentKeyboard.setShiftKeyIconLock(false);
+				break;
+			}
+			if (mKeyboardView != null) {
+				mKeyboardView.refreshKeyIconTints();
+			}
 		}
-		switch (mode) {
-		case HARD_KEYMODE_SHIFT_OFF_ALT_OFF:
-		case HARD_KEYMODE_SHIFT_OFF_ALT_ON:
-		case HARD_KEYMODE_SHIFT_OFF_ALT_LOCK:
-			mCurrentKeyboard.setShiftKeyIconLock(false);
-			break;
-		case HARD_KEYMODE_SHIFT_ON_ALT_OFF:
-		case HARD_KEYMODE_SHIFT_ON_ALT_ON:
-		case HARD_KEYMODE_SHIFT_ON_ALT_LOCK:
-			mCurrentKeyboard.setShiftKeyIconLock(false);
-			break;
-		case HARD_KEYMODE_SHIFT_LOCK_ALT_OFF:
-		case HARD_KEYMODE_SHIFT_LOCK_ALT_ON:
-		case HARD_KEYMODE_SHIFT_LOCK_ALT_LOCK:
-			mCurrentKeyboard.setShiftKeyIconLock(true);
-			break;
-		default:
-			mCurrentKeyboard.setShiftKeyIconLock(false);
-			break;
-		}
-		if (mKeyboardView != null) {
-			mKeyboardView.refreshKeyIconTints();
-		}
+		setStatusIcon();
 		return;
+	}
+
+	/**
+	 * Returns {@code true} if either soft-keyboard Shift or hardware/virtual Shift is active.
+	 */
+	protected boolean isShiftStatusActive() {
+		return (mShiftOn != KEYBOARD_SHIFT_OFF)
+				|| (mShiftLockCount > 0)
+				|| (mWnn != null && mWnn.isShiftIndicatorActive());
+	}
+
+	/**
+	 * Maps a normal status-bar mode icon to its two-line "Shift + mode" variant.
+	 */
+	protected static int toShiftStatusIcon(final int normalIcon) {
+		if (normalIcon == R.drawable.immodeic_hiragana) {
+			return R.drawable.immodeic_hiragana_shift;
+		} else if (normalIcon == R.drawable.immodeic_full_kana) {
+			return R.drawable.immodeic_full_kana_shift;
+		} else if (normalIcon == R.drawable.immodeic_half_kana) {
+			return R.drawable.immodeic_half_kana_shift;
+		} else if (normalIcon == R.drawable.immodeic_full_alphabet) {
+			return R.drawable.immodeic_full_alphabet_shift;
+		} else if (normalIcon == R.drawable.immodeic_half_alphabet) {
+			return R.drawable.immodeic_half_alphabet_shift;
+		} else if (normalIcon == R.drawable.immodeic_full_number) {
+			return R.drawable.immodeic_full_number_shift;
+		} else if (normalIcon == R.drawable.immodeic_half_number) {
+			return R.drawable.immodeic_half_number_shift;
+		} else if (normalIcon == R.drawable.immodeic_2touch) {
+			return R.drawable.immodeic_2touch_shift;
+		} else if (normalIcon == R.drawable.immodeic_bell) {
+			return R.drawable.immodeic_bell_shift;
+		} else if (normalIcon == R.drawable.immodeic_niko) {
+			return R.drawable.immodeic_niko_shift;
+		} else if (normalIcon == R.drawable.immodeic_symbol) {
+			return R.drawable.immodeic_symbol_shift;
+		}
+		return normalIcon;
 	}
 
 	/** @see com.hyperwnn.input.InputViewManager#getCurrentView */
@@ -1733,7 +1894,10 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 	@Override
 	public void onUpdateState(final HyperWnn parent) {
 		try {
-			if (parent.mComposingText.size(1) == 0) {
+			final boolean composing = (parent != null && parent.mComposingText != null
+					&& (parent.mComposingText.size(ComposingText.LAYER1) > 0
+							|| parent.mComposingText.size(ComposingText.LAYER2) > 0));
+			if (!composing) {
 				if (!mNoInput) {
 					/* when the mode changed to "no input" */
 					mNoInput = true;
@@ -1751,6 +1915,9 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 						changeKeyboard(newKeyboard);
 					}
 				}
+			}
+			if (mKeyboardView != null) {
+				mKeyboardView.setComposing(composing);
 			}
 		} catch (final Exception ex) {
 		}
@@ -1870,6 +2037,7 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 	/** @see com.hyperwnn.input.InputViewManager#closing */
 	@Override
 	public void closing() {
+		dismissSymbolPicker();
 		if (mKeyboardView != null) {
 			dismissMyPopupInputImeMode();
 			mKeyboardView.closing();
@@ -2072,6 +2240,30 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 		}
 		if (true == mHardKeyboardHidden) {
 			return false;
+		}
+		return true;
+	}
+
+	/**
+	 * Returns {@code true} when a full software keyboard (QWERTY / 12-key / Nico) is active,
+	 * or {@code false} when hardware-keyboard priority mode is active (soft keyboard hidden
+	 * or minimized to the compact subten/mini-key bar).
+	 */
+	public boolean isFullSoftKeyboardActive() {
+		if (isHideSoftKeyboardByHardKeyboard()) {
+			return false;
+		}
+		if (mCurrentKeyboard != null) {
+			return !mCurrentKeyboard.isMiniKey();
+		}
+		if (isMinimizeSoftKeyboardByHardKeyboard()) {
+			return false;
+		}
+		if (mCurrentKeyboardType == KEYBOARD_12KEY) {
+			return !mUse12KeySubTen;
+		}
+		if (mCurrentKeyboardType == KEYBOARD_QWERTY) {
+			return !mUseQwertySubTen;
 		}
 		return true;
 	}

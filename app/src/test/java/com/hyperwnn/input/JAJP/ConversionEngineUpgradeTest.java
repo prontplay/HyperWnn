@@ -61,6 +61,41 @@ public class ConversionEngineUpgradeTest {
         assertTopContains(sSysDic.searchPredict("ちよつと", false, true, 15), "ちょっと", 5);
         assertTopContains(sSysDic.searchPredict("きよう", false, true, 15), "今日", 5);
         assertTopContains(sSysDic.searchPredict("はそこん", false, true, 15), "パソコン", 5);
+        // Mixed explicit dakuten + omitted small kana still matches
+        assertTopContains(sSysDic.searchPredict("がつこう", false, true, 15), "学校", 5);
+    }
+
+    @Test
+    public void testExplicitDakutenHandakutenSmallKanaNotDropped() {
+        // Directional matcher rules
+        assertTrue(BinarySystemDictionary.matches12KeyFuzzyPrefix("かつこう", "がっこう"));
+        assertTrue(BinarySystemDictionary.matches12KeyFuzzyPrefix("がつこう", "がっこう"));
+        assertTrue(BinarySystemDictionary.matches12KeyFuzzyPrefix("はそこん", "ぱそこん"));
+        assertTrue(BinarySystemDictionary.matches12KeyFuzzyPrefix("にほんご", "にほんご"));
+        assertTrue(BinarySystemDictionary.matches12KeyFuzzyPrefix("にほんご", "にほんごのうりょく"));
+
+        // Explicit dakuten / handakuten / small kana MUST NOT degrade into unaccented or different accent
+        assertFalse(BinarySystemDictionary.matches12KeyFuzzyPrefix("にほんご", "にほんこく"));
+        assertFalse(BinarySystemDictionary.matches12KeyFuzzyPrefix("にほんご", "にほんこくない"));
+        assertFalse(BinarySystemDictionary.matches12KeyFuzzyPrefix("にほんご", "にほんこうくう"));
+        assertFalse(BinarySystemDictionary.matches12KeyFuzzyPrefix("ぱそこん", "はそこん"));
+        assertFalse(BinarySystemDictionary.matches12KeyFuzzyPrefix("ぱそこん", "ばそこん"));
+        assertFalse(BinarySystemDictionary.matches12KeyFuzzyPrefix("ちょっと", "ちよつと"));
+
+        // Real dictionary regression check for "にほんご"
+        List<WnnWord> nihongo = sSysDic.searchPredict("にほんご", false, true, 20);
+        assertTopContains(nihongo, "日本語", 1);
+        for (WnnWord w : nihongo) {
+            assertTrue(
+                    "Explicit dakuten input にほんご must not return unaccented reading: "
+                            + w.candidate + " (" + w.stroke + ")",
+                    BinarySystemDictionary.matches12KeyFuzzyPrefix("にほんご", w.stroke));
+            assertFalse("Must not surface 日本国外 for にほんご", "日本国外".equals(w.candidate));
+            assertFalse("Must not surface 日本国内 for にほんご", "日本国内".equals(w.candidate));
+            assertFalse("Must not surface 日本国民 for にほんご", "日本国民".equals(w.candidate));
+            assertFalse("Must not surface 日本国 for にほんご", "日本国".equals(w.candidate));
+            assertFalse("Must not surface 日本航空 for にほんご", "日本航空".equals(w.candidate));
+        }
     }
 
     @Test

@@ -250,7 +250,9 @@
   <string name="preference_hyperwnn_different_pl_summary">Using a different setting with Portrait and Landscape</string>
   <string name="preference_hyperwnn_category_onhardkey">Setting in Only Hardware Keyboard</string>
   <string name="preference_hyperwnn_change_onhardkey_title">Change Setting by Connecting Hardware Keyboard</string>
-  <string name="preference_hyperwnn_change_onhardkey_summary">You can enable the following settings</string>
+  <string name="preference_hyperwnn_change_onhardkey_summary">Applies below only when a slide-out or external hardware keyboard is open/connected; otherwise uses normal keyboard settings</string>
+  <string name="preference_hyperwnn_minimize_onhardkey_title">Use Mini-Key Bar with Hardware Keyboard</string>
+  <string name="preference_hyperwnn_minimize_onhardkey_summary">Automatically switch to the compact mini-key bar while the hardware keyboard is open/connected</string>
   <string name="preference_hyperwnn_change_kana_12key">Input Kana by 12-keys</string>
   <string name="preference_hyperwnn_change_kana_12key_summary_ja">Set default mapping to 12-keys in Kana-mode</string>
   <string name="preference_hyperwnn_change_alphanum_12key">Input Alphabet by 12-keys</string>
@@ -418,10 +420,10 @@
 
   <string name="preference_qwerty_kana_mode_title">QWERTY Key Type</string>
   <string name="preference_qwerty_kana_mode_summary">Input ASCII/Kana in QWERTY</string>
-  <string name="preference_qwerty_kana_mode_0">Roman (Old)</string>
+  <string name="preference_qwerty_kana_mode_0">Romaji (Standard, 5 rows)</string>
   <string name="preference_qwerty_kana_mode_1">JIS Kana (Old)</string>
   <string name="preference_qwerty_kana_mode_2">Japanese Syllabary (Old)</string>
-  <string name="preference_qwerty_kana_mode_3">Roman (mini)</string>
+  <string name="preference_qwerty_kana_mode_3">Romaji (Compact, 4 rows)</string>
   <string name="preference_qwerty_kana_mode_4">Roman (default)</string>
   <string name="preference_qwerty_kana_mode_5">JIS Kana</string>
   <string name="preference_qwerty_kana_mode_6">Japanese Syllabary</string>
@@ -1001,7 +1003,8 @@
 	<string name="pref_group_input_layout">Input Mode &amp; Layouts</string>
 	<string name="pref_group_sound_vibe">Sound &amp; Vibration</string>
 	<string name="pref_group_theme">Theme</string>
-	<string name="pref_group_candidate_bar">Candidate Bar</string>
+	<string name="pref_group_candidate_bar">Candidate Bar (Hardware Key)</string>
+	<string name="pref_group_candidate_bar_soft">Candidate Bar (Software Keyboard)</string>
 	<string name="pref_group_keyboard_view">Keyboard Display</string>
 	<string name="pref_group_user_dict">User Dictionaries &amp; Symbols</string>
 	<string name="pref_group_learning_data">Learning Data</string>
@@ -1026,20 +1029,21 @@
 	<string name="pref_group_toggle_12key_summary">Auto cursor advance &amp; timeout, tsu/du/ltu, full-width space</string>
 	<string name="pref_group_english_input_summary">English prediction, auto-caps, space skip, email kana input</string>
 	<string name="pref_group_input_layout_summary">Input method, flick mode &amp; sensitivity, startup &amp; toggle modes</string>
-	<string name="pref_group_12key_detail_summary">12-key display, input, and sub-tenkey options</string>
-	<string name="pref_group_qwerty_detail_summary">QWERTY layout, Shift/Alt, and keymap options</string>
+	<string name="pref_group_12key_detail_summary">12-key sub-tenkey, Shift, and NicoTouch display options</string>
+	<string name="pref_group_qwerty_detail_summary">QWERTY rows (5-row / 4-row), sub-tenkey, Shift, and keymap</string>
 	<string name="pref_group_onhardkey_detail_summary">Layout and input mode switching with hardware keyboard</string>
-	<string name="pref_group_sound_vibe_summary">Key sound, volume, vibration, key preview popup</string>
+	<string name="pref_group_sound_vibe_summary">Key sound, volume, vibration</string>
 	<string name="pref_group_custom_hardkey_summary">Physical key long/short press hooks, threshold, candidate arrows</string>
-	<string name="pref_group_theme_summary">Light/Dark/System theme mode and keyboard skin</string>
-	<string name="pref_group_candidate_bar_summary">Candidate bar height, font size, lines, expand button</string>
+	<string name="pref_group_theme_summary">Light / Dark / System theme mode</string>
+	<string name="pref_group_candidate_bar_summary">Height, font size, lines, and expand button for hardware-key priority</string>
+	<string name="pref_group_candidate_bar_soft_summary">Height, font size, lines (max 2), and expand button for software keyboard</string>
 	<string name="pref_group_keyboard_view_summary">Keyboard height, soft keyboard hide rule, portrait/landscape split</string>
 	<string name="pref_group_user_dict_summary">Edit Japanese/English user dictionaries and custom symbols</string>
 	<string name="pref_group_learning_data_summary">Clear learned conversion history</string>
 	<string name="pref_group_backup_summary">Backup/restore settings and export/import custom symbols</string>
 	<string name="pref_group_about_summary">App version and copyright information</string>
 	<string name="pref_group_advanced_keyboard_summary">Detailed toggle mode and flick-key target switches</string>
-	<string name="pref_group_advanced_diagnostics_summary">Emoji format, external sounds, Mushroom, keycode test</string>
+	<string name="pref_group_advanced_diagnostics_summary">External key sounds, Mushroom, fullscreen mode, keycode test</string>
 
 	<!-- Additional custom hardkey mappings -->
 	<string name="preference_custom_hardkey_menu_long_mode_menu_title">[Menu] Long press -&gt; Input mode menu</string>
@@ -1048,6 +1052,10 @@
 	<string name="preference_custom_hardkey_call_short_reverse_summary">Reverse-cycle toggle characters (e.g. か-&gt;こ-&gt;け) when tapping the physical [Call] key</string>
 	<string name="preference_custom_hardkey_call_long_shift_title">[Call] Long press -&gt; Shift</string>
 	<string name="preference_custom_hardkey_call_long_shift_summary">Send Left Shift when holding the [Call] physical key</string>
+	<string name="preference_custom_hardkey_call_long_shift_latch_title">Shift long-press lock</string>
+	<string name="preference_custom_hardkey_call_long_shift_latch_summary">Keep Shift latched after releasing a solo [Call] long press (turn off for hold-only Shift)</string>
+	<string name="preference_setup_wizard_title">Setup Wizard</string>
+	<string name="preference_setup_wizard_summary">Re-run step-by-step setup for enabling, selecting, and configuring keyboards</string>
 
 </resources>
 

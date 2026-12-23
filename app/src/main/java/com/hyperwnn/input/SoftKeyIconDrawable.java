@@ -253,6 +253,52 @@ public class SoftKeyIconDrawable extends Drawable {
 		return new SoftKeyIconDrawable(res, spec, color, keyWidth, keyHeight);
 	}
 
+	/**
+	 * Creates the dynamic Space / Convert key label ("変換" while composing, "スペース" otherwise).
+	 */
+	public static Drawable createSpaceKey(
+			final Resources res,
+			final boolean composing,
+			final int color,
+			final int keyWidth,
+			final int keyHeight) {
+		if (res == null) {
+			return null;
+		}
+		final Spec spec = new Spec(composing ? KIND_SPACE_CONV : KIND_SPACE);
+		return new SoftKeyIconDrawable(res, spec, color, keyWidth, keyHeight);
+	}
+
+	/**
+	 * Creates the dynamic Enter / Confirm key ("確定" while composing, crisp return symbol ↵ otherwise).
+	 */
+	public static Drawable createEnterKey(
+			final Resources res,
+			final boolean composing,
+			final int color,
+			final int keyWidth,
+			final int keyHeight) {
+		if (res == null) {
+			return null;
+		}
+		final Spec spec = new Spec(composing ? KIND_ENTER_JP : KIND_ENTER);
+		return new SoftKeyIconDrawable(res, spec, color, keyWidth, keyHeight);
+	}
+
+	/**
+	 * Pure-Java helper returning the expected Space/Convert label for unit tests.
+	 */
+	public static String getSpaceKeyLabel(final boolean composing) {
+		return composing ? "変換" : "スペース";
+	}
+
+	/**
+	 * Pure-Java helper returning the expected Enter/Confirm label or symbol for unit tests.
+	 */
+	public static String getEnterKeyLabel(final boolean composing) {
+		return composing ? "確定" : "↵";
+	}
+
 	private final Spec mSpec;
 	private final float mDensity;
 	private final int mIntrinsicWidth;
@@ -276,9 +322,9 @@ public class SoftKeyIconDrawable extends Drawable {
 		mDensity = (dm != null && dm.density > 0f) ? dm.density : 2.0f;
 
 		if (keyWidth > 0 && keyHeight > 0) {
-			final int padH = Math.round((keyWidth < 36f * mDensity ? 4f : 7f) * mDensity);
+			final int padH = Math.round((keyWidth < 36f * mDensity ? 4f : 8f) * mDensity);
 			final int padV = Math.round((keyHeight < 40f * mDensity ? 4f : 7f) * mDensity);
-			final int maxW = Math.round(92f * mDensity);
+			final int maxW = Math.round(140f * mDensity);
 			final int maxH = Math.round(48f * mDensity);
 			mIntrinsicWidth = Math.max(Math.round(12f * mDensity), Math.min(maxW, keyWidth - padH));
 			mIntrinsicHeight = Math.max(Math.round(12f * mDensity), Math.min(maxH, keyHeight - padV));
@@ -333,51 +379,25 @@ public class SoftKeyIconDrawable extends Drawable {
 
 		switch (mSpec.kind) {
 			case KIND_DEL:
-				if (w >= h * 1.35f) {
-					drawHorizontalIconText(canvas, cx, cy, w, h, true, "DEL");
-				} else {
-					drawBackspaceGlyph(canvas, cx, cy, Math.min(w * 0.78f, h * 0.62f * 1.38f), Math.min(h * 0.56f, w * 0.56f));
-				}
+			case KIND_DEL_STACKED: {
+				final float gh = Math.min(h * 0.56f, w * 0.44f);
+				final float gw = Math.min(w * 0.74f, gh * 1.42f);
+				drawBackspaceGlyph(canvas, cx, cy, gw, gh);
 				break;
-			case KIND_DEL_STACKED:
-				if (w >= h * 1.65f) {
-					drawHorizontalIconText(canvas, cx, cy, w, h, true, "DEL");
-				} else {
-					final float gh = Math.min(h * 0.42f, w * 0.34f);
-					final float gw = gh * 1.38f;
-					drawBackspaceGlyph(canvas, cx, b.top + h * 0.32f, gw, gh);
-					drawFittedText(canvas, "DEL", cx, b.top + h * 0.78f, w * 0.90f, Math.min(h * 0.34f, w * 0.28f), mTextPaint);
-				}
-				break;
+			}
 			case KIND_ENTER_JP:
-				if (w >= h * 1.35f) {
-					drawHorizontalIconText(canvas, cx, cy, w, h, false, "確定");
-				} else {
-					final float gh = Math.min(h * 0.36f, w * 0.34f);
-					final float gw = Math.min(w * 0.58f, gh * 1.85f);
-					drawReturnGlyph(canvas, cx, b.top + h * 0.30f, gw, gh);
-					drawFittedText(canvas, "確定", cx, b.top + h * 0.74f, w * 0.94f, Math.min(h * 0.38f, w * 0.44f), mTextPaint);
-				}
-				break;
 			case KIND_ENTER_JP_STACKED:
-				if (w >= h * 1.65f) {
-					drawHorizontalIconText(canvas, cx, cy, w, h, false, "確定");
-				} else {
-					final float gh = Math.min(h * 0.34f, w * 0.32f);
-					final float gw = Math.min(w * 0.54f, gh * 1.85f);
-					drawReturnGlyph(canvas, cx, b.top + h * 0.30f, gw, gh);
-					drawFittedText(canvas, "確定", cx, b.top + h * 0.74f, w * 0.92f, Math.min(h * 0.38f, w * 0.44f), mTextPaint);
-				}
+				drawFittedText(canvas, "確定", cx, cy, w * 0.90f, Math.min(h * 0.52f, 15.5f * mDensity), mTextPaint);
 				break;
 			case KIND_ENTER:
-				drawReturnGlyph(canvas, cx, cy, Math.min(w * 0.66f, h * 0.95f), Math.min(h * 0.48f, w * 0.38f));
+				drawReturnGlyph(canvas, cx, cy, Math.min(w * 0.36f, Math.min(h * 0.72f, 22f * mDensity)),
+						Math.min(h * 0.44f, 16f * mDensity));
 				break;
 			case KIND_SPACE_CONV:
-				drawSpaceBracket(canvas, cx, b.top + h * 0.27f, Math.min(w * 0.44f, h * 0.95f), Math.min(h * 0.20f, 7f * mDensity));
-				drawFittedText(canvas, "変換", cx, b.top + h * 0.70f, w * 0.92f, Math.min(h * 0.40f, w * 0.44f), mTextPaint);
+				drawFittedText(canvas, "変換", cx, cy, w * 0.90f, Math.min(h * 0.52f, 15.5f * mDensity), mTextPaint);
 				break;
 			case KIND_SPACE:
-				drawSpaceBracket(canvas, cx, cy + h * 0.04f, Math.min(w * 0.52f, h * 1.15f), Math.min(h * 0.24f, 8f * mDensity));
+				drawFittedText(canvas, "スペース", cx, cy, w * 0.92f, Math.min(h * 0.50f, 15f * mDensity), mTextPaint);
 				break;
 			case KIND_ZEN_SPACE:
 				drawZenSpaceSquare(canvas, cx, cy, Math.min(w, h) * 0.58f);

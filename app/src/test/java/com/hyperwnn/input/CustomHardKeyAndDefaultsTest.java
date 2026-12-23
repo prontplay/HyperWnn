@@ -208,18 +208,54 @@ public class CustomHardKeyAndDefaultsTest {
 		assertEquals(1, cb.events.size());
 		assertEquals("REVERSE_TOGGLE", cb.events.get(0));
 
-		// Long press CALL -> SHIFT_DOWN while held, SHIFT_UP on release
+		// Hold-style long press CALL -> SHIFT_DOWN while held, SHIFT_UP on release when another key was used
 		cb.events.clear();
 		assertTrue(hook.onKeyDown(KeyEvent.KEYCODE_CALL, null, true));
 		cb.triggerLongPress();
+		assertTrue(hook.isShiftActive());
 		assertEquals(1, cb.events.size());
 		assertEquals("SHIFT_DOWN", cb.events.get(0));
-		// Pressing DPAD_RIGHT while holding CALL Shift passes through without dropping Shift
+		// Pressing DPAD_RIGHT or another hooked key (KEYCODE_0) while holding CALL Shift passes through without dropping CALL tracking
 		assertFalse(hook.onKeyDown(KeyEvent.KEYCODE_DPAD_RIGHT, null, true));
 		assertFalse(hook.onKeyUp(KeyEvent.KEYCODE_DPAD_RIGHT, null, true));
+		assertFalse(hook.onKeyDown(KeyEvent.KEYCODE_0, null, true));
+		assertFalse(hook.onKeyUp(KeyEvent.KEYCODE_0, null, true));
+		assertTrue(hook.isShiftActive());
 		assertTrue(hook.onKeyUp(KeyEvent.KEYCODE_CALL, null, true));
+		assertFalse(hook.isShiftActive());
 		assertEquals(2, cb.events.size());
 		assertEquals("SHIFT_UP", cb.events.get(1));
+
+		// One-handed long press CALL (released without pressing another key) -> stays latched until toggled off by CALL
+		cb.events.clear();
+		assertTrue(hook.onKeyDown(KeyEvent.KEYCODE_CALL, null, true));
+		cb.triggerLongPress();
+		assertTrue(hook.isShiftActive());
+		assertTrue(hook.onKeyUp(KeyEvent.KEYCODE_CALL, null, true));
+		assertTrue("One-handed CALL long-press should latch Shift", hook.isShiftActive());
+		assertEquals(1, cb.events.size());
+		// DPAD_LEFT passes through while latched Shift remains active
+		assertFalse(hook.onKeyDown(KeyEvent.KEYCODE_DPAD_LEFT, null, true));
+		assertTrue(hook.isShiftActive());
+		// Pressing CALL again releases latched Shift
+		assertTrue(hook.onKeyDown(KeyEvent.KEYCODE_CALL, null, true));
+		assertTrue(hook.onKeyUp(KeyEvent.KEYCODE_CALL, null, true));
+		assertFalse(hook.isShiftActive());
+		assertEquals(2, cb.events.size());
+		assertEquals("SHIFT_UP", cb.events.get(1));
+
+		// When Shift long-press lock (latch) is disabled -> releasing solo CALL long press immediately releases Shift
+		cb.events.clear();
+		hook.updateConfig(true, true, true, true, true, true, false, 500);
+		assertTrue(hook.onKeyDown(KeyEvent.KEYCODE_CALL, null, true));
+		cb.triggerLongPress();
+		assertTrue(hook.isShiftActive());
+		assertTrue(hook.onKeyUp(KeyEvent.KEYCODE_CALL, null, true));
+		assertFalse("With latch disabled, solo CALL release must not latch Shift", hook.isShiftActive());
+		assertEquals(2, cb.events.size());
+		assertEquals("SHIFT_DOWN", cb.events.get(0));
+		assertEquals("SHIFT_UP", cb.events.get(1));
+		hook.updateConfig(true, true, true, true, true, true, true, 500);
 
 		// Fast rollover: press CALL then immediately press 2 -> flushes REVERSE_TOGGLE before 2
 		cb.events.clear();
@@ -334,32 +370,52 @@ public class CustomHardKeyAndDefaultsTest {
 		assertEquals("1000", prefs.getString("autoforward_toggle_12key_timeout_portrait", ""));
 		assertEquals("1000", prefs.getString("autoforward_toggle_12key_timeout_landscape", ""));
 
-		// Verify custom hard-key defaults (all 6 ON, 500ms)
+		// Verify custom hard-key defaults (all 7 ON, 500ms)
 		assertTrue(prefs.getBoolean(CustomHardKeyHook.PREF_BACK_SHORT_DEL, false));
 		assertTrue(prefs.getBoolean(CustomHardKeyHook.PREF_MENU_SHORT_MODE, false));
 		assertTrue(prefs.getBoolean(CustomHardKeyHook.PREF_MENU_LONG_MODE_MENU, false));
 		assertTrue(prefs.getBoolean(CustomHardKeyHook.PREF_ZERO_LONG_SPACE, false));
 		assertTrue(prefs.getBoolean(CustomHardKeyHook.PREF_CALL_SHORT_REVERSE, false));
 		assertTrue(prefs.getBoolean(CustomHardKeyHook.PREF_CALL_LONG_SHIFT, false));
+		assertTrue(prefs.getBoolean(CustomHardKeyHook.PREF_CALL_LONG_SHIFT_LATCH, false));
 		assertEquals(500, prefs.getInt(CustomHardKeyHook.PREF_LONGPRESS_TIMEOUT, -1));
+
+		// Verify software-keyboard candidate bar defaults (max 2 lines, default 1 line)
+		assertEquals("1", prefs.getString("soft_nico_candidate_lines", ""));
+		assertEquals("1", prefs.getString("soft_nico_candidate_lines_portrait", ""));
+		assertEquals("1", prefs.getString("soft_nico_candidate_lines_landscape", ""));
+		assertEquals("2", prefs.getString("soft_candidateview_height_mode2", ""));
+		assertEquals("2", prefs.getString("soft_candidate_font_size", ""));
+		assertTrue(prefs.getBoolean("soft_nico_candidate_vertical", false));
+		assertFalse(prefs.getBoolean("soft_shrink_candidate_lines", true));
+		assertTrue(prefs.getBoolean("soft_show_candidate_fulllist_button", false));
 
 		// Verify theme mode default, open_help_first & init flags
 		assertEquals(ThemeHelper.MODE_SYSTEM, prefs.getString(ThemeHelper.PREF_THEME_MODE, ""));
 		assertTrue(prefs.getBoolean("open_help_first", false));
+		assertFalse(prefs.getBoolean("different_pl", true));
+		assertFalse(prefs.getBoolean("change_onhardkey", true));
+		assertTrue(prefs.getBoolean(SetupWizardConfig.PREF_MINIMIZE_ONHARDKEY, false));
+		assertEquals("2", prefs.getString("hidden_softkeyboard4", ""));
 		assertTrue(prefs.getBoolean(DefaultPreferencesInitializer.KEY_DEFAULTS_INITIALIZED, false));
 		assertTrue(prefs.getBoolean(DefaultPreferencesInitializer.KEY_DEFAULTS_INITIALIZED_V2, false));
 		assertTrue(prefs.getBoolean(DefaultPreferencesInitializer.KEY_DEFAULTS_INITIALIZED_V3, false));
+		assertTrue(prefs.getBoolean(DefaultPreferencesInitializer.KEY_DEFAULTS_INITIALIZED_V4, false));
+		assertTrue(prefs.getBoolean(DefaultPreferencesInitializer.KEY_DEFAULTS_INITIALIZED_V5, false));
+		assertTrue(prefs.getBoolean(DefaultPreferencesInitializer.KEY_DEFAULTS_INITIALIZED_V6, false));
 
-		// Verify exact total key count: 191 XML keys + 3 timeout keys + 7 hardkey keys + app_theme_mode + open_help_first + 3 init flags = 206
-		assertEquals(206, prefs.getAll().size());
+		// Verify exact total key count: 191 XML keys + minimize_onhardkey + 3 timeout keys + 8 hardkey keys + 18 soft candidate bar keys + app_theme_mode + open_help_first + 6 init flags = 229
+		assertEquals(229, prefs.getAll().size());
 
 		// Simulate user changing values and running initializer again: must NOT overwrite
 		prefs.edit()
 				.putBoolean("autoforward_toggle_12key", false)
 				.putString("autoforward_toggle_12key_timeout", "500")
+				.putString("soft_nico_candidate_lines", "2")
 				.putBoolean(CustomHardKeyHook.PREF_MENU_LONG_MODE_MENU, false)
 				.putBoolean(CustomHardKeyHook.PREF_CALL_SHORT_REVERSE, false)
 				.putBoolean(CustomHardKeyHook.PREF_CALL_LONG_SHIFT, false)
+				.putBoolean(CustomHardKeyHook.PREF_CALL_LONG_SHIFT_LATCH, false)
 				.putInt(CustomHardKeyHook.PREF_LONGPRESS_TIMEOUT, 300)
 				.putString(ThemeHelper.PREF_THEME_MODE, ThemeHelper.MODE_DARK)
 				.commit();
@@ -367,9 +423,11 @@ public class CustomHardKeyAndDefaultsTest {
 		assertFalse(DefaultPreferencesInitializer.ensureDefaultsInitialized(prefs));
 		assertFalse(prefs.getBoolean("autoforward_toggle_12key", true));
 		assertEquals("500", prefs.getString("autoforward_toggle_12key_timeout", ""));
+		assertEquals("2", prefs.getString("soft_nico_candidate_lines", ""));
 		assertFalse(prefs.getBoolean(CustomHardKeyHook.PREF_MENU_LONG_MODE_MENU, true));
 		assertFalse(prefs.getBoolean(CustomHardKeyHook.PREF_CALL_SHORT_REVERSE, true));
 		assertFalse(prefs.getBoolean(CustomHardKeyHook.PREF_CALL_LONG_SHIFT, true));
+		assertFalse(prefs.getBoolean(CustomHardKeyHook.PREF_CALL_LONG_SHIFT_LATCH, true));
 		assertEquals(300, prefs.getInt(CustomHardKeyHook.PREF_LONGPRESS_TIMEOUT, -1));
 		assertEquals(ThemeHelper.MODE_DARK, prefs.getString(ThemeHelper.PREF_THEME_MODE, ""));
 	}

@@ -36,6 +36,7 @@ public class CustomHardKeyHook {
 	public static final String PREF_ZERO_LONG_SPACE = "custom_hardkey_zero_long_space";
 	public static final String PREF_CALL_SHORT_REVERSE = "custom_hardkey_call_short_reverse";
 	public static final String PREF_CALL_LONG_SHIFT = "custom_hardkey_call_long_shift";
+	public static final String PREF_CALL_LONG_SHIFT_LATCH = "custom_hardkey_call_long_shift_latch";
 	public static final String PREF_LONGPRESS_TIMEOUT = "custom_hardkey_longpress_timeout";
 
 	public static final int MIN_LONGPRESS_TIMEOUT_MS = 150;
@@ -63,6 +64,7 @@ public class CustomHardKeyHook {
 	private boolean mZeroLongSpaceEnabled = true;
 	private boolean mCallShortReverseEnabled = true;
 	private boolean mCallLongShiftEnabled = true;
+	private boolean mCallLongShiftLatchEnabled = true;
 	private int mLongPressTimeoutMs = DEFAULT_LONGPRESS_TIMEOUT_MS;
 
 	private static final int NO_KEY = -1;
@@ -71,6 +73,8 @@ public class CustomHardKeyHook {
 	private boolean mLongPressFired = false;
 	private boolean mShortPressFlushed = false;
 	private boolean mShiftHeldByCall = false;
+	private boolean mShiftUsedWhileHeld = false;
+	private boolean mShiftLatchedByCall = false;
 
 	private final Runnable mLongPressRunnable = new Runnable() {
 		@Override
@@ -81,6 +85,26 @@ public class CustomHardKeyHook {
 
 	public CustomHardKeyHook(final Callback callback) {
 		mCallback = callback;
+	}
+
+	/**
+	 * Returns {@code true} while virtual Shift triggered by CALL long-press is active
+	 * (either currently held down or latched for one-handed input).
+	 */
+	public boolean isShiftActive() {
+		return mShiftHeldByCall || mShiftLatchedByCall;
+	}
+
+	/**
+	 * Releases one-handed latched Shift if active (does not affect currently held CALL Shift).
+	 */
+	public void clearLatchedShift() {
+		if (mShiftLatchedByCall) {
+			mShiftLatchedByCall = false;
+			if (!mShiftHeldByCall) {
+				mCallback.onSendShiftKeyUp();
+			}
+		}
 	}
 
 	public static int clampTimeout(final int timeoutMs) {
@@ -101,13 +125,37 @@ public class CustomHardKeyHook {
 			final boolean callShortReverse,
 			final boolean callLongShift,
 			final int longPressTimeoutMs) {
+		updateConfig(
+				backShortDel,
+				menuShortMode,
+				menuLongModeMenu,
+				zeroLongSpace,
+				callShortReverse,
+				callLongShift,
+				true,
+				longPressTimeoutMs);
+	}
+
+	public void updateConfig(
+			final boolean backShortDel,
+			final boolean menuShortMode,
+			final boolean menuLongModeMenu,
+			final boolean zeroLongSpace,
+			final boolean callShortReverse,
+			final boolean callLongShift,
+			final boolean callLongShiftLatch,
+			final int longPressTimeoutMs) {
 		mBackShortDelEnabled = backShortDel;
 		mMenuShortModeEnabled = menuShortMode;
 		mMenuLongModeMenuEnabled = menuLongModeMenu;
 		mZeroLongSpaceEnabled = zeroLongSpace;
 		mCallShortReverseEnabled = callShortReverse;
 		mCallLongShiftEnabled = callLongShift;
+		mCallLongShiftLatchEnabled = callLongShiftLatch;
 		mLongPressTimeoutMs = clampTimeout(longPressTimeoutMs);
+		if (!mCallLongShiftEnabled || !mCallLongShiftLatchEnabled) {
+			clearLatchedShift();
+		}
 	}
 
 	public int getLongPressTimeoutMs() {
@@ -138,6 +186,37 @@ public class CustomHardKeyHook {
 		if (!isInputViewShown) {
 			reset();
 			return false;
+		}
+
+		// While CALL is being held down as Shift, keep tracking CALL and let other keys
+		// pass through so they receive synthetic META_SHIFT_ON without clobbering mActiveKeyCode.
+		if (mShiftHeldByCall && keyCode != KeyEvent.KEYCODE_CALL) {
+			mShiftUsedWhileHeld = true;
+			return false;
+		}
+
+		// While one-handed Shift is latched:
+		// - pressing CALL again immediately releases Shift
+		// - pressing ENTER / DPAD_CENTER / MENU releases latched Shift before normal handling
+		if (mShiftLatchedByCall) {
+			if (keyCode == KeyEvent.KEYCODE_CALL) {
+				final int repeatCount = (event != null) ? event.getRepeatCount() : 0;
+				if (repeatCount == 0) {
+					mShiftLatchedByCall = false;
+					mActiveKeyCode = keyCode;
+					mActiveDownEvent = event;
+					mLongPressFired = false;
+					mShortPressFlushed = true;
+					mCallback.onSendShiftKeyUp();
+				}
+				return true;
+			}
+			if (keyCode == KeyEvent.KEYCODE_ENTER
+					|| keyCode == KeyEvent.KEYCODE_DPAD_CENTER
+					|| keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
+					|| keyCode == KeyEvent.KEYCODE_MENU) {
+				clearLatchedShift();
+			}
 		}
 
 		// If another key is pressed while a hooked key is waiting for long-press
@@ -204,16 +283,25 @@ public class CustomHardKeyHook {
 		final boolean longFired = mLongPressFired;
 		final boolean alreadyFlushed = mShortPressFlushed;
 		final boolean shiftHeld = mShiftHeldByCall;
+		final boolean shiftUsedWhileHeld = mShiftUsedWhileHeld;
 
 		mActiveKeyCode = NO_KEY;
 		mActiveDownEvent = null;
 		mLongPressFired = false;
 		mShortPressFlushed = false;
 		mShiftHeldByCall = false;
+		mShiftUsedWhileHeld = false;
 
 		if (longFired) {
 			if (keyCode == KeyEvent.KEYCODE_CALL && shiftHeld) {
-				mCallback.onSendShiftKeyUp();
+				if (shiftUsedWhileHeld || !mCallLongShiftLatchEnabled) {
+					// Hold-style Shift (or latch disabled): release Shift immediately on CALL up.
+					mShiftLatchedByCall = false;
+					mCallback.onSendShiftKeyUp();
+				} else {
+					// One-handed Shift: CALL was long-pressed and released alone -> keep Shift latched.
+					mShiftLatchedByCall = true;
+				}
 			}
 			return true;
 		}
@@ -227,6 +315,9 @@ public class CustomHardKeyHook {
 		}
 
 		dispatchShortPressAction(keyCode, downEvent);
+		if (keyCode == KeyEvent.KEYCODE_BACK && mShiftLatchedByCall) {
+			clearLatchedShift();
+		}
 		return true;
 	}
 
@@ -235,12 +326,14 @@ public class CustomHardKeyHook {
 	 */
 	public void reset() {
 		cancelTimerOnly();
-		final boolean releaseShift = mShiftHeldByCall;
+		final boolean releaseShift = mShiftHeldByCall || mShiftLatchedByCall;
 		mActiveKeyCode = NO_KEY;
 		mActiveDownEvent = null;
 		mLongPressFired = false;
 		mShortPressFlushed = false;
 		mShiftHeldByCall = false;
+		mShiftUsedWhileHeld = false;
+		mShiftLatchedByCall = false;
 		if (releaseShift) {
 			mCallback.onSendShiftKeyUp();
 		}
@@ -280,6 +373,7 @@ public class CustomHardKeyHook {
 			case KeyEvent.KEYCODE_CALL:
 				if (mCallLongShiftEnabled) {
 					mShiftHeldByCall = true;
+					mShiftUsedWhileHeld = false;
 					mCallback.onSendShiftKeyDown();
 				}
 				break;

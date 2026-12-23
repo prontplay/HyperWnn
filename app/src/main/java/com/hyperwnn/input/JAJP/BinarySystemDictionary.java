@@ -375,6 +375,41 @@ public class BinarySystemDictionary {
     }
 
     /**
+     * Directional 12-key fuzzy prefix check:
+     * <ul>
+     *   <li>Plain (unaccented, full-size) characters in {@code input} may match their
+     *       dakuten, handakuten, or small-kana variants in {@code candidateYomi}
+     *       (e.g., {@code "かつこう"} -&gt; {@code "がっこう"}, {@code "ちよつと"} -&gt; {@code "ちょっと"}).</li>
+     *   <li>Explicitly accented (dakuten/handakuten) or small-kana characters in {@code input}
+     *       must match {@code candidateYomi} identically at that position so explicit input
+     *       like {@code "にほんご"} never surfaces unaccented words like {@code "にほんこく"}.</li>
+     * </ul>
+     */
+    public static boolean matches12KeyFuzzyPrefix(String input, String candidateYomi) {
+        if (input == null || candidateYomi == null) {
+            return false;
+        }
+        int len = input.length();
+        if (candidateYomi.length() < len) {
+            return false;
+        }
+        for (int i = 0; i < len; i++) {
+            char inChar = input.charAt(i);
+            char candChar = candidateYomi.charAt(i);
+            if (inChar == candChar) {
+                continue;
+            }
+            if (normalize12KeyChar(inChar) != inChar) {
+                return false;
+            }
+            if (normalize12KeyChar(candChar) != inChar) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /**
      * Exact match search (used for single/consecutive clause conversion and exact lookup).
      *
      * @param yomi        exact reading
@@ -505,8 +540,9 @@ public class BinarySystemDictionary {
                     int yStrOff = mBuf.getInt(yRecOff);
                     int yByteLen = mBuf.getShort(yRecOff + 4) & 0xFFFF;
                     String yomi = readString(yStrOff, yByteLen);
-                    // Skip if already covered by direct exact prefix match
-                    if (yomi.startsWith(prefix)) {
+                    // Skip if already covered by direct exact prefix match, or if the candidate
+                    // drops/changes an explicitly typed dakuten, handakuten, or small-kana character.
+                    if (yomi.startsWith(prefix) || !matches12KeyFuzzyPrefix(prefix, yomi)) {
                         continue;
                     }
                     int extraChars = Math.max(0, yomi.length() - prefix.length());

@@ -49,6 +49,7 @@ public class MyKeyboardView extends KeyboardView {
 	private DefaultSoftKeyboard mDefaultSoftKeyboard;
 	private int mVerticalCorrection;
 	private boolean mDayNightIconTintEnabled = false;
+	private boolean mComposing = false;
 	private static final HashMap<String, Bitmap> sModeIconCache = new HashMap<String, Bitmap>();
 	private static final java.util.WeakHashMap<Bitmap, Bitmap> sModeIconOriginals = new java.util.WeakHashMap<Bitmap, Bitmap>();
 
@@ -76,6 +77,14 @@ public class MyKeyboardView extends KeyboardView {
 		refreshKeyIconTints();
 	}
 
+	public void setComposing(final boolean composing) {
+		if (mComposing != composing) {
+			mComposing = composing;
+			refreshKeyIconTints();
+			invalidateAllKeys();
+		}
+	}
+
 	@Override
 	public void setKeyboard(final Keyboard keyboard) {
 		applyIconTintsToKeyboard(keyboard);
@@ -97,6 +106,38 @@ public class MyKeyboardView extends KeyboardView {
 				|| (code == DefaultSoftKeyboard.KEYCODE_QWERTY_TOGGLE_MODE2)
 				|| (code == DefaultSoftKeyboard.KEYCODE_JP12_TOGGLE_MODE_TOP)
 				|| (code == DefaultSoftKeyboard.KEYCODE_JP12_TOGGLE_MODE_BACK);
+	}
+
+	private static boolean isDynamicSpaceKey(final Key key) {
+		if (key == null || key.codes == null || key.codes.length == 0) {
+			return false;
+		}
+		final int code = key.codes[0];
+		return (code == DefaultSoftKeyboard.KEYCODE_QWERTY_ZEN_SPACE)
+				|| (code == DefaultSoftKeyboard.KEYCODE_QWERTY_ZEN_SPACE_SHIFT)
+				|| (code == DefaultSoftKeyboard.KEYCODE_JP12_SPACE)
+				|| (code == DefaultSoftKeyboard.KEYCODE_JP12_SPACE_SHIFT);
+	}
+
+	private static boolean isPlainSpaceKey(final Key key) {
+		if (key == null || key.codes == null || key.codes.length == 0) {
+			return false;
+		}
+		final int code = key.codes[0];
+		return (code == 32)
+				|| (code == DefaultSoftKeyboard.KEYCODE_QWERTY_ZEN_SPACE2)
+				|| (code == DefaultSoftKeyboard.KEYCODE_QWERTY_ZEN_SPACE2_SHIFT);
+	}
+
+	private static boolean isDynamicEnterKey(final Key key) {
+		if (key == null || key.codes == null || key.codes.length == 0) {
+			return false;
+		}
+		final int code = key.codes[0];
+		return (code == DefaultSoftKeyboard.KEYCODE_QWERTY_ENTER)
+				|| (code == DefaultSoftKeyboard.KEYCODE_QWERTY_MINIENTER)
+				|| (code == DefaultSoftKeyboard.KEYCODE_QWERTY_MINIENTER2)
+				|| (code == DefaultSoftKeyboard.KEYCODE_JP12_ENTER);
 	}
 
 	/**
@@ -169,9 +210,12 @@ public class MyKeyboardView extends KeyboardView {
 		return out;
 	}
 
-	private static int getSymbolMushroomStyle(final Key key, final float density) {
+	private static int getSymbolMushroomStyle(final Key key, final int iconResId, final float density) {
 		if (key == null || key.codes == null || key.codes.length == 0) {
 			return -1;
+		}
+		if (iconResId == R.drawable.key_qwerty_sym || iconResId == R.drawable.key_qwerty_sym_b) {
+			return SymbolMushroomKeyDrawable.STYLE_SYMBOL_ONLY;
 		}
 		final int code = key.codes[0];
 		if (code == DefaultSoftKeyboard.KEYCODE_QWERTY_EMOJI) {
@@ -212,8 +256,9 @@ public class MyKeyboardView extends KeyboardView {
 		final int effectivePreviewColor = mDayNightIconTintEnabled ? previewIconColor : Color.WHITE;
 		for (int i = 0; i < keys.size(); i++) {
 			final Key key = keys.get(i);
+			final int iconResId = (mhk != null) ? mhk.getKeyIconResId(key) : 0;
 			if (key.icon != null) {
-				final int symStyle = getSymbolMushroomStyle(key, density);
+				final int symStyle = getSymbolMushroomStyle(key, iconResId, density);
 				if (isModeToggleKey(key)) {
 					if (mDefaultSoftKeyboard != null) {
 						key.icon = ModeKeyDrawable.forKeyMode(
@@ -229,10 +274,15 @@ public class MyKeyboardView extends KeyboardView {
 							key.icon = twoTone;
 						}
 					}
+				} else if (isDynamicSpaceKey(key)) {
+					key.icon = SoftKeyIconDrawable.createSpaceKey(res, mComposing, effectiveKeyColor, key.width, key.height);
+				} else if (isPlainSpaceKey(key)) {
+					key.icon = SoftKeyIconDrawable.createSpaceKey(res, false, effectiveKeyColor, key.width, key.height);
+				} else if (isDynamicEnterKey(key)) {
+					key.icon = SoftKeyIconDrawable.createEnterKey(res, mComposing, effectiveKeyColor, key.width, key.height);
 				} else if (symStyle >= 0) {
 					key.icon = new SymbolMushroomKeyDrawable(res, symStyle, effectiveKeyColor, key.width, key.height);
 				} else {
-					final int iconResId = (mhk != null) ? mhk.getKeyIconResId(key) : 0;
 					final Drawable crisp = SoftKeyIconDrawable.create(res, iconResId, effectiveKeyColor, key.width, key.height);
 					if (crisp != null) {
 						key.icon = crisp;
@@ -247,21 +297,7 @@ public class MyKeyboardView extends KeyboardView {
 					}
 				}
 			}
-			if (key.iconPreview != null) {
-				final int previewResId = (mhk != null) ? mhk.getKeyPreviewIconResId(key) : 0;
-				final Drawable crispPreview = SoftKeyIconDrawable.create(res, previewResId, effectivePreviewColor, 0, 0);
-				if (crispPreview != null) {
-					key.iconPreview = crispPreview;
-				} else {
-					final Drawable preview = key.iconPreview.mutate();
-					if (mDayNightIconTintEnabled) {
-						preview.setColorFilter(previewIconColor, PorterDuff.Mode.SRC_IN);
-					} else {
-						preview.clearColorFilter();
-					}
-					key.iconPreview = preview;
-				}
-			}
+			key.iconPreview = null;
 		}
 	}
 
@@ -271,132 +307,28 @@ public class MyKeyboardView extends KeyboardView {
 		if (getId() == android.R.id.keyboardView) {
 			mDayNightIconTintEnabled = true;
 		}
-
-		/*
-		TypedArray a =
-            context.obtainStyledAttributes(
-                attrs, android.R.styleable.KeyboardView, defStyle, 0);
-
-        int n = a.getIndexCount();
-        
-        for (int i = 0; i < n; i++) {
-            int attr = a.getIndex(i);
-
-            switch (attr) {
-            case com.android.internal.R.styleable.KeyboardView_verticalCorrection:
-                mVerticalCorrection = a.getDimensionPixelOffset(attr, 0);
-                break;
-        }
-        */
+		setPreviewEnabled(false);
 	}
 
 	@Override
 	protected boolean onLongPress(Key popupKey) {
-		int popupKeyboardId = popupKey.popupResId;
-		if (popupKeyboardId != 0) {
-			fadePreview();
-		}
 		return super.onLongPress(popupKey);
 	}
 
 	@Override
 	public void closing() {
-		mShowPreviewHandler.removeCallbacksAndMessages(null);
-		if (mPreviewPopup != null && mPreviewPopup.isShowing()) {
-			try {
-				mPreviewPopup.dismiss();
-			} catch (final Exception ignored) {
-				// Window may already be detached
-			}
-		}
 		super.closing();
 	}
 
-	
-	
-	
-	//
-
 	public static final int NOT_A_KEY = -1;
 
-	private TextView mPreviewText;
-	private PopupWindow mPreviewPopup;
-	private int mPreviewTextSizeLarge;
-	private int mPreviewOffset;
-	private int mPreviewHeight;
 	private int mCurrentKeyIndex = NOT_A_KEY;
 	private Key[] mKeys;
-	private boolean mShowPreview = true;
-	private boolean mPreviewCentered = false;
-	private int mKeyTextSize;
-	private int mPopupPreviewX;
-	private int mPopupPreviewY;
-	private int mMiniKeyboardOffsetX;
-	private int mMiniKeyboardOffsetY;
-	private int mWindowY;
 	private int mProximityThreshold;
 	private int mLastFlingDir;
-	private Key mFirstKey;
-
-	private static final int[] mPreviewBackground = {
-		R.drawable.keyboard_key_feedback_background,
-		R.drawable.keyboard_key_feedback_d_background,
-		R.drawable.keyboard_key_feedback_l_background,
-		R.drawable.keyboard_key_feedback_u_background,
-		R.drawable.keyboard_key_feedback_r_background,
-	};
-	private static final Drawable[] mCursorIcon = new Drawable[5];
-
-	private static final int[] mCursorIconResId = {
-		0,
-		R.drawable.key_qwerty_down_b,
-		R.drawable.key_qwerty_left_b,
-		R.drawable.key_qwerty_up_b,
-		R.drawable.key_qwerty_right_b,
-	};
-
-	private int[] mOffsetInWindow = new int[2];
-	private int[] mWindowLocation = new int[2];
 
 	private static int MAX_NEARBY_KEYS = 12;
 	private int[] mDistances = new int[MAX_NEARBY_KEYS];
-
-	private static final int MSG_SHOW_PREVIEW = 1;
-	private static final int MSG_REMOVE_PREVIEW = 2;
-
-	private static final int DELAY_BEFORE_PREVIEW = 0;
-	private static final int DELAY_AFTER_PREVIEW = 200;
-	private static final int DELAY_AFTER_PREVIEW_FLICK = 250;
-	private static final int DEBOUNCE_TIME = 70;
-
-	Handler mShowPreviewHandler = new Handler() {
-		@Override
-		public void handleMessage(Message msg) {
-			switch (msg.what) {
-				case MSG_SHOW_PREVIEW:
-					showKey(msg.arg1, msg.arg2);
-					break;
-				case MSG_REMOVE_PREVIEW:
-					if (mPreviewText != null) {
-						mPreviewText.setVisibility(View.INVISIBLE);
-					}
-					break;
-			}
-		}
-	};
-
-	private CharSequence adjustCase(CharSequence label) {
-		final Keyboard kbd = getKeyboard();
-		if (kbd != null && kbd.isShifted() && (label != null) && (label.length() > 0) && (label.length() < 3)
-				&& Character.isLowerCase(label.charAt(0))) {
-			label = label.toString().toUpperCase();
-		}
-		return label;
-	}
-
-	private CharSequence getPreviewText(Key key) {
-		return adjustCase(key.label);
-	}
 
 	private void computeProximityThreshold(Keyboard keyboard) {
 		if (keyboard == null) return;
@@ -414,10 +346,10 @@ public class MyKeyboardView extends KeyboardView {
 	}
 
 	/**
-	 * init show preview
+	 * Initializes key geometry cache for touch hit-testing. Legacy key preview popups are removed.
 	 */
 	public void initShowPreview() {
-		Context context = getContext();
+		setPreviewEnabled(false);
 		Keyboard keyboard = getKeyboard();
 		if (keyboard == null) {
 			mKeys = null;
@@ -425,269 +357,24 @@ public class MyKeyboardView extends KeyboardView {
 		}
 		List<Key> keys = keyboard.getKeys();
 		mKeys = (keys != null) ? keys.toArray(new Key[keys.size()]) : new Key[0];
-
 		computeProximityThreshold(keyboard);
-		
-		if (mPreviewPopup == null) {
-			mPreviewPopup = new PopupWindow(context);
-			LayoutInflater inflate = (LayoutInflater)context.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
-			mPreviewText = (TextView) inflate.inflate(R.layout.keyboard_key_preview, null);
-		}
-		mPreviewTextSizeLarge = (int)mPreviewText.getTextSize();
-		mPreviewPopup.setContentView(mPreviewText);
-		mPreviewPopup.setBackgroundDrawable(null);
-
-		Resources res = getResources();
-		mKeyTextSize = res.getDimensionPixelSize(R.dimen.key_text_size);
-		mPreviewHeight = res.getDimensionPixelSize(R.dimen.key_preview_height);
-
-		mPreviewPopup.setTouchable(false);
-
-		final int cursorPreviewColor = mDayNightIconTintEnabled ? res.getColor(R.color.ime_preview_text) : Color.WHITE;
-		for (int i=0; i<mCursorIcon.length; i++) {
-			int id = mCursorIconResId[i];
-			if (id > 0) {
-				Drawable icon = SoftKeyIconDrawable.create(res, id, cursorPreviewColor, 0, 0);
-				if (icon == null) {
-					icon = res.getDrawable(id);
-					if (icon != null) {
-						icon = icon.mutate();
-						if (mDayNightIconTintEnabled) {
-							icon.setColorFilter(cursorPreviewColor, PorterDuff.Mode.SRC_IN);
-						} else {
-							icon.clearColorFilter();
-						}
-					}
-				}
-				if (icon != null) {
-					icon.setBounds(0, 0, icon.getIntrinsicWidth(), icon.getIntrinsicHeight());
-				}
-				mCursorIcon[i] = icon;
-			}
-		}
-
 		mLastFlingDir = -1;
 	}
 
 	/**
-	 * fade preview
+	 * No-op retained for callers after legacy key preview popup removal.
 	 */
 	public void fadePreview() {
-		showPreview(NOT_A_KEY, -1);
-	}
-
-	private boolean isMiniKeyActive() {
-		final Keyboard kbd = getKeyboard();
-		return (kbd instanceof MyHeightKeyboard) && ((MyHeightKeyboard) kbd).isMiniKey();
+		mCurrentKeyIndex = NOT_A_KEY;
+		mLastFlingDir = -1;
 	}
 
 	/**
-	 * show preview
-	 * @param keyIndex index
-	 * @param flingDir dir
+	 * Tracks key index and flick direction without showing any legacy key preview popup.
 	 */
 	public void showPreview(int keyIndex, int flingDir) {
-		if (keyIndex != NOT_A_KEY && isMiniKeyActive()) {
-			keyIndex = NOT_A_KEY;
-		}
-		int oldFlingDir = mLastFlingDir;
-		int oldKeyIndex = mCurrentKeyIndex;
-		final PopupWindow previewPopup = mPreviewPopup;
-		
 		mLastFlingDir = flingDir;
 		mCurrentKeyIndex = keyIndex;
-
-		// Release the old key and press the new key
-		/*
-		final Key[] keys = mKeys;
-		if (oldKeyIndex != mCurrentKeyIndex) {
-			if ((oldKeyIndex != NOT_A_KEY) && (keys.length > oldKeyIndex)) {
-				keys[oldKeyIndex].onReleased((mCurrentKeyIndex == NOT_A_KEY));
-				// invalidateKey(oldKeyIndex);
-			}
-			if ((mCurrentKeyIndex != NOT_A_KEY) && (keys.length > mCurrentKeyIndex)) {
-				keys[mCurrentKeyIndex].onPressed();
-				// invalidateKey(mCurrentKeyIndex);
-			}
-		}
-		*/
-		// If key changed and preview is on ...
-		if (((oldKeyIndex != mCurrentKeyIndex) || (oldFlingDir != mLastFlingDir)) && (null != previewPopup) && mShowPreview) {
-			mShowPreviewHandler.removeMessages(MSG_SHOW_PREVIEW);
-			if (previewPopup.isShowing()) {
-				if (keyIndex == NOT_A_KEY) {
-					mShowPreviewHandler.sendMessageDelayed(
-							mShowPreviewHandler.obtainMessage(MSG_REMOVE_PREVIEW), 
-							((oldFlingDir>0) ? DELAY_AFTER_PREVIEW_FLICK : DELAY_AFTER_PREVIEW)
-					);
-				}
-			}
-			if (keyIndex != NOT_A_KEY) {
-				if (previewPopup.isShowing() && mPreviewText.getVisibility() == View.VISIBLE) {
-					// Show right away, if it's already visible and finger is moving around
-					showKey(keyIndex, flingDir);
-				} else {
-					mShowPreviewHandler.sendMessageDelayed(
-							mShowPreviewHandler.obtainMessage(MSG_SHOW_PREVIEW, keyIndex, flingDir), 
-							DELAY_BEFORE_PREVIEW
-					);
-				}
-			}
-		}
-	}
-	
-	private static final String[] mCursorString = {"CURSOR"};
-	private void showKey(final int keyIndex, int flingDir) {
-		if (isMiniKeyActive()) return;
-		final PopupWindow previewPopup = mPreviewPopup;
-		final Key[] keys = mKeys;
-		if (previewPopup == null || mPreviewText == null || keys == null || mDefaultSoftKeyboard == null || getWindowToken() == null) return;
-		if (keyIndex < 0 || keyIndex >= keys.length) return;
-		Key key = keys[keyIndex];
-		if (mFirstKey == null) {
-			mFirstKey = key;
-			// Log.d("HyperWnn", "mFirstKey="+mFirstKey.codes[0]);
-		}
-		String[] keyString = null;
-		if (flingDir >= 0) {
-			// Log.d("HyperWnn", "flingDir="+flingDir);
-			int dir2 = -1;
-			switch (mDefaultSoftKeyboard.getPrevInputKeyCode()) {
-			case DefaultSoftKeyboard.KEYCODE_JP12_RIGHT:
-			case DefaultSoftKeyboard.KEYCODE_JP12_LEFT:
-			case DefaultSoftKeyboard.KEYCODE_JP12_UP:
-			case DefaultSoftKeyboard.KEYCODE_JP12_DOWN:
-			case DefaultSoftKeyboard.KEYCODE_ARROW_STOP:
-				if (flingDir > 0) {
-					keyString = mCursorString;
-				}
-				break;
-			case DefaultSoftKeyboard.KEYCODE_JP12_TOGGLE_MODE:
-			case DefaultSoftKeyboard.KEYCODE_JP12_TOGGLE_MODE2:
-			case DefaultSoftKeyboard.KEYCODE_QWERTY_TOGGLE_MODE:
-			case DefaultSoftKeyboard.KEYCODE_QWERTY_TOGGLE_MODE2:
-			case DefaultSoftKeyboard.KEYCODE_JP12_TOGGLE_MODE_TOP:
-			case DefaultSoftKeyboard.KEYCODE_QWERTY_TOGGLE_MODE_TOP:
-			case DefaultSoftKeyboard.KEYCODE_JP12_TOGGLE_MODE_BACK:
-			case DefaultSoftKeyboard.KEYCODE_QWERTY_TOGGLE_MODE_BACK:
-				break;
-			default:
-				dir2 = mDefaultSoftKeyboard.convertModeFlick(mDefaultSoftKeyboard.getTableIndex(mDefaultSoftKeyboard.getPrevInputKeyCode()), flingDir);
-				if (dir2 >= 0) {
-					keyString = mDefaultSoftKeyboard.convertFlickToKeyString(dir2);
-				} else {
-					flingDir = -1;
-				}
-				break;
-			}
-			if (mDayNightIconTintEnabled) {
-				mPreviewText.setBackgroundResource(R.drawable.bg_key_preview);
-			} else if (flingDir >= 0) {
-				mPreviewText.setBackgroundResource(mPreviewBackground[flingDir]);
-			} else {
-				mPreviewText.setBackgroundResource(R.drawable.keyboard_key_feedback_background);
-			}
-		} else {
-			mPreviewText.setBackgroundResource(mDayNightIconTintEnabled
-					? R.drawable.bg_key_preview
-					: R.drawable.keyboard_key_feedback_background);
-		}
-		if ((null == keyString) && (key.icon != null)) {
-			mPreviewText.setCompoundDrawables(
-			  null, null, null, 
-			  ((key.iconPreview) != null ? key.iconPreview : key.icon)
-			);
-			mPreviewText.setText(null);
-		} else {
-			if (keyString == mCursorString) {
-				mPreviewText.setCompoundDrawables(
-				  null, null, null, 
-				  mCursorIcon[flingDir]
-				);
-				mPreviewText.setText(null);
-			} else {
-				mPreviewText.setCompoundDrawables(null, null, null, null);
-				if (null != keyString) {
-					mPreviewText.setText(keyString[0]);
-					mPreviewText.setTextSize(TypedValue.COMPLEX_UNIT_PX, mPreviewTextSizeLarge);
-					mPreviewText.setTypeface(Typeface.DEFAULT);
-				} else {
-					mPreviewText.setText(getPreviewText(key));
-					if (key.label.length() > 1 && key.codes.length < 2) {
-						mPreviewText.setTextSize(TypedValue.COMPLEX_UNIT_PX, mKeyTextSize);
-						mPreviewText.setTypeface(Typeface.DEFAULT_BOLD);
-					} else {
-						mPreviewText.setTextSize(TypedValue.COMPLEX_UNIT_PX, mPreviewTextSizeLarge);
-						mPreviewText.setTypeface(Typeface.DEFAULT);
-					}
-				}
-			}
-		}
-		mPreviewText.measure(MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED), 
-				MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
-		int popupWidth = Math.max(mPreviewText.getMeasuredWidth(), mFirstKey.width 
-				+ mPreviewText.getPaddingLeft() + mPreviewText.getPaddingRight());
-		// final int popupHeight = Math.max(mPreviewHeight, key.height);
-		final float scale = getContext().getResources().getDisplayMetrics().density;
-		final int popupHeight = (int)(/*mKeyTextSize * scale*/ mPreviewTextSizeLarge * 1.25)
-				+ (mPreviewText.getPaddingTop() + mPreviewText.getPaddingBottom());
-		LayoutParams lp = mPreviewText.getLayoutParams();
-		if (lp != null) {
-			lp.width = popupWidth;
-			lp.height = popupHeight;
-		}
-		if (!mPreviewCentered) {
-			mPopupPreviewX = mFirstKey.x - mPreviewText.getPaddingLeft() + getPaddingLeft();
-			mPopupPreviewY = mFirstKey.y - (keys[0].height/2) - popupHeight + mPreviewOffset;
-		} else {
-			// TODO: Fix this if centering is brought back
-			mPopupPreviewX = 160 - mPreviewText.getMeasuredWidth() / 2;
-			mPopupPreviewY = - mPreviewText.getMeasuredHeight();
-		}
-		mShowPreviewHandler.removeMessages(MSG_REMOVE_PREVIEW);
-		getLocationInWindow(mOffsetInWindow);
-		mOffsetInWindow[0] += mMiniKeyboardOffsetX; // Offset may be zero
-		mOffsetInWindow[1] += mMiniKeyboardOffsetY; // Offset may be zero
-		getLocationOnScreen(mWindowLocation);
-		mWindowY = mWindowLocation[1];
-		// Set the preview background state
-		/*
-		mPreviewText.getBackground().setState(
-				key.popupResId != 0 ? LONG_PRESSABLE_STATE_SET : EMPTY_STATE_SET);
-		*/
-		mPopupPreviewX += mOffsetInWindow[0];
-		mPopupPreviewY += mOffsetInWindow[1];
-
-		// If the popup cannot be shown above the key, put it on the side
-		if (mPopupPreviewY + mWindowY < 0) {
-			// If the key you're pressing is on the left side of the keyboard, show the popup on
-			// the right, offset by enough to see at least one key to the left/right.
-			if (mFirstKey.x + key.width <= getWidth() / 2) {
-				mPopupPreviewX += (int) (key.width * 2.5);
-			} else {
-				mPopupPreviewX -= (int) (key.width * 2.5);
-			}
-			mPopupPreviewY += popupHeight;
-		}
-
-		if (previewPopup.isShowing()) {
-			try {
-				previewPopup.update(mPopupPreviewX, mPopupPreviewY, popupWidth, popupHeight);
-			} catch (final Exception ignored) {
-			}
-		} else {
-			previewPopup.setWidth(popupWidth);
-			previewPopup.setHeight(popupHeight);
-			try {
-				previewPopup.showAtLocation(
-						this, Gravity.NO_GRAVITY, 
-						mPopupPreviewX, mPopupPreviewY
-						);
-			} catch (final Exception e) {
-				Log.i("HyperWnn", "showAtLocation() failed");
-			}
-		}
-		mPreviewText.setVisibility(View.VISIBLE);
 	}
 
 	public int getKeyIndices(int x, int y, int[] allKeys) {
@@ -756,17 +443,12 @@ public class MyKeyboardView extends KeyboardView {
 	
 	public void resetKeyboardFlingDir() {
 		mLastFlingDir = -1;
-		mFirstKey = null;
 	}
 
 	public boolean isPreviewPopupShown() {
-		return (mPreviewPopup != null && mPreviewText != null
-				&& mPreviewPopup.isShowing()
-				&& mPreviewText.getVisibility() == View.VISIBLE);
+		return false;
 	}
-	
-	
-	
+
 	/**
 	 * @param kbd keyboard
 	 */
@@ -777,8 +459,6 @@ public class MyKeyboardView extends KeyboardView {
 		}
 	}
 
-	
-	
 	/**
 	 * @return VerticalCorrection
 	 */
@@ -791,7 +471,7 @@ public class MyKeyboardView extends KeyboardView {
 	 * @param editor editor
 	 */
 	public void setPreferences(final SharedPreferences pref, final EditorInfo editor) {
-		mShowPreview = pref.getBoolean("popup_preview", true);
+		setPreviewEnabled(false);
 	}
 
 	@Override

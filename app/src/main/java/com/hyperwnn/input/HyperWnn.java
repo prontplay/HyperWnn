@@ -454,16 +454,50 @@ public class HyperWnn extends InputMethodService {
 				return true;
 			}
 		}
-		if (mCustomHardKeyHook.onKeyDown(event.getKeyCode(), event, isInputViewShown())) {
-			mConsumeDownEvent = true;
-			return true;
+		if (mInputViewManager instanceof DefaultSoftKeyboard
+				&& ((DefaultSoftKeyboard) mInputViewManager).isSymbolPickerShowing()) {
+			if (((DefaultSoftKeyboard) mInputViewManager).onKeyDownSymbolPicker(event.getKeyCode())) {
+				mPopupConsumedKeyCode = event.getKeyCode();
+				mConsumeDownEvent = true;
+				return true;
+			}
 		}
+		final boolean isCandidateFullView = (mCandidatesViewManager != null
+				&& mCandidatesViewManager.getViewType() == CandidatesViewManager.VIEW_TYPE_FULL);
+		if (!(isCandidateFullView && event.getKeyCode() == KeyEvent.KEYCODE_BACK)) {
+			if (mCustomHardKeyHook.onKeyDown(event.getKeyCode(), event, isInputViewShown())) {
+				mConsumeDownEvent = true;
+				return true;
+			}
+		}
+		event = withVirtualShiftMeta(event);
 		mConsumeDownEvent = onEvent(new HyperWnnEvent(event));
 		ret = mConsumeDownEvent;
 		if (!ret) {
 			ret = super.onKeyDown(keyCode, event);
 		}
 		return ret;
+	}
+
+	protected KeyEvent withVirtualShiftMeta(final KeyEvent event) {
+		if (event == null || !mCustomHardKeyHook.isShiftActive()) {
+			return event;
+		}
+		final int shiftMeta = KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON;
+		if ((event.getMetaState() & shiftMeta) == shiftMeta) {
+			return event;
+		}
+		return new KeyEvent(
+				event.getDownTime(),
+				event.getEventTime(),
+				event.getAction(),
+				event.getKeyCode(),
+				event.getRepeatCount(),
+				event.getMetaState() | shiftMeta,
+				event.getDeviceId(),
+				event.getScanCode(),
+				event.getFlags(),
+				event.getSource());
 	}
 
 	private void sendKeyCodeTestBroadcast(final int action, final int keyCode, final KeyEvent event) {
@@ -492,7 +526,7 @@ public class HyperWnn extends InputMethodService {
 	private int mPopupConsumedKeyCode = KeyEvent.KEYCODE_UNKNOWN;
 
 	/** @see android.inputmethodservice.InputMethodService#onKeyUp */
-	@Override public boolean onKeyUp(final int keyCode, final KeyEvent event) {
+	@Override public boolean onKeyUp(final int keyCode, KeyEvent event) {
 		if (mKeyCodeTest) {
 			sendKeyCodeTestBroadcast(KeyEvent.ACTION_UP, keyCode, event);
 		}
@@ -503,6 +537,7 @@ public class HyperWnn extends InputMethodService {
 		if (mCustomHardKeyHook.onKeyUp(event.getKeyCode(), event, isInputViewShown())) {
 			return true;
 		}
+		event = withVirtualShiftMeta(event);
 		boolean ret = mConsumeDownEvent;
 		if (!ret) {
 			ret = super.onKeyUp(keyCode, event);
@@ -2201,7 +2236,7 @@ public class HyperWnn extends InputMethodService {
 	}
 
 	private final Handler mHandlerCustomHardKey = new Handler();
-	private final CustomHardKeyHook mCustomHardKeyHook = new CustomHardKeyHook(new CustomHardKeyHook.Callback() {
+	protected final CustomHardKeyHook mCustomHardKeyHook = new CustomHardKeyHook(new CustomHardKeyHook.Callback() {
 		@Override
 		public void scheduleLongPress(final Runnable action, final long delayMs) {
 			mHandlerCustomHardKey.postDelayed(action, delayMs);
@@ -2228,24 +2263,42 @@ public class HyperWnn extends InputMethodService {
 
 		@Override
 		public void onSendShiftKeyDown() {
-			final KeyEvent down = new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_SHIFT_LEFT);
+			final long now = android.os.SystemClock.uptimeMillis();
+			final KeyEvent down = new KeyEvent(
+					now, now,
+					KeyEvent.ACTION_DOWN,
+					KeyEvent.KEYCODE_SHIFT_LEFT,
+					0,
+					KeyEvent.META_SHIFT_ON | KeyEvent.META_SHIFT_LEFT_ON);
 			if (!onEvent(new HyperWnnEvent(down))) {
 				final InputConnection ic = getCurrentInputConnection();
 				if (ic != null) {
 					ic.sendKeyEvent(down);
 				}
 			}
+			refreshStatusIcon();
 		}
 
 		@Override
 		public void onSendShiftKeyUp() {
-			final KeyEvent up = new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_SHIFT_LEFT);
+			final long now = android.os.SystemClock.uptimeMillis();
+			final KeyEvent up = new KeyEvent(
+					now, now,
+					KeyEvent.ACTION_UP,
+					KeyEvent.KEYCODE_SHIFT_LEFT,
+					0,
+					0);
 			if (!onEvent(new HyperWnnEvent(up))) {
 				final InputConnection ic = getCurrentInputConnection();
 				if (ic != null) {
 					ic.sendKeyEvent(up);
+					ic.clearMetaKeyStates(
+							KeyEvent.META_SHIFT_ON
+							| KeyEvent.META_SHIFT_LEFT_ON
+							| KeyEvent.META_SHIFT_RIGHT_ON);
 				}
 			}
+			refreshStatusIcon();
 		}
 
 		@Override
@@ -2300,6 +2353,23 @@ public class HyperWnn extends InputMethodService {
 			}
 		}
 	});
+
+	/**
+	 * Returns {@code true} when Shift state should be shown on the status bar icon.
+	 * Subclasses may override to include hardware Shift state.
+	 */
+	public boolean isShiftIndicatorActive() {
+		return mCustomHardKeyHook.isShiftActive();
+	}
+
+	/**
+	 * Refreshes the IME status bar icon to reflect the latest input mode and Shift state.
+	 */
+	protected void refreshStatusIcon() {
+		if (mInputViewManager instanceof DefaultSoftKeyboard) {
+			((DefaultSoftKeyboard) mInputViewManager).setStatusIcon();
+		}
+	}
 
 	/**
 	 * Cycle input mode (hiragana / alphabet / number) triggered by custom hardware key hook.
@@ -2416,6 +2486,7 @@ public class HyperWnn extends InputMethodService {
 				pref.getBoolean(CustomHardKeyHook.PREF_ZERO_LONG_SPACE, true),
 				pref.getBoolean(CustomHardKeyHook.PREF_CALL_SHORT_REVERSE, true),
 				pref.getBoolean(CustomHardKeyHook.PREF_CALL_LONG_SHIFT, true),
+				pref.getBoolean(CustomHardKeyHook.PREF_CALL_LONG_SHIFT_LATCH, true),
 				pref.getInt(CustomHardKeyHook.PREF_LONGPRESS_TIMEOUT, CustomHardKeyHook.DEFAULT_LONGPRESS_TIMEOUT_MS));
     }
 

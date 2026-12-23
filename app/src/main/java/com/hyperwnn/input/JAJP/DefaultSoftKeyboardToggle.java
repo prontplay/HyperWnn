@@ -245,42 +245,39 @@ public class DefaultSoftKeyboardToggle extends DefaultSoftKeyboardJAJP {
 
 		int[] keyTable = getPortraitKeyTable();
 		int keytype_qwerty = KEYTYPE_QWERTY;
-		if (mUseQwertySubTen || isMinimizeSoftKeyboardByHardKeyboard()) {
-			switch (mSubTenQwertyMode) {
-				default:
-				case 0:
-					keyTable = selectSubTenQwertyLandKeyTable;
-					break;
-				case 1:
-					keyTable = selectSubTenQwertyLandKeyTable2;
-					break;
-				case 2:
-					keyTable = selectSubTenQwertyLandKeyTable3;
-					break;
-			}
+		if (shouldMinimizeQwertyByHardKey()) {
+			keyTable = selectSubTenQwertyLandKeyTable;
 			keytype_qwerty = KEYTYPE_SUBTEN_QWERTY;
 		}
 
-		int[] keyTable2 = selectPortKeyTable;
-		int keytype_12key = KEYTYPE_12KEY;
+		int[] full12Port = selectPortKeyTable;
 		if ((mFlickNicoInput != NICOFLICK_NONE) && mFlickGuide) {
-			keyTable2 = selectFlickPortKeyTable;
+			full12Port = selectFlickPortKeyTable;
 		}
-		if (mUse12KeySubTen || isMinimizeSoftKeyboardByHardKeyboard()) {
-			switch (mSubTen12KeyMode) {
-				default:
-				case 0:
-					keyTable2 = selectSubTenPortKeyTable;
-					break;
-				case 1:
-					keyTable2 = selectSubTenPortKeyTable2;
-					break;
-				case 2:
-					keyTable2 = selectSubTenPortKeyTable3;
-					break;
-			}
-			keytype_12key = KEYTYPE_SUBTEN_12KEY;
+		final int[] mini12Port;
+		switch (mSubTen12KeyMode) {
+			default:
+			case 0:
+				mini12Port = selectSubTenPortKeyTable;
+				break;
+			case 1:
+				mini12Port = selectSubTenPortKeyTable2;
+				break;
+			case 2:
+				mini12Port = selectSubTenPortKeyTable3;
+				break;
 		}
+		final boolean fallbackMiniPort = mUse12KeySubTen || isMinimizeSoftKeyboardByHardKeyboard();
+		final boolean miniKanaPort = isMiniKeyForGroup(mSetupKbdKana, fallbackMiniPort);
+		final boolean miniAlphaPort = isMiniKeyForGroup(mSetupKbdAlpha, fallbackMiniPort);
+		final boolean miniNumPort = isMiniKeyForGroup(mSetupKbdNum, fallbackMiniPort);
+
+		final int[] kanaTablePort = miniKanaPort ? mini12Port : full12Port;
+		final int kanaTypePort = miniKanaPort ? KEYTYPE_SUBTEN_12KEY : KEYTYPE_12KEY;
+		final int[] alphaTablePort = miniAlphaPort ? mini12Port : full12Port;
+		final int alphaTypePort = miniAlphaPort ? KEYTYPE_SUBTEN_12KEY : KEYTYPE_12KEY;
+		final int[] numTablePort = miniNumPort ? mini12Port : full12Port;
+		final int numTypePort = miniNumPort ? KEYTYPE_SUBTEN_12KEY : KEYTYPE_12KEY;
 
 		MyHeightKeyboard[][] keyList;
 
@@ -293,7 +290,7 @@ public class DefaultSoftKeyboardToggle extends DefaultSoftKeyboardJAJP {
 		keyList[KEYMODE_JA_HALF_ALPHABET][0] = new MyHeightKeyboard(mWnn, keyTable[8], mInputViewHeightIndex, keytype_qwerty, true);
 		keyList[KEYMODE_JA_HALF_NUMBER][0]   = new MyHeightKeyboard(mWnn, keyTable[10], mInputViewHeightIndex, keytype_qwerty, true);
 		keyList[KEYMODE_JA_HALF_KATAKANA][0] = new MyHeightKeyboard(mWnn, keyTable[12], mInputViewHeightIndex, keytype_qwerty, true);
-		keyList[KEYMODE_JA_HALF_PHONE][0]    = new MyHeightKeyboard(mWnn, keyTable2[6], mInputViewHeightIndex, keytype_12key, true);
+		keyList[KEYMODE_JA_HALF_PHONE][0]    = new MyHeightKeyboard(mWnn, numTablePort[6], mInputViewHeightIndex, numTypePort, true);
 		keyList[KEYMODE_JA_FULL_NICO][0]     = keyList[KEYMODE_JA_FULL_HIRAGANA][0];
 		keyList[KEYMODE_JA_FULL_NICO_KATAKANA][0]     = keyList[KEYMODE_JA_FULL_KATAKANA][0];
 		keyList[KEYMODE_JA_HALF_NICO_KATAKANA][0]     = keyList[KEYMODE_JA_HALF_KATAKANA][0];
@@ -307,42 +304,42 @@ public class DefaultSoftKeyboardToggle extends DefaultSoftKeyboardJAJP {
 		keyList[KEYMODE_JA_HALF_ALPHABET][0] = new MyHeightKeyboard(mWnn, keyTable[9], mInputViewHeightIndex, keytype_qwerty, true);
 		keyList[KEYMODE_JA_HALF_NUMBER][0]   = new MyHeightKeyboard(mWnn, keyTable[11], mInputViewHeightIndex, keytype_qwerty, true);
 		keyList[KEYMODE_JA_HALF_KATAKANA][0] = new MyHeightKeyboard(mWnn, keyTable[13], mInputViewHeightIndex, keytype_qwerty, true);
-		keyList[KEYMODE_JA_HALF_PHONE][0]    = new MyHeightKeyboard(mWnn, keyTable2[6], mInputViewHeightIndex, keytype_12key, true);
+		keyList[KEYMODE_JA_HALF_PHONE][0]    = new MyHeightKeyboard(mWnn, numTablePort[6], mInputViewHeightIndex, numTypePort, true);
 		keyList[KEYMODE_JA_FULL_NICO][0]     = keyList[KEYMODE_JA_FULL_HIRAGANA][0];
 		keyList[KEYMODE_JA_FULL_NICO_KATAKANA][0]     = keyList[KEYMODE_JA_FULL_KATAKANA][0];
 		keyList[KEYMODE_JA_HALF_NICO_KATAKANA][0]     = keyList[KEYMODE_JA_HALF_KATAKANA][0];
 
 		/* 12-keys shift_off (portrait) */
 		keyList = mKeyboard[LANG_JA][PORTRAIT][KEYBOARD_12KEY][KEYBOARD_SHIFT_OFF];
-		keyList[KEYMODE_JA_FULL_HIRAGANA][0] = new MyHeightKeyboard(mWnn, keyTable2[0], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_FULL_HIRAGANA][1] = new MyHeightKeyboard(mWnn, keyTable2[1], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_FULL_KATAKANA][0] = new MyHeightKeyboard(mWnn, keyTable2[2], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_FULL_KATAKANA][1] = new MyHeightKeyboard(mWnn, keyTable2[3], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_HALF_KATAKANA][0] = new MyHeightKeyboard(mWnn, keyTable2[4], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_HALF_KATAKANA][1] = new MyHeightKeyboard(mWnn, keyTable2[5], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_HALF_PHONE][0]    = new MyHeightKeyboard(mWnn, keyTable2[6], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_FULL_ALPHABET][0] = new MyHeightKeyboard(mWnn, keyTable2[7], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_FULL_ALPHABET][1] = new MyHeightKeyboard(mWnn, keyTable2[8], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_FULL_NUMBER][0]   = new MyHeightKeyboard(mWnn, keyTable2[9], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_HALF_ALPHABET][0] = new MyHeightKeyboard(mWnn, keyTable2[10], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_HALF_ALPHABET][1] = new MyHeightKeyboard(mWnn, keyTable2[11], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_HALF_NUMBER][0]   = new MyHeightKeyboard(mWnn, keyTable2[12], mInputViewHeightIndex, keytype_12key, true);
+		keyList[KEYMODE_JA_FULL_HIRAGANA][0] = new MyHeightKeyboard(mWnn, kanaTablePort[0], mInputViewHeightIndex, kanaTypePort, true);
+		keyList[KEYMODE_JA_FULL_HIRAGANA][1] = new MyHeightKeyboard(mWnn, kanaTablePort[1], mInputViewHeightIndex, kanaTypePort, true);
+		keyList[KEYMODE_JA_FULL_KATAKANA][0] = new MyHeightKeyboard(mWnn, kanaTablePort[2], mInputViewHeightIndex, kanaTypePort, true);
+		keyList[KEYMODE_JA_FULL_KATAKANA][1] = new MyHeightKeyboard(mWnn, kanaTablePort[3], mInputViewHeightIndex, kanaTypePort, true);
+		keyList[KEYMODE_JA_HALF_KATAKANA][0] = new MyHeightKeyboard(mWnn, kanaTablePort[4], mInputViewHeightIndex, kanaTypePort, true);
+		keyList[KEYMODE_JA_HALF_KATAKANA][1] = new MyHeightKeyboard(mWnn, kanaTablePort[5], mInputViewHeightIndex, kanaTypePort, true);
+		keyList[KEYMODE_JA_HALF_PHONE][0]    = new MyHeightKeyboard(mWnn, numTablePort[6], mInputViewHeightIndex, numTypePort, true);
+		keyList[KEYMODE_JA_FULL_ALPHABET][0] = new MyHeightKeyboard(mWnn, alphaTablePort[7], mInputViewHeightIndex, alphaTypePort, true);
+		keyList[KEYMODE_JA_FULL_ALPHABET][1] = new MyHeightKeyboard(mWnn, alphaTablePort[8], mInputViewHeightIndex, alphaTypePort, true);
+		keyList[KEYMODE_JA_FULL_NUMBER][0]   = new MyHeightKeyboard(mWnn, numTablePort[9], mInputViewHeightIndex, numTypePort, true);
+		keyList[KEYMODE_JA_HALF_ALPHABET][0] = new MyHeightKeyboard(mWnn, alphaTablePort[10], mInputViewHeightIndex, alphaTypePort, true);
+		keyList[KEYMODE_JA_HALF_ALPHABET][1] = new MyHeightKeyboard(mWnn, alphaTablePort[11], mInputViewHeightIndex, alphaTypePort, true);
+		keyList[KEYMODE_JA_HALF_NUMBER][0]   = new MyHeightKeyboard(mWnn, numTablePort[12], mInputViewHeightIndex, numTypePort, true);
 
 		/* 12-keys shift_on (portrait) */
 		keyList = mKeyboard[LANG_JA][PORTRAIT][KEYBOARD_12KEY][KEYBOARD_SHIFT_ON];
-		keyList[KEYMODE_JA_FULL_HIRAGANA][0] = new MyHeightKeyboard(mWnn, keyTable2[13], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_FULL_HIRAGANA][1] = new MyHeightKeyboard(mWnn, keyTable2[14], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_FULL_KATAKANA][0] = new MyHeightKeyboard(mWnn, keyTable2[15], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_FULL_KATAKANA][1] = new MyHeightKeyboard(mWnn, keyTable2[16], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_HALF_KATAKANA][0] = new MyHeightKeyboard(mWnn, keyTable2[17], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_HALF_KATAKANA][1] = new MyHeightKeyboard(mWnn, keyTable2[18], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_HALF_PHONE][0]    = new MyHeightKeyboard(mWnn, keyTable2[19], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_FULL_ALPHABET][0] = new MyHeightKeyboard(mWnn, keyTable2[20], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_FULL_ALPHABET][1] = new MyHeightKeyboard(mWnn, keyTable2[21], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_FULL_NUMBER][0]   = new MyHeightKeyboard(mWnn, keyTable2[22], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_HALF_ALPHABET][0] = new MyHeightKeyboard(mWnn, keyTable2[23], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_HALF_ALPHABET][1] = new MyHeightKeyboard(mWnn, keyTable2[24], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_HALF_NUMBER][0]   = new MyHeightKeyboard(mWnn, keyTable2[25], mInputViewHeightIndex, keytype_12key, true);
+		keyList[KEYMODE_JA_FULL_HIRAGANA][0] = new MyHeightKeyboard(mWnn, kanaTablePort[13], mInputViewHeightIndex, kanaTypePort, true);
+		keyList[KEYMODE_JA_FULL_HIRAGANA][1] = new MyHeightKeyboard(mWnn, kanaTablePort[14], mInputViewHeightIndex, kanaTypePort, true);
+		keyList[KEYMODE_JA_FULL_KATAKANA][0] = new MyHeightKeyboard(mWnn, kanaTablePort[15], mInputViewHeightIndex, kanaTypePort, true);
+		keyList[KEYMODE_JA_FULL_KATAKANA][1] = new MyHeightKeyboard(mWnn, kanaTablePort[16], mInputViewHeightIndex, kanaTypePort, true);
+		keyList[KEYMODE_JA_HALF_KATAKANA][0] = new MyHeightKeyboard(mWnn, kanaTablePort[17], mInputViewHeightIndex, kanaTypePort, true);
+		keyList[KEYMODE_JA_HALF_KATAKANA][1] = new MyHeightKeyboard(mWnn, kanaTablePort[18], mInputViewHeightIndex, kanaTypePort, true);
+		keyList[KEYMODE_JA_HALF_PHONE][0]    = new MyHeightKeyboard(mWnn, numTablePort[19], mInputViewHeightIndex, numTypePort, true);
+		keyList[KEYMODE_JA_FULL_ALPHABET][0] = new MyHeightKeyboard(mWnn, alphaTablePort[20], mInputViewHeightIndex, alphaTypePort, true);
+		keyList[KEYMODE_JA_FULL_ALPHABET][1] = new MyHeightKeyboard(mWnn, alphaTablePort[21], mInputViewHeightIndex, alphaTypePort, true);
+		keyList[KEYMODE_JA_FULL_NUMBER][0]   = new MyHeightKeyboard(mWnn, numTablePort[22], mInputViewHeightIndex, numTypePort, true);
+		keyList[KEYMODE_JA_HALF_ALPHABET][0] = new MyHeightKeyboard(mWnn, alphaTablePort[23], mInputViewHeightIndex, alphaTypePort, true);
+		keyList[KEYMODE_JA_HALF_ALPHABET][1] = new MyHeightKeyboard(mWnn, alphaTablePort[24], mInputViewHeightIndex, alphaTypePort, true);
+		keyList[KEYMODE_JA_HALF_NUMBER][0]   = new MyHeightKeyboard(mWnn, numTablePort[25], mInputViewHeightIndex, numTypePort, true);
 	}
 
 	/**
@@ -360,42 +357,39 @@ public class DefaultSoftKeyboardToggle extends DefaultSoftKeyboardJAJP {
 
 		int[] keyTable = getLandscapeKeyTable();
 		int keytype_qwerty = KEYTYPE_QWERTY;
-		if (mUseQwertySubTen || isMinimizeSoftKeyboardByHardKeyboard()) {
-			switch (mSubTenQwertyMode) {
-				default:
-				case 0:
-					keyTable = selectSubTenQwertyLandKeyTable;
-					break;
-				case 1:
-					keyTable = selectSubTenQwertyLandKeyTable2;
-					break;
-				case 2:
-					keyTable = selectSubTenQwertyLandKeyTable3;
-					break;
-			}
+		if (shouldMinimizeQwertyByHardKey()) {
+			keyTable = selectSubTenQwertyLandKeyTable;
 			keytype_qwerty = KEYTYPE_SUBTEN_QWERTY;
 		}
 
-		int[] keyTable2 = selectLandKeyTable;
-		int keytype_12key = KEYTYPE_12KEY;
+		int[] full12Land = selectLandKeyTable;
 		if ((mFlickNicoInput != NICOFLICK_NONE) && mFlickGuide) {
-			keyTable2 = selectFlickLandKeyTable;
+			full12Land = selectFlickLandKeyTable;
 		}
-		if (mUse12KeySubTen || isMinimizeSoftKeyboardByHardKeyboard()) {
-			switch (mSubTen12KeyMode) {
-				default:
-				case 0:
-					keyTable2 = selectSubTenLandKeyTable;
-					break;
-				case 1:
-					keyTable2 = selectSubTenLandKeyTable2;
-					break;
-				case 2:
-					keyTable2 = selectSubTenLandKeyTable3;
-					break;
-			}
-			keytype_12key = KEYTYPE_SUBTEN_12KEY;
+		final int[] mini12Land;
+		switch (mSubTen12KeyMode) {
+			default:
+			case 0:
+				mini12Land = selectSubTenLandKeyTable;
+				break;
+			case 1:
+				mini12Land = selectSubTenLandKeyTable2;
+				break;
+			case 2:
+				mini12Land = selectSubTenLandKeyTable3;
+				break;
 		}
+		final boolean fallbackMiniLand = mUse12KeySubTen || isMinimizeSoftKeyboardByHardKeyboard();
+		final boolean miniKanaLand = isMiniKeyForGroup(mSetupKbdKana, fallbackMiniLand);
+		final boolean miniAlphaLand = isMiniKeyForGroup(mSetupKbdAlpha, fallbackMiniLand);
+		final boolean miniNumLand = isMiniKeyForGroup(mSetupKbdNum, fallbackMiniLand);
+
+		final int[] kanaTableLand = miniKanaLand ? mini12Land : full12Land;
+		final int kanaTypeLand = miniKanaLand ? KEYTYPE_SUBTEN_12KEY : KEYTYPE_12KEY;
+		final int[] alphaTableLand = miniAlphaLand ? mini12Land : full12Land;
+		final int alphaTypeLand = miniAlphaLand ? KEYTYPE_SUBTEN_12KEY : KEYTYPE_12KEY;
+		final int[] numTableLand = miniNumLand ? mini12Land : full12Land;
+		final int numTypeLand = miniNumLand ? KEYTYPE_SUBTEN_12KEY : KEYTYPE_12KEY;
 
 		MyHeightKeyboard[][] keyList;
 		/* qwerty shift_off (landscape) */
@@ -407,7 +401,7 @@ public class DefaultSoftKeyboardToggle extends DefaultSoftKeyboardJAJP {
 		keyList[KEYMODE_JA_HALF_ALPHABET][0] = new MyHeightKeyboard(mWnn, keyTable[8], mInputViewHeightIndex, keytype_qwerty, false);
 		keyList[KEYMODE_JA_HALF_NUMBER][0]   = new MyHeightKeyboard(mWnn, keyTable[10], mInputViewHeightIndex, keytype_qwerty, false);
 		keyList[KEYMODE_JA_HALF_KATAKANA][0] = new MyHeightKeyboard(mWnn, keyTable[12], mInputViewHeightIndex, keytype_qwerty, false);
-		keyList[KEYMODE_JA_HALF_PHONE][0]    = new MyHeightKeyboard(mWnn, keyTable2[12], mInputViewHeightIndex, keytype_12key, false);
+		keyList[KEYMODE_JA_HALF_PHONE][0]    = new MyHeightKeyboard(mWnn, numTableLand[12], mInputViewHeightIndex, numTypeLand, false);
 		keyList[KEYMODE_JA_FULL_NICO][0]     = keyList[KEYMODE_JA_FULL_HIRAGANA][0];
 		keyList[KEYMODE_JA_FULL_NICO_KATAKANA][0]     = keyList[KEYMODE_JA_FULL_KATAKANA][0];
 		keyList[KEYMODE_JA_HALF_NICO_KATAKANA][0]     = keyList[KEYMODE_JA_HALF_KATAKANA][0];
@@ -421,42 +415,42 @@ public class DefaultSoftKeyboardToggle extends DefaultSoftKeyboardJAJP {
 		keyList[KEYMODE_JA_HALF_ALPHABET][0] = new MyHeightKeyboard(mWnn, keyTable[9], mInputViewHeightIndex, keytype_qwerty, false);
 		keyList[KEYMODE_JA_HALF_NUMBER][0]   = new MyHeightKeyboard(mWnn, keyTable[11], mInputViewHeightIndex, keytype_qwerty, false);
 		keyList[KEYMODE_JA_HALF_KATAKANA][0] = new MyHeightKeyboard(mWnn, keyTable[13], mInputViewHeightIndex, keytype_qwerty, false);
-		keyList[KEYMODE_JA_HALF_PHONE][0]    = new MyHeightKeyboard(mWnn, keyTable2[12], mInputViewHeightIndex, keytype_12key, false);
+		keyList[KEYMODE_JA_HALF_PHONE][0]    = new MyHeightKeyboard(mWnn, numTableLand[12], mInputViewHeightIndex, numTypeLand, false);
 		keyList[KEYMODE_JA_FULL_NICO][0]     = keyList[KEYMODE_JA_FULL_HIRAGANA][0];
 		keyList[KEYMODE_JA_FULL_NICO_KATAKANA][0]     = keyList[KEYMODE_JA_FULL_KATAKANA][0];
 		keyList[KEYMODE_JA_HALF_NICO_KATAKANA][0]     = keyList[KEYMODE_JA_HALF_KATAKANA][0];
 
 		/* 12-keys shift_off (landscape) */
 		keyList = mKeyboard[LANG_JA][LANDSCAPE][KEYBOARD_12KEY][KEYBOARD_SHIFT_OFF];
-		keyList[KEYMODE_JA_FULL_HIRAGANA][0] = new MyHeightKeyboard(mWnn, keyTable2[0], mInputViewHeightIndex, keytype_12key, false);
-		keyList[KEYMODE_JA_FULL_HIRAGANA][1] = new MyHeightKeyboard(mWnn, keyTable2[1], mInputViewHeightIndex, keytype_12key, false);
-		keyList[KEYMODE_JA_FULL_KATAKANA][0] = new MyHeightKeyboard(mWnn, keyTable2[2], mInputViewHeightIndex, keytype_12key, false);
-		keyList[KEYMODE_JA_FULL_KATAKANA][1] = new MyHeightKeyboard(mWnn, keyTable2[3], mInputViewHeightIndex, keytype_12key, false);
-		keyList[KEYMODE_JA_HALF_KATAKANA][0] = new MyHeightKeyboard(mWnn, keyTable2[4], mInputViewHeightIndex, keytype_12key, false);
-		keyList[KEYMODE_JA_HALF_KATAKANA][1] = new MyHeightKeyboard(mWnn, keyTable2[5], mInputViewHeightIndex, keytype_12key, false);
-		keyList[KEYMODE_JA_HALF_PHONE][0]    = new MyHeightKeyboard(mWnn, keyTable2[6], mInputViewHeightIndex, keytype_12key, false);
-		keyList[KEYMODE_JA_FULL_ALPHABET][0] = new MyHeightKeyboard(mWnn, keyTable2[7], mInputViewHeightIndex, keytype_12key, false);
-		keyList[KEYMODE_JA_FULL_ALPHABET][1] = new MyHeightKeyboard(mWnn, keyTable2[8], mInputViewHeightIndex, keytype_12key, false);
-		keyList[KEYMODE_JA_FULL_NUMBER][0]   = new MyHeightKeyboard(mWnn, keyTable2[9], mInputViewHeightIndex, keytype_12key, false);
-		keyList[KEYMODE_JA_HALF_ALPHABET][0] = new MyHeightKeyboard(mWnn, keyTable2[10], mInputViewHeightIndex, keytype_12key, false);
-		keyList[KEYMODE_JA_HALF_ALPHABET][1] = new MyHeightKeyboard(mWnn, keyTable2[11], mInputViewHeightIndex, keytype_12key, false);
-		keyList[KEYMODE_JA_HALF_NUMBER][0]   = new MyHeightKeyboard(mWnn, keyTable2[12], mInputViewHeightIndex, keytype_12key, false);
+		keyList[KEYMODE_JA_FULL_HIRAGANA][0] = new MyHeightKeyboard(mWnn, kanaTableLand[0], mInputViewHeightIndex, kanaTypeLand, false);
+		keyList[KEYMODE_JA_FULL_HIRAGANA][1] = new MyHeightKeyboard(mWnn, kanaTableLand[1], mInputViewHeightIndex, kanaTypeLand, false);
+		keyList[KEYMODE_JA_FULL_KATAKANA][0] = new MyHeightKeyboard(mWnn, kanaTableLand[2], mInputViewHeightIndex, kanaTypeLand, false);
+		keyList[KEYMODE_JA_FULL_KATAKANA][1] = new MyHeightKeyboard(mWnn, kanaTableLand[3], mInputViewHeightIndex, kanaTypeLand, false);
+		keyList[KEYMODE_JA_HALF_KATAKANA][0] = new MyHeightKeyboard(mWnn, kanaTableLand[4], mInputViewHeightIndex, kanaTypeLand, false);
+		keyList[KEYMODE_JA_HALF_KATAKANA][1] = new MyHeightKeyboard(mWnn, kanaTableLand[5], mInputViewHeightIndex, kanaTypeLand, false);
+		keyList[KEYMODE_JA_HALF_PHONE][0]    = new MyHeightKeyboard(mWnn, numTableLand[6], mInputViewHeightIndex, numTypeLand, false);
+		keyList[KEYMODE_JA_FULL_ALPHABET][0] = new MyHeightKeyboard(mWnn, alphaTableLand[7], mInputViewHeightIndex, alphaTypeLand, false);
+		keyList[KEYMODE_JA_FULL_ALPHABET][1] = new MyHeightKeyboard(mWnn, alphaTableLand[8], mInputViewHeightIndex, alphaTypeLand, false);
+		keyList[KEYMODE_JA_FULL_NUMBER][0]   = new MyHeightKeyboard(mWnn, numTableLand[9], mInputViewHeightIndex, numTypeLand, false);
+		keyList[KEYMODE_JA_HALF_ALPHABET][0] = new MyHeightKeyboard(mWnn, alphaTableLand[10], mInputViewHeightIndex, alphaTypeLand, false);
+		keyList[KEYMODE_JA_HALF_ALPHABET][1] = new MyHeightKeyboard(mWnn, alphaTableLand[11], mInputViewHeightIndex, alphaTypeLand, false);
+		keyList[KEYMODE_JA_HALF_NUMBER][0]   = new MyHeightKeyboard(mWnn, numTableLand[12], mInputViewHeightIndex, numTypeLand, false);
 
 		/* 12-keys shift_on (landscape) */
 		keyList = mKeyboard[LANG_JA][LANDSCAPE][KEYBOARD_12KEY][KEYBOARD_SHIFT_ON];
-		keyList[KEYMODE_JA_FULL_HIRAGANA][0] = new MyHeightKeyboard(mWnn, keyTable2[13], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_FULL_HIRAGANA][1] = new MyHeightKeyboard(mWnn, keyTable2[14], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_FULL_KATAKANA][0] = new MyHeightKeyboard(mWnn, keyTable2[15], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_FULL_KATAKANA][1] = new MyHeightKeyboard(mWnn, keyTable2[16], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_HALF_KATAKANA][0] = new MyHeightKeyboard(mWnn, keyTable2[17], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_HALF_KATAKANA][1] = new MyHeightKeyboard(mWnn, keyTable2[18], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_HALF_PHONE][0]    = new MyHeightKeyboard(mWnn, keyTable2[19], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_FULL_ALPHABET][0] = new MyHeightKeyboard(mWnn, keyTable2[20], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_FULL_ALPHABET][1] = new MyHeightKeyboard(mWnn, keyTable2[21], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_FULL_NUMBER][0]   = new MyHeightKeyboard(mWnn, keyTable2[22], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_HALF_ALPHABET][0] = new MyHeightKeyboard(mWnn, keyTable2[23], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_HALF_ALPHABET][1] = new MyHeightKeyboard(mWnn, keyTable2[24], mInputViewHeightIndex, keytype_12key, true);
-		keyList[KEYMODE_JA_HALF_NUMBER][0]   = new MyHeightKeyboard(mWnn, keyTable2[25], mInputViewHeightIndex, keytype_12key, true);
+		keyList[KEYMODE_JA_FULL_HIRAGANA][0] = new MyHeightKeyboard(mWnn, kanaTableLand[13], mInputViewHeightIndex, kanaTypeLand, true);
+		keyList[KEYMODE_JA_FULL_HIRAGANA][1] = new MyHeightKeyboard(mWnn, kanaTableLand[14], mInputViewHeightIndex, kanaTypeLand, true);
+		keyList[KEYMODE_JA_FULL_KATAKANA][0] = new MyHeightKeyboard(mWnn, kanaTableLand[15], mInputViewHeightIndex, kanaTypeLand, true);
+		keyList[KEYMODE_JA_FULL_KATAKANA][1] = new MyHeightKeyboard(mWnn, kanaTableLand[16], mInputViewHeightIndex, kanaTypeLand, true);
+		keyList[KEYMODE_JA_HALF_KATAKANA][0] = new MyHeightKeyboard(mWnn, kanaTableLand[17], mInputViewHeightIndex, kanaTypeLand, true);
+		keyList[KEYMODE_JA_HALF_KATAKANA][1] = new MyHeightKeyboard(mWnn, kanaTableLand[18], mInputViewHeightIndex, kanaTypeLand, true);
+		keyList[KEYMODE_JA_HALF_PHONE][0]    = new MyHeightKeyboard(mWnn, numTableLand[19], mInputViewHeightIndex, numTypeLand, true);
+		keyList[KEYMODE_JA_FULL_ALPHABET][0] = new MyHeightKeyboard(mWnn, alphaTableLand[20], mInputViewHeightIndex, alphaTypeLand, true);
+		keyList[KEYMODE_JA_FULL_ALPHABET][1] = new MyHeightKeyboard(mWnn, alphaTableLand[21], mInputViewHeightIndex, alphaTypeLand, true);
+		keyList[KEYMODE_JA_FULL_NUMBER][0]   = new MyHeightKeyboard(mWnn, numTableLand[22], mInputViewHeightIndex, numTypeLand, true);
+		keyList[KEYMODE_JA_HALF_ALPHABET][0] = new MyHeightKeyboard(mWnn, alphaTableLand[23], mInputViewHeightIndex, alphaTypeLand, true);
+		keyList[KEYMODE_JA_HALF_ALPHABET][1] = new MyHeightKeyboard(mWnn, alphaTableLand[24], mInputViewHeightIndex, alphaTypeLand, true);
+		keyList[KEYMODE_JA_HALF_NUMBER][0]   = new MyHeightKeyboard(mWnn, numTableLand[25], mInputViewHeightIndex, numTypeLand, true);
 	}
 
 	/**
@@ -496,6 +490,9 @@ public class DefaultSoftKeyboardToggle extends DefaultSoftKeyboardJAJP {
 		}
 
 		if (mWnn != null && icon != 0) {
+			if (isShiftStatusActive()) {
+				icon = toShiftStatusIcon(icon);
+			}
 			mWnn.showStatusIcon(icon);
 		}
 	}

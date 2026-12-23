@@ -24,10 +24,4 @@
 		app:summary="@string/preference_key_vibration_summary"
 		app:defaultValue="false"
 		/>
-	<SwitchPreferenceCompat
-		app:key="popup_preview"
-		app:title="@string/preference_preview_title"
-		app:summary="@string/preference_preview_summary"
-		app:defaultValue="true"
-		/>
 </PreferenceScreen>

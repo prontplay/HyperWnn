@@ -257,6 +257,13 @@
 					app:summary="@string/preference_custom_hardkey_call_long_shift_summary"
 					app:defaultValue="true"
 					/>
+				<SwitchPreferenceCompat
+					app:key="custom_hardkey_call_long_shift_latch"
+					app:title="@string/preference_custom_hardkey_call_long_shift_latch_title"
+					app:summary="@string/preference_custom_hardkey_call_long_shift_latch_summary"
+					app:dependency="custom_hardkey_call_long_shift"
+					app:defaultValue="true"
+					/>
 				<SeekBarPreference
 					app:key="custom_hardkey_longpress_timeout"
 					app:title="@string/preference_custom_hardkey_longpress_timeout_title"

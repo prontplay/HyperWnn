@@ -94,16 +94,19 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 	/** Maximum lines */
 	private static final int DISPLAY_LINE_MAX_COUNT = 1000;
 	/** Width of the view */
-	private static final int CANDIDATE_MINIMUM_WIDTH = 48;
+	private static final int CANDIDATE_MINIMUM_WIDTH = 44;
 	/** Height of the view */
 	//private static final int CANDIDATE_MINIMUM_HEIGHT = 42;
 	/**
-	 * candidate-line height
+	 * candidate-line height (dp; index 2 default = 38dp, matching SymbolPickerView cell height)
 	 */
-	private static int mCandidateViewHeightIndex = 0;
-	public static int candidateViewDataTable[] = { 24, 33, 42, 51, 60, 69, 78, 87, 105, 123, };
+	private static int mCandidateViewHeightIndex = 2;
+	public static int candidateViewDataTable[] = { 28, 34, 38, 44, 50, 56, 64, 72, 84, 96, };
 	private static int mCandidateTextSizeIndex = 2;
-	public static int candidateTextSizeTable[] = { 12, 16, 20, 24, 28, 32, 36, 40, 48, 56, };
+	/**
+	 * candidate font size (sp; index 2 default = 16sp, matching SymbolPickerView symbol text size)
+	 */
+	public static int candidateTextSizeTable[] = { 12, 14, 16, 18, 20, 24, 28, 32, 36, 40, };
 
 	/** Maximum number of displaying candidates par one line (full view mode) */
 	private static int mFullViewDiv = FULL_VIEW_DIV;
@@ -409,27 +412,109 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 		if (T) Log.v(TAG, M()+"@out");
 	}
 
+	/** Maximum normal-mode candidate rows allowed when full software keyboard is displayed. */
+	public static final int SOFT_CANDIDATE_MAX_LINES = 2;
+
+	/**
+	 * Clamps the configured candidate bar row count based on whether the full software keyboard
+	 * is displayed (1..2) or hardware-key priority mode is active (1..5).
+	 */
+	public static int clampCandidateLines(final int lines, final boolean softwareKeyboardMode) {
+		if (lines < 1) {
+			return 1;
+		}
+		if (softwareKeyboardMode && lines > SOFT_CANDIDATE_MAX_LINES) {
+			return SOFT_CANDIDATE_MAX_LINES;
+		}
+		return Math.min(lines, 5);
+	}
+
+	/**
+	 * Returns {@code true} when the full software keyboard is displayed and software-keyboard
+	 * candidate bar settings should be used instead of hardware-key settings.
+	 */
+	public boolean isSoftwareKeyboardCandidateMode() {
+		if (mWnn != null && mWnn.mInputViewManager instanceof DefaultSoftKeyboard) {
+			return ((DefaultSoftKeyboard) mWnn.mInputViewManager).isFullSoftKeyboardActive();
+		}
+		return false;
+	}
+
 	public void reloadPreference(final SharedPreferences pref) {
 		if (T) Log.v(TAG, M()+"@in: pref="+pref);
 
-		mMaxLine = mWnn.getOrientPrefKeyMode() ? 3 : 1;
-		mCandidateVertical = false;
+		final boolean softMode = isSoftwareKeyboardCandidateMode();
+		final String prefix = softMode ? "soft_" : "";
+		final String defaultLines = softMode ? "1" : (mWnn.getOrientPrefKeyMode() ? "3" : "1");
+
+		mMaxLine = clampCandidateLines(Integer.parseInt(defaultLines), softMode);
+		mCandidateVertical = true;
 		mSpaceBelowCandidate = false;
 		mShrinkCandidateLines = false;
 		mShowCandidateButtonFullList = true;
 
 		if (null != pref) {
-			final String sMaxLine = mWnn.getOrientPrefKeyMode() ? "3" : "1";
-			mMaxLine = Integer.valueOf(mWnn.getOrientPrefString(pref, "nico_candidate_lines", sMaxLine));
-			mCandidateVertical = mWnn.getOrientPrefBoolean(pref, "nico_candidate_vertical", true);
-			mSpaceBelowCandidate = mWnn.getOrientPrefBoolean(pref, "nospace_candidate2", false);
-			mShrinkCandidateLines = mWnn.getOrientPrefBoolean(pref, "shrink_candidate_lines", false);
-			mShowCandidateButtonFullList = mWnn.getOrientPrefBoolean(pref, "show_candidate_fulllist_button", true);
-			mCandidateViewHeightIndex = Integer.valueOf(mWnn.getOrientPrefString(pref, "candidateview_height_mode2", "2"));
-			mCandidateTextSizeIndex = Integer.valueOf(mWnn.getOrientPrefString(pref, "candidate_font_size", "2"));
+			int configuredLines = Integer.valueOf(mWnn.getOrientPrefString(pref, prefix + "nico_candidate_lines", defaultLines));
+			if (isAlphabetKeyMode()) {
+				final String alphaOverride = pref.getString(SetupWizardConfig.PREF_CAND_LINES_ALPHA, "");
+				if (alphaOverride != null && !alphaOverride.isEmpty()) {
+					try {
+						configuredLines = Integer.parseInt(alphaOverride);
+					} catch (final NumberFormatException ignored) {
+					}
+				}
+			}
+			mMaxLine = clampCandidateLines(configuredLines, softMode);
+			mCandidateVertical = true;
+			mSpaceBelowCandidate = false;
+			mShrinkCandidateLines = mWnn.getOrientPrefBoolean(pref, prefix + "shrink_candidate_lines", false);
+			mShowCandidateButtonFullList = mWnn.getOrientPrefBoolean(pref, prefix + "show_candidate_fulllist_button", true);
+			mCandidateViewHeightIndex = Integer.valueOf(mWnn.getOrientPrefString(pref, prefix + "candidateview_height_mode2", "2"));
+			mCandidateTextSizeIndex = Integer.valueOf(mWnn.getOrientPrefString(pref, prefix + "candidate_font_size", "2"));
 		}
 
 		if (T) Log.v(TAG, M()+"@out");
+	}
+
+	private boolean isAlphabetKeyMode() {
+		if (mWnn != null && mWnn.mInputViewManager instanceof DefaultSoftKeyboard) {
+			final int mode = ((DefaultSoftKeyboard) mWnn.mInputViewManager).getCurrentKeyMode();
+			return mode == DefaultSoftKeyboard.KEYMODE_JA_HALF_ALPHABET
+					|| mode == DefaultSoftKeyboard.KEYMODE_JA_FULL_ALPHABET;
+		}
+		return false;
+	}
+
+	/**
+	 * Reloads candidate bar settings immediately when switching between hardware-key priority
+	 * (hidden or mini-key) and full software keyboard display.
+	 */
+	public void refreshForKeyboardModeChange() {
+		if (mWnn == null || mViewBody == null) {
+			return;
+		}
+		final SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(mWnn);
+		final int prevLines = mMaxLine;
+		final int prevHeight = mCandidateViewHeightIndex;
+		final int prevFont = mCandidateTextSizeIndex;
+		final boolean prevVertical = mCandidateVertical;
+		final boolean prevShrink = mShrinkCandidateLines;
+		final boolean prevBtn = mShowCandidateButtonFullList;
+
+		reloadPreference(pref);
+
+		if (prevLines == mMaxLine && prevHeight == mCandidateViewHeightIndex
+				&& prevFont == mCandidateTextSizeIndex && prevVertical == mCandidateVertical
+				&& prevShrink == mShrinkCandidateLines && prevBtn == mShowCandidateButtonFullList) {
+			return;
+		}
+
+		if (mViewType == CandidatesViewManager.VIEW_TYPE_NORMAL && !mWnnWordArray.isEmpty()) {
+			final ArrayList<WnnWord> snapshot = new ArrayList<WnnWord>(mWnnWordArray);
+			displayCandidatesInternal(mConverter, snapshot);
+		} else {
+			setViewLayout(mViewType);
+		}
 	}
 
 	public void showViewTree() {
@@ -623,6 +708,42 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 		return mViewBody;
 	}
 
+	/**
+	 * Returns {@code true} when normal candidate view should scroll vertically (3+ lines)
+	 * rather than horizontally (1-2 lines).
+	 */
+	public static boolean shouldUseVerticalScrollNormalMode(final int maxLines) {
+		return maxLines >= 3;
+	}
+
+	private boolean isVerticalScrollNormalMode() {
+		return shouldUseVerticalScrollNormalMode(getMaxLine());
+	}
+
+	private boolean isUsingGrid2ndView() {
+		return mIsFullView
+				|| mViewType == CandidatesViewManager.VIEW_TYPE_FULL
+				|| isVerticalScrollNormalMode();
+	}
+
+	private void setScrollViewHeight(final int heightPx) {
+		if (mViewBodyVScroll2nd == null) {
+			return;
+		}
+		final ViewGroup.LayoutParams lp = mViewBodyVScroll2nd.getLayoutParams();
+		if (lp != null && lp.height != heightPx) {
+			lp.height = heightPx;
+			mViewBodyVScroll2nd.setLayoutParams(lp);
+		}
+	}
+
+	private void applyNormalVerticalScrollHeight() {
+		final int maxLines = Math.max(1, getMaxLine());
+		final int actualRows = mCreateCandidateDone ? Math.max(1, mLineCount - 1) : Math.max(1, mLineCount);
+		final int visibleRows = mShrinkCandidateLines ? Math.min(actualRows, maxLines) : maxLines;
+		setScrollViewHeight(visibleRows * getCandidateMinimumHeight());
+	}
+
 	/** @see CandidatesViewManager#setViewType */
 	public void setViewType(final int type) {
 		if (T) Log.v(TAG, M()+"@in: type="+type);
@@ -630,6 +751,7 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 		final boolean readMore = setViewLayout(type);
 
 		if (readMore) {
+			mIsFullView = true;
 			if (false == mIsCreateFullView) {
 				mCanReadMore = false;
 				mFullViewWordCount = 0;
@@ -644,23 +766,39 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 				mTotalLastId   = 0;
 				mIsLockHScroll = false;
 
-				displayCandidates(mConverter, false, -1);
+				if (mWnnWordArray != null && !mWnnWordArray.isEmpty()) {
+					displayCandidates(mConverter, false, -1);
+				}
 				mIsCreateFullView = true;
 			}
 			else{
 				visibleFullCandidate();
 			}
+			if (mWnnWordArray != null && !mWnnWordArray.isEmpty()) {
+				if (mIndicateCandidateWordNum <= 0 || mIndicateCandidateWordNum > mWnnWordArray.size()) {
+					mWnnWordConvertPos = 0;
+					mIndicateCandidateWordNum = 1;
+				} else {
+					mWnnWordConvertPos = mIndicateCandidateWordNum - 1;
+				}
+				selectIndicateCandidateView(mIndicateCandidateWordNum - 1, true);
+			}
 		} else {
 			if (type == CandidatesViewManager.VIEW_TYPE_NORMAL) {
+				final boolean keepGrid = isVerticalScrollNormalMode();
+				if (mIsFullView && !keepGrid && mIndicateCandidateWordNum > 0) {
+					selectFullViewCandidate(mIndicateCandidateWordNum - 1, false);
+				}
 				mIsFullView = false;
-				/*
-				  if (mDisplayEndOffset > 0) {
-				  int maxLine = getMaxLine();
-				  displayCandidates(this.mConverter, false, maxLine);
-				  }
-				 */
+				if (keepGrid) {
+					visibleFullCandidate();
+					applyNormalVerticalScrollHeight();
+				}
+				if (mIndicateCandidateWordNum > 0 && mWnnWordArray != null && mIndicateCandidateWordNum <= mWnnWordArray.size()) {
+					selectIndicateCandidateView(mIndicateCandidateWordNum - 1, true);
+				}
 			} else {
-				mIsFullView = true;
+				mIsFullView = false;
 				if (mViewBody.isShown()) {
 					mWnn.setCandidatesViewShown(false);
 				}
@@ -685,6 +823,7 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 		switch (type) {
 			case CandidatesViewManager.VIEW_TYPE_CLOSE:
 				checkCandidateTask();
+				setScrollViewHeight(ViewGroup.LayoutParams.WRAP_CONTENT);
 				mViewCandidateBase.setMinimumHeight(-1);
 				if (T) Log.v(TAG, M()+"@out: false");
 				return false;
@@ -692,49 +831,66 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 			case CandidatesViewManager.VIEW_TYPE_NORMAL:
 				clearNormalCandidates();
 				mViewBodyVScroll2nd.scrollTo(0, 0);
-				mViewCandidateList1st.setVisibility(View.VISIBLE);
-				mViewCandidateList2nd.setVisibility(View.GONE);
-				mViewCandidateBase.setMinimumHeight(-1);
-				mViewCandidateList1st.setMinimumHeight(1);
-				for (int iI = 0; iI < LINE_NUM_MAX; ++iI) {
-					final LinearLayout lineView = (LinearLayout)mViewCandidateList1st.getChildAt(iI);
-					int maxLine = getMaxLine();
-					if (iI < maxLine) {
-						lineView.setVisibility(View.VISIBLE);
-						final LinearLayout.LayoutParams layoutParams =
-							new LinearLayout.LayoutParams(
-									ViewGroup.LayoutParams.WRAP_CONTENT,
-									height
-							);
-						lineView.setLayoutParams(layoutParams);
-						lineView.setMinimumHeight(height);
-						for (int i=0; i<lineView.getChildCount(); i++) {
-							final TextView v = (TextView)lineView.getChildAt(i);
-							v.setTextSize(candidateTextSizeTable[mCandidateTextSizeIndex]);
-							v.setMinHeight(height);
-							v.setMaxHeight(height);
-							v.setHeight(height);
+				if (isVerticalScrollNormalMode()) {
+					mViewCandidateList1st.setVisibility(View.GONE);
+					mViewCandidateList2nd.setVisibility(View.VISIBLE);
+					mViewCandidateList2nd.setMinimumHeight(-1);
+					mViewCandidateBase.setMinimumHeight(-1);
+					applyNormalVerticalScrollHeight();
+					for (int i = 0; i < mViewCandidateList2nd.getChildCount(); i++) {
+						final TextView v = (TextView) mViewCandidateList2nd.getChildAt(i);
+						v.setTextSize(candidateTextSizeTable[mCandidateTextSizeIndex]);
+						v.setMinHeight(height);
+						v.setMaxHeight(height);
+						v.setHeight(height);
+					}
+				} else {
+					setScrollViewHeight(ViewGroup.LayoutParams.WRAP_CONTENT);
+					mViewCandidateList1st.setVisibility(View.VISIBLE);
+					mViewCandidateList2nd.setVisibility(View.GONE);
+					mViewCandidateBase.setMinimumHeight(-1);
+					mViewCandidateList1st.setMinimumHeight(1);
+					for (int iI = 0; iI < LINE_NUM_MAX; ++iI) {
+						final LinearLayout lineView = (LinearLayout)mViewCandidateList1st.getChildAt(iI);
+						int maxLine = getMaxLine();
+						if (iI < maxLine) {
+							lineView.setVisibility(View.VISIBLE);
+							final LinearLayout.LayoutParams layoutParams =
+								new LinearLayout.LayoutParams(
+										ViewGroup.LayoutParams.WRAP_CONTENT,
+										height
+								);
+							lineView.setLayoutParams(layoutParams);
+							lineView.setMinimumHeight(height);
+							for (int i=0; i<lineView.getChildCount(); i++) {
+								final TextView v = (TextView)lineView.getChildAt(i);
+								v.setTextSize(candidateTextSizeTable[mCandidateTextSizeIndex]);
+								v.setMinHeight(height);
+								v.setMaxHeight(height);
+								v.setHeight(height);
+							}
+						} else{
+							lineView.setVisibility(View.GONE);
 						}
-					} else{
-						lineView.setVisibility(View.GONE);
 					}
 				}
 				mViewCandidateTemplate.setTextSize(candidateTextSizeTable[mCandidateTextSizeIndex]);
 				mViewCandidateTemplate.setHeight(getCandidateMinimumHeight());
 				// mViewCandidateList1st.requestLayout();
 				mViewCandidateList2nd.requestLayout();
-				mViewCandidateButtonFullList.setBackgroundResource(R.drawable.ic_candidate_expand);
+				mViewCandidateButtonFullList.setBackgroundResource(R.drawable.bg_candidate_expand);
 				// mViewCandidateButtonFullList.setText(R.string.key_dic_listup);
 				if (T) Log.v(TAG, M()+"@out: false");
 				return false;
 
 			case CandidatesViewManager.VIEW_TYPE_FULL:
 			default:
+				setScrollViewHeight(ViewGroup.LayoutParams.WRAP_CONTENT);
 				mViewCandidateList1st.setVisibility(View.GONE);
 				mViewCandidateList2nd.setVisibility(View.VISIBLE);
 				mViewCandidateList2nd.setMinimumHeight(mViewHeight);
 				mViewCandidateBase.setMinimumHeight(mViewHeight);
-				mViewCandidateButtonFullList.setBackgroundResource(R.drawable.ic_candidate_collapse);
+				mViewCandidateButtonFullList.setBackgroundResource(R.drawable.bg_candidate_collapse);
 				// mViewCandidateButtonFullList.setText(R.string.key_dic_listdown);
 				for (int i=0; i<mViewCandidateList2nd.getChildCount(); i++) {
 					final TextView v = (TextView)mViewCandidateList2nd.getChildAt(i);
@@ -767,6 +923,10 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 
 	/** @see CandidatesViewManager#displayCandidates */
 	public void displayCandidates(final WnnEngine converter) {
+		displayCandidatesInternal(converter, null);
+	}
+
+	private void displayCandidatesInternal(final WnnEngine converter, final ArrayList<WnnWord> cachedWords) {
 		if (T) Log.v(TAG, M()+"@in: converter="+converter);
 
 		final SharedPreferences pref = PreferenceManager.getDefaultSharedPreferences(mWnn);
@@ -800,18 +960,53 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 		indentWidth = Math.max(indentWidth, minCandWidth);
 		mFullViewDiv = Math.max(1, mCandidateViewWidth / indentWidth);
 
-		createWnnWordArray();
+		createWnnWordArray(cachedWords);
 
 		setViewLayout(CandidatesViewManager.VIEW_TYPE_NORMAL);
-		/* create normalview */
-		display1stCandidates(mConverter, mCandidateViewWidth);
-		mTargetScrollWidth = mCandidateViewWidth / 2;
-		// mViewBodyHScroll.scrollTo(0, 0);
-		mViewBodyHScroll.smoothScrollTo(0, 0);
-		mIsLockHScroll = false;
-		invalidate1stView();
-		/* create background normalview */
-		startCandidateTask();
+		if (isVerticalScrollNormalMode()) {
+			if (mWnnWordArray.isEmpty()) {
+				if (mAutoHideMode) {
+					mWnn.setCandidatesViewShown(false);
+					return;
+				}
+			} else {
+				mLineCount = 1;
+				mWordCount = 0;
+				mToplineLastId = 0;
+				mTotalLastId = 0;
+				displayCandidates(mConverter, false, -1);
+				mIsCreateFullView = true;
+				mCanReadMore = true;
+				applyNormalVerticalScrollHeight();
+			}
+			if (mShowCandidateButtonFullList) {
+				final LinearLayout.LayoutParams layoutParams =
+					new LinearLayout.LayoutParams(
+							ViewGroup.LayoutParams.WRAP_CONTENT,
+							ViewGroup.LayoutParams.FILL_PARENT
+					);
+				final LinearLayout v = (LinearLayout) mViewBody.findViewById(R.id.button_fulllist_inner_layout);
+				v.setLayoutParams(layoutParams);
+				mViewCandidateButtonFullList.setVisibility(View.VISIBLE);
+				v.requestLayout();
+			} else {
+				mViewCandidateButtonFullList.setVisibility(View.GONE);
+			}
+			mViewBodyVScroll2nd.scrollTo(0, 0);
+			if (!mViewBody.isShown() && !mWnnWordArray.isEmpty()) {
+				mWnn.setCandidatesViewShown(true);
+			}
+		} else {
+			/* create normalview (1-2 lines: horizontal scroll) */
+			display1stCandidates(mConverter, mCandidateViewWidth);
+			mTargetScrollWidth = mCandidateViewWidth / 2;
+			// mViewBodyHScroll.scrollTo(0, 0);
+			mViewBodyHScroll.smoothScrollTo(0, 0);
+			mIsLockHScroll = false;
+			invalidate1stView();
+			/* create background normalview */
+			startCandidateTask();
+		}
 
 		if (T) Log.v(TAG, M()+"@out");
 	}
@@ -961,6 +1156,12 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 			return;
 		}
 
+		if (isUsingGrid2ndView()) {
+			selectFullViewCandidate(num, sel);
+			if (T) Log.v(TAG, M()+"@out");
+			return;
+		}
+
 		int line;
 		int count = 0;
 		final LinearLayout lineView;
@@ -1014,6 +1215,7 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 		}
 
 		candidateView.setSelected(sel);
+		candidateView.setTypeface(sel ? android.graphics.Typeface.DEFAULT_BOLD : android.graphics.Typeface.DEFAULT);
 		if (sel) {
 			scrollIntoView((LinearLayout)mViewCandidateList1st.getChildAt(0), candidateView);
 		}
@@ -1022,7 +1224,140 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 		if (T) Log.v(TAG, M()+"@out");
 	}
 
+	private TextView findFullViewCandidateView(final int num) {
+		if (mViewCandidateList2nd == null || num < 0) {
+			return null;
+		}
+		final int targetId = num + 1;
+		if (num < mViewCandidateList2nd.getChildCount()) {
+			final View v = mViewCandidateList2nd.getChildAt(num);
+			if (v instanceof TextView && v.getId() == targetId) {
+				return (TextView) v;
+			}
+		}
+		final View found = mViewCandidateList2nd.findViewById(targetId);
+		return (found instanceof TextView) ? (TextView) found : null;
+	}
+
+	private void selectFullViewCandidate(final int num, final boolean sel) {
+		final TextView candidateView = findFullViewCandidateView(num);
+		if (candidateView == null) {
+			return;
+		}
+		candidateView.setSelected(sel);
+		candidateView.setTypeface(sel ? android.graphics.Typeface.DEFAULT_BOLD : android.graphics.Typeface.DEFAULT);
+		candidateView.invalidate();
+		if (sel && mViewBodyVScroll2nd != null) {
+			mViewBodyVScroll2nd.post(new Runnable() {
+				@Override
+				public void run() {
+					if (mViewBodyVScroll2nd == null) {
+						return;
+					}
+					final int top = candidateView.getTop();
+					final int bottom = candidateView.getBottom();
+					final int scrollY = mViewBodyVScroll2nd.getScrollY();
+					final int height = mViewBodyVScroll2nd.getHeight();
+					if (height <= 0) {
+						return;
+					}
+					final int pad = Math.max(4, Math.round(6f * getDisplayDensity()));
+					if (top < scrollY) {
+						mViewBodyVScroll2nd.smoothScrollTo(0, Math.max(0, top - pad));
+					} else if (bottom > scrollY + height) {
+						mViewBodyVScroll2nd.smoothScrollTo(0, Math.max(0, bottom - height + pad));
+					}
+				}
+			});
+		}
+	}
+
+	/**
+	 * Computes the target candidate index when moving vertically ({@code deltaRow = -1} or {@code +1})
+	 * across variable-width rows in the expanded candidate grid.
+	 */
+	public static int computeFullViewVerticalTarget(
+			final java.util.List<Integer> occupyCounts,
+			final int fullViewDiv,
+			final int currentPos,
+			final int deltaRow) {
+		if (occupyCounts == null || occupyCounts.isEmpty()) {
+			return 0;
+		}
+		final int total = occupyCounts.size();
+		final int div = Math.max(1, fullViewDiv);
+		final int cur = Math.max(0, Math.min(currentPos, total - 1));
+
+		final int[] rowOf = new int[total];
+		final double[] centerOf = new double[total];
+		int row = 0;
+		int col = 0;
+		for (int i = 0; i < total; i++) {
+			final int occ = Math.max(1, occupyCounts.get(i));
+			if (col > 0 && col + occ > div) {
+				// Stretch previous row's last item to fill remaining columns (matches setCandidate)
+				if (i > 0) {
+					final double prevStart = centerOf[i - 1] * 2.0 - col;
+					centerOf[i - 1] = (prevStart + div) / 2.0;
+				}
+				row++;
+				col = 0;
+			}
+			rowOf[i] = row;
+			final int endCol = Math.min(div, col + occ);
+			centerOf[i] = (col + endCol) / 2.0;
+			col += occ;
+		}
+		final int rowCount = row + 1;
+		if (rowCount <= 1) {
+			return (cur + (deltaRow >= 0 ? 1 : -1) + total) % total;
+		}
+		final int targetRow = (rowOf[cur] + (deltaRow >= 0 ? 1 : -1) + rowCount) % rowCount;
+		final double targetCenter = centerOf[cur];
+		int bestIdx = cur;
+		double bestDist = Double.MAX_VALUE;
+		for (int i = 0; i < total; i++) {
+			if (rowOf[i] == targetRow) {
+				final double d = Math.abs(centerOf[i] - targetCenter);
+				if (d < bestDist) {
+					bestDist = d;
+					bestIdx = i;
+				}
+			}
+		}
+		return bestIdx;
+	}
+
+	synchronized private WnnWord getFullViewVerticalWnnWordCandidate(final int deltaRow) {
+		if (mWnnWordArray == null || mWnnWordArray.isEmpty()) {
+			return null;
+		}
+		waitActiveTask();
+		final int size = mWnnWordArray.size();
+		if (mIndicateCandidateWordNum == 0) {
+			mWnnWordConvertPos = 0;
+		} else {
+			final int limit = Math.min(size, mWnnWordOccupyCount.size());
+			if (limit > 0) {
+				mWnnWordConvertPos = computeFullViewVerticalTarget(
+						mWnnWordOccupyCount.subList(0, limit),
+						mFullViewDiv,
+						mWnnWordConvertPos,
+						deltaRow);
+			} else {
+				mWnnWordConvertPos = (mWnnWordConvertPos + (deltaRow >= 0 ? 1 : -1) + size) % size;
+			}
+		}
+		if (mWnnWordConvertPos < 0 || mWnnWordConvertPos >= size) {
+			mWnnWordConvertPos = 0;
+		}
+		return mWnnWordArray.get(mWnnWordConvertPos);
+	}
+
 	public WnnWord getRightWnnWordCandidate() {
+		if (isUsingGrid2ndView()) {
+			return getNextWnnWordCandidate();
+		}
 		if (mCandidateVertical) {
 			return getNextLineWnnWordCandidate();
 		}
@@ -1030,6 +1365,9 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 	}
 
 	public WnnWord getLeftWnnWordCandidate() {
+		if (isUsingGrid2ndView()) {
+			return getPrevWnnWordCandidate();
+		}
 		if (mCandidateVertical) {
 			return getPrevLineWnnWordCandidate();
 		}
@@ -1037,6 +1375,9 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 	}
 
 	public WnnWord getUpWnnWordCandidate() {
+		if (isUsingGrid2ndView()) {
+			return getFullViewVerticalWnnWordCandidate(-1);
+		}
 		if (mCandidateVertical) {
 			return getPrevWnnWordCandidate();
 		}
@@ -1044,6 +1385,9 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 	}
 
 	public WnnWord getDownWnnWordCandidate() {
+		if (isUsingGrid2ndView()) {
+			return getFullViewVerticalWnnWordCandidate(1);
+		}
 		if (mCandidateVertical) {
 			return getNextWnnWordCandidate();
 		}
@@ -1210,11 +1554,11 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 	 *
 	 */
 	//synchronized private void createWnnWordArray() {
-	private void createWnnWordArray() {
+	private void createWnnWordArray(final ArrayList<WnnWord> cachedWords) {
 		if (T) Log.v(TAG, M()+"@in");
 
 		final WnnEngine converter = mConverter;
-		if (null == converter) {
+		if (null == cachedWords && null == converter) {
 			if (T) Log.v(TAG, M()+"return");
 			return;
 		}
@@ -1227,7 +1571,14 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 		int maxWidth = 0;
 		int maxOccupyCount = 0;
 		do {
-			result = converter.getNextCandidate();
+			if (cachedWords != null) {
+				if (index >= cachedWords.size()) {
+					break;
+				}
+				result = cachedWords.get(index);
+			} else {
+				result = converter.getNextCandidate();
+			}
 			if (result == null) {
 				break;
 			}
@@ -1637,6 +1988,7 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 			textView.setTextColor(mTextColor);
 		}
 		textView.setSelected(false);
+		textView.setTypeface(android.graphics.Typeface.DEFAULT);
 		textView.setId(textId);
 		textView.setVisibility(View.VISIBLE);
 		textView.setPressed(false);
@@ -1729,6 +2081,7 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 			textView.setTextColor(mTextColor);
 		}
 		textView.setSelected(false);
+		textView.setTypeface(android.graphics.Typeface.DEFAULT);
 		textView.setId(textId);
 		textView.setVisibility(View.VISIBLE);
 		textView.setPressed(false);
@@ -2089,7 +2442,7 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 	}
 
 	private int getCandidateHorizontalPadding() {
-		return Math.max(8, Math.round(8f * getDisplayDensity()));
+		return Math.max(10, Math.round(10f * getDisplayDensity()));
 	}
 
 	private int getCandidateVerticalPadding() {

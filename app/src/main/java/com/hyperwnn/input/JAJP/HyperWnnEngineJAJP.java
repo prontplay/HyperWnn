@@ -289,6 +289,11 @@ public class HyperWnnEngineJAJP implements WnnEngine {
         int legacyLimit = (mSystemDic != null) ? 40 : PREDICT_LIMIT;
         while (legacyBuffer.size() < legacyLimit && (w = mDictionaryJP.getNextWord()) != null) {
             if (!mExactMatchMode || mInputHiragana.equals(w.stroke)) {
+                if (!mExactMatchMode && mSpecialCandidateOnKana12KeyToggleMode > 0
+                        && w.stroke != null && !w.stroke.isEmpty()
+                        && !BinarySystemDictionary.matches12KeyFuzzyPrefix(mInputHiragana, w.stroke)) {
+                    continue;
+                }
                 if (w.frequency >= FREQ_USER) {
                     addCandidate(w);
                 } else {
@@ -301,8 +306,6 @@ public class HyperWnnEngineJAJP implements WnnEngine {
         List<WnnWord> modernList = null;
         boolean hasExactModern = false;
         boolean hasFuzzyExactModern = false;
-        String normInput = BinarySystemDictionary.normalize12KeyYomi(mInputHiragana);
-        boolean inputIsPlain = mInputHiragana.equals(normInput);
         if (mSystemDic != null) {
             boolean fuzzy12Key = (!mExactMatchMode)
                     && (mSpecialCandidateOnKana12KeyToggleMode > 0 || mKeyboardType == KEYBOARD_KEYPAD12);
@@ -310,8 +313,10 @@ public class HyperWnnEngineJAJP implements WnnEngine {
             for (WnnWord mw : modernList) {
                 if (mInputHiragana.equals(mw.stroke)) {
                     hasExactModern = true;
-                } else if (fuzzy12Key && inputIsPlain && mw.frequency >= 650
-                        && normInput.equals(BinarySystemDictionary.normalize12KeyYomi(mw.stroke))) {
+                } else if (fuzzy12Key && mw.frequency >= 650
+                        && mw.stroke != null
+                        && mw.stroke.length() == mInputHiragana.length()
+                        && BinarySystemDictionary.matches12KeyFuzzyPrefix(mInputHiragana, mw.stroke)) {
                     hasFuzzyExactModern = true;
                 }
             }
@@ -337,7 +342,9 @@ public class HyperWnnEngineJAJP implements WnnEngine {
                 int fuzzyPromoted = 0;
                 for (WnnWord mw : modernList) {
                     if (!mInputHiragana.equals(mw.stroke) && mw.frequency >= 650
-                            && normInput.equals(BinarySystemDictionary.normalize12KeyYomi(mw.stroke))) {
+                            && mw.stroke != null
+                            && mw.stroke.length() == mInputHiragana.length()
+                            && BinarySystemDictionary.matches12KeyFuzzyPrefix(mInputHiragana, mw.stroke)) {
                         if (addCandidate(mw)) {
                             fuzzyPromoted++;
                             if (fuzzyPromoted >= 2) {

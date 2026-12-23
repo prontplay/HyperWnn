@@ -425,6 +425,13 @@
       }
     }
 
+    // Dynamic QWERTY space / enter labels matching HyperWnn app behavior
+    var qSpaceBtn = document.querySelector('.lcd-qkey[data-qact="space"]');
+    var qEnterBtn = document.querySelector('.lcd-qkey[data-qact="enter"]');
+    var hasComposing = state.composing.length > 0;
+    if (qSpaceBtn) qSpaceBtn.textContent = hasComposing ? "変換" : "スペース";
+    if (qEnterBtn) qEnterBtn.textContent = hasComposing ? "確定" : "↵";
+
     // Popup focus
     popupButtons.forEach(function (btn, idx) {
       btn.classList.toggle("is-focused", idx === state.popupIndex);

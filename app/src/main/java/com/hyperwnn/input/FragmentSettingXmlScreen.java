@@ -127,6 +127,56 @@ public class FragmentSettingXmlScreen extends BaseSettingSubFragment {
 				}
 			});
 		}
+
+		// 6. Clear wizard Alpha candidate-line override when user manually edits candidate rows
+		final Preference.OnPreferenceChangeListener clearAlphaOverride = new Preference.OnPreferenceChangeListener() {
+			@Override
+			public boolean onPreferenceChange(final Preference preference, final Object newValue) {
+				if (getContext() != null) {
+					PreferenceManager.getDefaultSharedPreferences(getContext())
+							.edit().putString(SetupWizardConfig.PREF_CAND_LINES_ALPHA, "").apply();
+				}
+				return true;
+			}
+		};
+		final Preference hardLinesPref = findPreference("nico_candidate_lines");
+		if (hardLinesPref != null) {
+			hardLinesPref.setOnPreferenceChangeListener(clearAlphaOverride);
+		}
+		final Preference softLinesPref = findPreference("soft_nico_candidate_lines");
+		if (softLinesPref != null) {
+			softLinesPref.setOnPreferenceChangeListener(clearAlphaOverride);
+		}
+
+		// 7. Keep wizard per-group style keys synchronized when user manually toggles 12-key flags in Advanced settings
+		wireManual12KeySync("change_kana_12key", SetupWizardConfig.PREF_KBD_KANA);
+		wireManual12KeySync("change_alphanum_12key", SetupWizardConfig.PREF_KBD_ALPHA);
+		wireManual12KeySync("change_num_12key", SetupWizardConfig.PREF_KBD_NUM);
+	}
+
+	private void wireManual12KeySync(final String toggleKey, final String wizardStyleKey) {
+		final Preference pref = findPreference(toggleKey);
+		if (pref == null) {
+			return;
+		}
+		pref.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+			@Override
+			public boolean onPreferenceChange(final Preference preference, final Object newValue) {
+				if (getContext() != null && newValue instanceof Boolean) {
+					final boolean use12Key = (Boolean) newValue;
+					final SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(getContext());
+					final String current = sp.getString(wizardStyleKey, "");
+					if (!use12Key) {
+						sp.edit().putString(wizardStyleKey, SetupWizardConfig.STYLE_QWERTY).apply();
+					} else if (SetupWizardConfig.STYLE_QWERTY.equals(current)) {
+						final boolean miniDefault = sp.getBoolean("use_12key_subten", true);
+						sp.edit().putString(wizardStyleKey,
+								miniDefault ? SetupWizardConfig.STYLE_MINIKEY : SetupWizardConfig.STYLE_12KEY).apply();
+					}
+				}
+				return true;
+			}
+		});
 	}
 
 	private void showOpenSourceLicensesDialog() {

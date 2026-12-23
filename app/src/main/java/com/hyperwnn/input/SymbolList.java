@@ -195,10 +195,13 @@ public class SymbolList implements WnnEngine {
 					mSymbols.put(SYMBOL_DOCOMO_EMOJI01, getXmlfile(R.xml.symbols_google_kddi_emoji01_list));
 					break;
 				  default:
-				  case 4:
-					mSymbols.put(SYMBOL_DOCOMO_EMOJI00, getXmlfile(R.xml.symbols_google_unicode_emoji00_list));
-					mSymbols.put(SYMBOL_DOCOMO_EMOJI01, getXmlfile(R.xml.symbols_google_unicode_emoji01_list));
+				  case 4: {
+					final ArrayList<String> unicodeEmoji = new ArrayList<String>(SymbolCatalog.getDefaultUnicodeEmojiList());
+					final int half = unicodeEmoji.size() / 2;
+					mSymbols.put(SYMBOL_DOCOMO_EMOJI00, new ArrayList<String>(unicodeEmoji.subList(0, half)));
+					mSymbols.put(SYMBOL_DOCOMO_EMOJI01, new ArrayList<String>(unicodeEmoji.subList(half, unicodeEmoji.size())));
 					break;
+				  }
 				}
 
 				final HyperWnnJAJP t = HyperWnnJAJP.getInstance();
@@ -285,6 +288,51 @@ public class SymbolList implements WnnEngine {
 	 */
 	public int getJAJPUserSymbolNum(int type) {
 		return mJAJPUserSymbolArray[type].size();
+	}
+
+	/**
+	 * Returns loaded full-width Japanese symbol entries for the categorized picker.
+	 */
+	public ArrayList<String> getFullSymbolsForPicker() {
+		final ArrayList<String> out = new ArrayList<String>();
+		final ArrayList<String> jp = mSymbols.get(SYMBOL_JAPANESE);
+		if (jp != null) {
+			out.addAll(jp);
+		}
+		return out;
+	}
+
+	/**
+	 * Returns loaded half-width English/ASCII symbol entries for the categorized picker.
+	 */
+	public ArrayList<String> getHalfSymbolsForPicker() {
+		final ArrayList<String> out = new ArrayList<String>();
+		final ArrayList<String> en = mSymbols.get(SYMBOL_ENGLISH);
+		if (en != null) {
+			out.addAll(en);
+		}
+		return out;
+	}
+
+	/**
+	 * Returns all loaded Japanese & English symbol entries for the categorized picker.
+	 */
+	public ArrayList<String> getSymbolsForPicker() {
+		final ArrayList<String> out = getFullSymbolsForPicker();
+		out.addAll(getHalfSymbolsForPicker());
+		return out;
+	}
+
+	/**
+	 * Returns all loaded kaomoji entries for the categorized picker.
+	 */
+	public ArrayList<String> getKaomojiForPicker() {
+		final ArrayList<String> out = new ArrayList<String>();
+		final ArrayList<String> face = mSymbols.get(SYMBOL_JAPANESE_FACE);
+		if (face != null) {
+			out.addAll(face);
+		}
+		return out;
 	}
 
 	/**

@@ -28,12 +28,6 @@
 		app:useSimpleSummaryProvider="true"
 		/>
 	<SwitchPreferenceCompat
-		app:key="nico_candidate_vertical"
-		app:title="@string/preference_nico_candidate_vertical"
-		app:summary="@string/preference_nico_candidate_vertical_summary_ja"
-		app:defaultValue="true"
-		/>
-	<SwitchPreferenceCompat
 		app:key="shrink_candidate_lines"
 		app:title="@string/preference_nico_candidate_lines_shrink_title"
 		app:summary="@string/preference_nico_candidate_lines_shrink_summary"

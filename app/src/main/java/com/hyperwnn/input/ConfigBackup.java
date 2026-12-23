@@ -143,6 +143,12 @@ public class ConfigBackup {
 		copyElementString ("shiftkey_style", "0", true);
 		copyElementBoolean("show_candidate_fulllist_button", true, true);
 		copyElementBoolean("shrink_candidate_lines", false, true);
+		copyElementString ("soft_candidate_font_size", "2", true);
+		copyElementString ("soft_candidateview_height_mode2", "2", true);
+		copyElementString ("soft_nico_candidate_lines", "1", true);
+		copyElementBoolean("soft_nico_candidate_vertical", true, true);
+		copyElementBoolean("soft_show_candidate_fulllist_button", true, true);
+		copyElementBoolean("soft_shrink_candidate_lines", false, true);
 		copyElementBoolean("space_below_keyboard", false, true);
 		copyElementString ("subten_12key_mode2", "1", true);
 		copyElementString ("subten_qwerty_mode", "0", true);

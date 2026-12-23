@@ -3,14 +3,6 @@
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	xmlns:android="http://schemas.android.com/apk/res/android"
 	>
-	<ListPreference
-		app:key="emoji_type"
-		app:title="@string/preference_emoji_type_title"
-		app:entries="@array/emoji_type_entries"
-		app:entryValues="@array/emoji_type_values"
-		app:defaultValue="4"
-		app:useSimpleSummaryProvider="true"
-		/>
 	<SwitchPreferenceCompat
 		app:key="key_userkeysound"
 		app:title="@string/preference_key_userkeysound_title"
@@ -37,18 +29,6 @@
 		app:key="fullscreen"
 		app:title="@string/preference_hyperwnn_fullscreen"
 		app:summary="@string/preference_hyperwnn_fullscreen_summary_ja"
-		app:defaultValue="false"
-		/>
-	<SwitchPreferenceCompat
-		app:key="space_below_keyboard"
-		app:title="@string/preference_hyperwnn_space_below_keyboard_title"
-		app:summary="@string/preference_hyperwnn_space_below_keyboard_summary"
-		app:defaultValue="false"
-		/>
-	<SwitchPreferenceCompat
-		app:key="nospace_candidate2"
-		app:title="@string/preference_hyperwnn_is_nospace"
-		app:summary="@string/preference_hyperwnn_is_nospace_summary_ja"
 		app:defaultValue="false"
 		/>
 	<Preference

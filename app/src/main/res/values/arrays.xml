@@ -102,6 +102,14 @@
     <item>4</item>
     <item>5</item>
   </string-array>
+  <string-array name="soft_nico_candidate_lines_entries">
+    <item>@string/preference_nico_candidate_lines_1</item>
+    <item>@string/preference_nico_candidate_lines_2</item>
+  </string-array>
+  <string-array name="soft_nico_candidate_lines_values">
+    <item>1</item>
+    <item>2</item>
+  </string-array>
 
   <string-array name="flick_sensitivity_entries">
     <item>@string/preference_flick_sensitivity_0</item>
@@ -179,26 +187,12 @@
   </string-array>
 
   <string-array name="qwerty_kana_mode_entries">
-    <item>@string/preference_qwerty_kana_mode_4</item>
-    <item>@string/preference_qwerty_kana_mode_8</item>
-    <item>@string/preference_qwerty_kana_mode_3</item>
-    <item>@string/preference_qwerty_kana_mode_7</item>
-    <item>@string/preference_qwerty_kana_mode_5</item>
-    <item>@string/preference_qwerty_kana_mode_6</item>
     <item>@string/preference_qwerty_kana_mode_0</item>
-    <item>@string/preference_qwerty_kana_mode_1</item>
-    <item>@string/preference_qwerty_kana_mode_2</item>
+    <item>@string/preference_qwerty_kana_mode_3</item>
   </string-array>
   <string-array name="qwerty_kana_mode_values">
-    <item>4</item>
-    <item>8</item>
-    <item>3</item>
-    <item>7</item>
-    <item>5</item>
-    <item>6</item>
     <item>0</item>
-    <item>1</item>
-    <item>2</item>
+    <item>3</item>
   </string-array>
 
   <string-array name="candidate_font_size_entries">

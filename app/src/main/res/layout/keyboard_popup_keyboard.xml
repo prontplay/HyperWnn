@@ -17,8 +17,7 @@
         android:keyTextSize="16sp"
         android:labelTextSize="13sp"
         android:shadowColor="@color/ime_key_shadow"
-        android:shadowRadius="0.0"
-        android:keyPreviewLayout="@layout/keyboard_key_preview" />
+        android:shadowRadius="0.0" />
 
     <ImageButton
         android:id="@android:id/closeButton"
