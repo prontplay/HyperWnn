@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceCategory
+        app:key="pref_cat_cand_hard"
+        app:title="@string/pref_group_candidate_bar">
+        <com.hyperwnn.input.StringSeekBarPreference
+            app:key="candidateview_height_mode2"
+            app:title="@string/preference_candidateview_height_title"
+            app:defaultValue="2" />
+        <com.hyperwnn.input.StringSeekBarPreference
+            app:key="candidate_font_size"
+            app:title="@string/preference_candidate_font_size_title"
+            app:defaultValue="2" />
+        <ListPreference
+            app:key="nico_candidate_lines"
+            app:title="@string/preference_nico_candidate_lines"
+            app:entries="@array/nico_candidate_lines_entries"
+            app:entryValues="@array/nico_candidate_lines_values"
+            app:defaultValue="1"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            app:key="shrink_candidate_lines"
+            app:title="@string/preference_nico_candidate_lines_shrink_title"
+            app:summary="@string/preference_nico_candidate_lines_shrink_summary"
+            app:defaultValue="false" />
+        <SwitchPreferenceCompat
+            app:key="show_candidate_fulllist_button"
+            app:title="@string/preference_nico_candidate_show_button_fulllist_title"
+            app:summary="@string/preference_nico_candidate_show_button_fulllist_summary"
+            app:defaultValue="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:key="pref_cat_cand_soft"
+        app:title="@string/pref_group_candidate_bar_soft">
+        <com.hyperwnn.input.StringSeekBarPreference
+            app:key="soft_candidateview_height_mode2"
+            app:title="@string/preference_candidateview_height_title"
+            app:defaultValue="2" />
+        <com.hyperwnn.input.StringSeekBarPreference
+            app:key="soft_candidate_font_size"
+            app:title="@string/preference_candidate_font_size_title"
+            app:defaultValue="2" />
+        <ListPreference
+            app:key="soft_nico_candidate_lines"
+            app:title="@string/preference_nico_candidate_lines"
+            app:entries="@array/soft_nico_candidate_lines_entries"
+            app:entryValues="@array/soft_nico_candidate_lines_values"
+            app:defaultValue="1"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            app:key="soft_shrink_candidate_lines"
+            app:title="@string/preference_nico_candidate_lines_shrink_title"
+            app:summary="@string/preference_nico_candidate_lines_shrink_summary"
+            app:defaultValue="false" />
+        <SwitchPreferenceCompat
+            app:key="soft_show_candidate_fulllist_button"
+            app:title="@string/preference_nico_candidate_show_button_fulllist_title"
+            app:summary="@string/preference_nico_candidate_show_button_fulllist_summary"
+            app:defaultValue="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:key="pref_cat_kbd_height"
+        app:title="@string/pref_group_keyboard_view">
+        <com.hyperwnn.input.StringSeekBarPreference
+            app:key="mainview_height_mode2"
+            app:title="@string/preference_key_height_title"
+            app:defaultValue="2" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:key="pref_cat_feedback"
+        app:title="@string/pref_group_sound_vibe">
+        <SwitchPreferenceCompat
+            app:key="key_sound"
+            app:title="@string/preference_key_sound_title"
+            app:summary="@string/preference_key_sound_summary"
+            app:defaultValue="false" />
+        <ListPreference
+            app:key="key_sound_vol"
+            app:title="@string/preference_key_sound_vol_title"
+            app:entries="@array/key_sound_vol_entries"
+            app:entryValues="@array/key_sound_vol_values"
+            app:defaultValue="1"
+            app:dependency="key_sound"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            app:key="key_vibration"
+            app:title="@string/preference_key_vibration_title"
+            app:summary="@string/preference_key_vibration_summary"
+            app:defaultValue="false" />
+    </PreferenceCategory>
+</PreferenceScreen>

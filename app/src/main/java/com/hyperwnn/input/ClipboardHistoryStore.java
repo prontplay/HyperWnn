@@ -11,52 +11,185 @@ import java.util.List;
 /**
  * Persistent MRU clipboard history store backed by SharedPreferences.
  * Keeps up to {@link #MAX_ITEMS} non-blank text clips with newest-first deduplication.
+ * Pinned clips always appear at the top, are never evicted by normal history rotation,
+ * and survive {@link #clearHistory(SharedPreferences)}.
  */
 public final class ClipboardHistoryStore {
 
 	public static final String PREF_KEY_HISTORY = "minibar_clipboard_history_v1";
+	public static final String PREF_KEY_PINNED = "minibar_clipboard_pinned_v1";
 	public static final int MAX_ITEMS = 30;
 	public static final int MAX_ITEM_LENGTH = 2000;
 	private static final String DELIMITER = "\u001F";
 
 	private ClipboardHistoryStore() {}
 
+	public static List<String> loadPinned(final SharedPreferences pref) {
+		if (pref == null) {
+			return new ArrayList<String>();
+		}
+		return deserialize(pref.getString(PREF_KEY_PINNED, ""));
+	}
+
+	public static boolean isPinned(final SharedPreferences pref, final String rawText) {
+		final String normalized = normalizeClip(rawText);
+		if (normalized == null || pref == null) {
+			return false;
+		}
+		return loadPinned(pref).contains(normalized);
+	}
+
+	/**
+	 * Loads clipboard items with pinned clips first (MRU within pinned),
+	 * followed by unpinned clips (MRU within unpinned), deduplicated and capped at {@link #MAX_ITEMS}.
+	 */
 	public static List<String> loadHistory(final SharedPreferences pref) {
 		if (pref == null) {
 			return new ArrayList<String>();
 		}
-		return deserialize(pref.getString(PREF_KEY_HISTORY, ""));
+		final List<String> pinned = loadPinned(pref);
+		final List<String> rawHistory = deserialize(pref.getString(PREF_KEY_HISTORY, ""));
+		final List<String> merged = new ArrayList<String>();
+		for (final String p : pinned) {
+			if (!merged.contains(p)) {
+				merged.add(p);
+			}
+			if (merged.size() >= MAX_ITEMS) {
+				return merged;
+			}
+		}
+		for (final String h : rawHistory) {
+			if (!merged.contains(h)) {
+				merged.add(h);
+			}
+			if (merged.size() >= MAX_ITEMS) {
+				break;
+			}
+		}
+		return merged;
+	}
+
+	private static List<String> loadUnpinned(final SharedPreferences pref, final List<String> pinned) {
+		final List<String> rawHistory = (pref != null)
+				? deserialize(pref.getString(PREF_KEY_HISTORY, ""))
+				: new ArrayList<String>();
+		final List<String> unpinned = new ArrayList<String>();
+		for (final String h : rawHistory) {
+			if (!pinned.contains(h) && !unpinned.contains(h)) {
+				unpinned.add(h);
+			}
+		}
+		return unpinned;
 	}
 
 	public static List<String> recordClip(final SharedPreferences pref, final String rawText) {
-		final List<String> list = loadHistory(pref);
+		if (pref == null) {
+			return new ArrayList<String>();
+		}
+		final String normalized = normalizeClip(rawText);
+		final List<String> pinned = loadPinned(pref);
+		final List<String> unpinned = loadUnpinned(pref, pinned);
+		if (normalized == null) {
+			return loadHistory(pref);
+		}
+		if (pinned.contains(normalized)) {
+			pinned.remove(normalized);
+			pinned.add(0, normalized);
+			savePinned(pref, pinned);
+		} else {
+			unpinned.remove(normalized);
+			unpinned.add(0, normalized);
+			final int maxUnpinned = Math.max(0, MAX_ITEMS - pinned.size());
+			while (unpinned.size() > maxUnpinned) {
+				unpinned.remove(unpinned.size() - 1);
+			}
+			saveCombinedHistory(pref, pinned, unpinned);
+		}
+		return loadHistory(pref);
+	}
+
+	/**
+	 * Toggles pin state for the given clip.
+	 *
+	 * @return {@code true} if the item is now pinned, {@code false} if unpinned.
+	 */
+	public static boolean togglePin(final SharedPreferences pref, final String rawText) {
+		if (pref == null) {
+			return false;
+		}
 		final String normalized = normalizeClip(rawText);
 		if (normalized == null) {
-			return list;
+			return false;
 		}
-		list.remove(normalized);
-		list.add(0, normalized);
-		while (list.size() > MAX_ITEMS) {
-			list.remove(list.size() - 1);
+		final List<String> pinned = loadPinned(pref);
+		final List<String> unpinned = loadUnpinned(pref, pinned);
+		if (pinned.contains(normalized)) {
+			pinned.remove(normalized);
+			unpinned.remove(normalized);
+			unpinned.add(0, normalized);
+			final int maxUnpinned = Math.max(0, MAX_ITEMS - pinned.size());
+			while (unpinned.size() > maxUnpinned) {
+				unpinned.remove(unpinned.size() - 1);
+			}
+			saveBoth(pref, pinned, unpinned);
+			return false;
+		} else {
+			unpinned.remove(normalized);
+			pinned.remove(normalized);
+			pinned.add(0, normalized);
+			while (pinned.size() > MAX_ITEMS) {
+				pinned.remove(pinned.size() - 1);
+			}
+			final int maxUnpinned = Math.max(0, MAX_ITEMS - pinned.size());
+			while (unpinned.size() > maxUnpinned) {
+				unpinned.remove(unpinned.size() - 1);
+			}
+			saveBoth(pref, pinned, unpinned);
+			return true;
 		}
-		saveHistory(pref, list);
-		return list;
+	}
+
+	public static List<String> removeItem(final SharedPreferences pref, final String rawText) {
+		if (pref == null) {
+			return new ArrayList<String>();
+		}
+		final String normalized = normalizeClip(rawText);
+		if (normalized == null) {
+			return loadHistory(pref);
+		}
+		final List<String> pinned = loadPinned(pref);
+		final List<String> unpinned = loadUnpinned(pref, pinned);
+		final boolean changedPinned = pinned.remove(normalized);
+		final boolean changedUnpinned = unpinned.remove(normalized);
+		if (changedPinned || changedUnpinned) {
+			saveBoth(pref, pinned, unpinned);
+		}
+		return loadHistory(pref);
 	}
 
 	public static List<String> removeAt(final SharedPreferences pref, final int index) {
 		final List<String> list = loadHistory(pref);
 		if (index >= 0 && index < list.size()) {
-			list.remove(index);
-			saveHistory(pref, list);
+			return removeItem(pref, list.get(index));
 		}
 		return list;
 	}
 
+	/**
+	 * Clears all unpinned clipboard history items while preserving pinned items.
+	 */
 	public static void clearHistory(final SharedPreferences pref) {
 		if (pref == null) {
 			return;
 		}
-		pref.edit().remove(PREF_KEY_HISTORY).apply();
+		final List<String> pinned = loadPinned(pref);
+		final SharedPreferences.Editor editor = pref.edit();
+		if (pinned.isEmpty()) {
+			editor.remove(PREF_KEY_HISTORY);
+		} else {
+			editor.putString(PREF_KEY_HISTORY, serialize(pinned));
+		}
+		editor.apply();
 	}
 
 	public static String captureCurrentClipboard(final Context context, final SharedPreferences pref) {
@@ -139,10 +272,59 @@ public final class ClipboardHistoryStore {
 		return result;
 	}
 
-	private static void saveHistory(final SharedPreferences pref, final List<String> list) {
+	private static void savePinned(final SharedPreferences pref, final List<String> pinned) {
 		if (pref == null) {
 			return;
 		}
-		pref.edit().putString(PREF_KEY_HISTORY, serialize(list)).apply();
+		final SharedPreferences.Editor editor = pref.edit();
+		if (pinned.isEmpty()) {
+			editor.remove(PREF_KEY_PINNED);
+		} else {
+			editor.putString(PREF_KEY_PINNED, serialize(pinned));
+		}
+		editor.apply();
+	}
+
+	private static void saveCombinedHistory(final SharedPreferences pref, final List<String> pinned, final List<String> unpinned) {
+		if (pref == null) {
+			return;
+		}
+		final List<String> combined = new ArrayList<String>(pinned);
+		for (final String u : unpinned) {
+			if (!combined.contains(u) && combined.size() < MAX_ITEMS) {
+				combined.add(u);
+			}
+		}
+		final SharedPreferences.Editor editor = pref.edit();
+		if (combined.isEmpty()) {
+			editor.remove(PREF_KEY_HISTORY);
+		} else {
+			editor.putString(PREF_KEY_HISTORY, serialize(combined));
+		}
+		editor.apply();
+	}
+
+	private static void saveBoth(final SharedPreferences pref, final List<String> pinned, final List<String> unpinned) {
+		if (pref == null) {
+			return;
+		}
+		final List<String> combined = new ArrayList<String>(pinned);
+		for (final String u : unpinned) {
+			if (!combined.contains(u) && combined.size() < MAX_ITEMS) {
+				combined.add(u);
+			}
+		}
+		final SharedPreferences.Editor editor = pref.edit();
+		if (pinned.isEmpty()) {
+			editor.remove(PREF_KEY_PINNED);
+		} else {
+			editor.putString(PREF_KEY_PINNED, serialize(pinned));
+		}
+		if (combined.isEmpty()) {
+			editor.remove(PREF_KEY_HISTORY);
+		} else {
+			editor.putString(PREF_KEY_HISTORY, serialize(combined));
+		}
+		editor.apply();
 	}
 }

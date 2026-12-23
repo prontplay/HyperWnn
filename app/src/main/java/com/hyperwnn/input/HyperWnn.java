@@ -494,7 +494,8 @@ public class HyperWnn extends InputMethodService {
 		}
 		if (mInputViewManager instanceof DefaultSoftKeyboard
 				&& ((DefaultSoftKeyboard) mInputViewManager).isSymbolPickerShowing()) {
-			if (((DefaultSoftKeyboard) mInputViewManager).onKeyDownSymbolPicker(event.getKeyCode())) {
+			if (((DefaultSoftKeyboard) mInputViewManager).onKeyDownSymbolPicker(
+					event.getKeyCode(), event.getRepeatCount())) {
 				mPopupConsumedKeyCode = event.getKeyCode();
 				mConsumeDownEvent = true;
 				return true;
@@ -502,7 +503,8 @@ public class HyperWnn extends InputMethodService {
 		}
 		if (mInputViewManager instanceof DefaultSoftKeyboard
 				&& ((DefaultSoftKeyboard) mInputViewManager).isMiniBarMenuShowing()) {
-			if (((DefaultSoftKeyboard) mInputViewManager).onKeyDownMiniBarMenu(event.getKeyCode())) {
+			if (((DefaultSoftKeyboard) mInputViewManager).onKeyDownMiniBarMenu(
+					event.getKeyCode(), event.getRepeatCount())) {
 				mPopupConsumedKeyCode = event.getKeyCode();
 				mConsumeDownEvent = true;
 				return true;
@@ -575,6 +577,24 @@ public class HyperWnn extends InputMethodService {
 	@Override public boolean onKeyUp(final int keyCode, KeyEvent event) {
 		if (mKeyCodeTest) {
 			sendKeyCodeTestBroadcast(KeyEvent.ACTION_UP, keyCode, event);
+		}
+		if (mInputViewManager instanceof DefaultSoftKeyboard
+				&& ((DefaultSoftKeyboard) mInputViewManager).isSymbolPickerShowing()) {
+			if (((DefaultSoftKeyboard) mInputViewManager).onKeyUpSymbolPicker(event.getKeyCode())) {
+				if (mPopupConsumedKeyCode == event.getKeyCode()) {
+					mPopupConsumedKeyCode = KeyEvent.KEYCODE_UNKNOWN;
+				}
+				return true;
+			}
+		}
+		if (mInputViewManager instanceof DefaultSoftKeyboard
+				&& ((DefaultSoftKeyboard) mInputViewManager).isMiniBarMenuShowing()) {
+			if (((DefaultSoftKeyboard) mInputViewManager).onKeyUpMiniBarMenu(event.getKeyCode())) {
+				if (mPopupConsumedKeyCode == event.getKeyCode()) {
+					mPopupConsumedKeyCode = KeyEvent.KEYCODE_UNKNOWN;
+				}
+				return true;
+			}
 		}
 		if (mPopupConsumedKeyCode != KeyEvent.KEYCODE_UNKNOWN && event.getKeyCode() == mPopupConsumedKeyCode) {
 			mPopupConsumedKeyCode = KeyEvent.KEYCODE_UNKNOWN;
@@ -2493,10 +2513,6 @@ public class HyperWnn extends InputMethodService {
     	// mUseConvertKeyMapはチェックしない
     	// mUseZenkakuKeyToMojiはチェックしない
 
-    	b = pref.getBoolean("fullscreen", false);
-		if (mInputViewFullScreenInLandscape != b) {
-			return true;
-		}
 		b = getOrientPrefBoolean(pref, "candidate_leftrightkey", true);
 		if (mUseLeftRightKeyCandidateSelection != b) {
 			return true;
@@ -2514,7 +2530,7 @@ public class HyperWnn extends InputMethodService {
 		mUseConvertKeyMap = Integer.valueOf(getOrientPrefString(pref, "convert_keymap_type", "0"));
 		mEnableAutoInsertSpace = getOrientPrefBoolean(pref, "is_skip_space", true);
 		mUseLeftRightKeyCandidateSelection = getOrientPrefBoolean(pref, "candidate_leftrightkey", true);
-		mInputViewFullScreenInLandscape = pref.getBoolean("fullscreen", false);
+		mInputViewFullScreenInLandscape = false;
 		mKeyCodeTest = pref.getBoolean("keycode_test", false);
 
 		mTimeOutAutoForwardToggle12key = parseIntPref(

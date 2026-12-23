@@ -29,6 +29,31 @@
     <color name="theme_list_focus_text">#FFFFFF</color>
     <color name="theme_link_text">#8AB4F8</color>
 
+    <!-- Material 3 Settings Surfaces & Status Cards (Dark) -->
+    <color name="m3_settings_bg">#111318</color>
+    <color name="m3_card_surface">#1D2026</color>
+    <color name="m3_card_stroke">#2C313A</color>
+    <color name="m3_card_ripple">#2E8AB4F8</color>
+    <color name="m3_card_focus_bg">#1E3252</color>
+    <color name="m3_card_focus_stroke">#8AB4F8</color>
+    <color name="m3_divider_inset">#2D323C</color>
+    <color name="m3_category_text">#8AB4F8</color>
+    <color name="m3_status_selected_bg">#1B355B</color>
+    <color name="m3_status_selected_fg">#D3E3FD</color>
+    <color name="m3_status_selected_sub">#AECBFA</color>
+    <color name="m3_status_selected_badge_bg">#284B7A</color>
+    <color name="m3_status_enabled_bg">#1E2B40</color>
+    <color name="m3_status_enabled_fg">#A8C7FA</color>
+    <color name="m3_status_enabled_sub">#C4C7C5</color>
+    <color name="m3_status_enabled_badge_bg">#283A56</color>
+    <color name="m3_status_disabled_bg">#3F1D1B</color>
+    <color name="m3_status_disabled_fg">#F9DEDC</color>
+    <color name="m3_status_disabled_sub">#F2B8B5</color>
+    <color name="m3_status_disabled_badge_bg">#601410</color>
+    <color name="m3_status_disabled_focus_stroke">#F2B8B5</color>
+    <color name="m3_toolbar_bg">#111318</color>
+    <color name="m3_toolbar_fg">#ECEEF2</color>
+
     <!-- IME Surface & Keyboard (Dark) -->
     <color name="ime_surface_bg">#121316</color>
     <color name="ime_key_bg">#2B2D31</color>

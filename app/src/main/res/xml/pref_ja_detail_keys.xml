@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceCategory
+        app:key="pref_cat_detail_keys_layout"
+        app:title="@string/pref_group_input_layout">
+        <ListPreference
+            app:key="input_mode"
+            app:title="@string/preference_input_mode_title"
+            app:entries="@array/input_mode_entries"
+            app:entryValues="@array/input_mode_values"
+            app:defaultValue="input_normal"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            app:key="nicoflick_mode"
+            app:title="@string/preference_hyperwnn_is_flick"
+            app:entries="@array/flick_entries"
+            app:entryValues="@array/flick_values"
+            app:defaultValue="0"
+            app:useSimpleSummaryProvider="true" />
+        <com.hyperwnn.input.StringSeekBarPreference
+            app:key="flick_sensitivity_mode"
+            app:title="@string/preference_flick_sensitivity_title"
+            app:defaultValue="4" />
+        <SwitchPreferenceCompat
+            app:key="flick_guide"
+            app:title="@string/preference_hyperwnn_flick_guide"
+            app:summary="@string/preference_hyperwnn_flick_guide_summary_ja"
+            app:defaultValue="true" />
+        <ListPreference
+            app:key="input_mode_start"
+            app:title="@string/preference_input_mode_start_title"
+            app:entries="@array/input_mode_start_entries"
+            app:entryValues="@array/input_mode_start_values"
+            app:defaultValue="0"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            app:key="input_mode_next"
+            app:title="@string/preference_input_mode_next_title"
+            app:entries="@array/input_mode_next_entries"
+            app:entryValues="@array/input_mode_next_values"
+            app:defaultValue="0"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:key="pref_cat_detail_keys_12key"
+        app:title="@string/preference_hyperwnn_category_12key">
+        <SwitchPreferenceCompat
+            app:key="use_12key_shift"
+            app:title="@string/preference_use_12key_shift_title"
+            app:summary="@string/preference_use_12key_shift_summary"
+            app:defaultValue="true" />
+        <SwitchPreferenceCompat
+            app:key="use_12key_subten"
+            app:title="@string/preference_use_12key_subten_title"
+            app:summary="@string/preference_use_12key_subten_summary"
+            app:defaultValue="true" />
+        <ListPreference
+            app:key="subten_12key_mode2"
+            app:title="@string/preference_subten_12key_mode_title"
+            app:entries="@array/preference_subten_12key_mode_entries"
+            app:entryValues="@array/preference_subten_12key_mode_values"
+            app:defaultValue="0"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            app:key="no_flip_screen"
+            app:title="@string/preference_hyperwnn_is_flipscreen"
+            app:summary="@string/preference_hyperwnn_is_flipscreen_summary_ja"
+            app:defaultValue="false" />
+        <SwitchPreferenceCompat
+            app:key="change_alphamode"
+            app:title="@string/preference_hyperwnn_change_alphamode"
+            app:summary="@string/preference_hyperwnn_change_alphamode_summary_ja"
+            app:defaultValue="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:key="pref_cat_detail_keys_qwerty"
+        app:title="@string/preference_hyperwnn_category_qwerty">
+        <ListPreference
+            app:key="qwerty_kana_mode3"
+            app:title="@string/preference_qwerty_kana_mode_title"
+            app:entries="@array/qwerty_kana_mode_entries"
+            app:entryValues="@array/qwerty_kana_mode_values"
+            app:defaultValue="0"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            app:key="shiftkey_style"
+            app:title="@string/preference_shiftkey_style_title"
+            app:entries="@array/shiftkey_style_entries"
+            app:entryValues="@array/shiftkey_style_values"
+            app:defaultValue="0"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            app:key="convert_keymap_type"
+            app:title="@string/preference_convert_keymap_type_title"
+            app:entries="@array/convert_keymap_type_entries"
+            app:entryValues="@array/convert_keymap_type_values"
+            app:defaultValue="0"
+            app:useSimpleSummaryProvider="true" />
+        <SwitchPreferenceCompat
+            app:key="use_zenkaku_to_moji"
+            app:title="@string/preference_use_zenkaku_to_moji_title"
+            app:summary="@string/preference_use_zenkaku_to_moji_summary"
+            app:defaultValue="true" />
+        <ListPreference
+            app:key="cutpasteaction_byime"
+            app:title="@string/preference_cutpasteaction_byime_title"
+            app:entries="@array/cutpasteaction_byime_entries"
+            app:entryValues="@array/cutpasteaction_byime_values"
+            app:defaultValue="1"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:key="pref_cat_detail_keys_onhardkey"
+        app:title="@string/preference_hyperwnn_category_onhardkey">
+        <SwitchPreferenceCompat
+            app:key="change_onhardkey"
+            app:title="@string/preference_hyperwnn_change_onhardkey_title"
+            app:summary="@string/preference_hyperwnn_change_onhardkey_summary"
+            app:defaultValue="false" />
+        <SwitchPreferenceCompat
+            app:key="minimize_onhardkey"
+            app:title="@string/preference_hyperwnn_minimize_onhardkey_title"
+            app:summary="@string/preference_hyperwnn_minimize_onhardkey_summary"
+            app:defaultValue="true" />
+        <SwitchPreferenceCompat
+            app:key="change_kana_12key_onhardkey"
+            app:title="@string/preference_hyperwnn_change_kana_12key"
+            app:summary="@string/preference_hyperwnn_change_kana_12key_summary_ja"
+            app:defaultValue="false" />
+        <SwitchPreferenceCompat
+            app:key="change_noalpha_qwerty_onhardkey"
+            app:title="@string/preference_hyperwnn_change_noalpha_qwerty"
+            app:summary="@string/preference_hyperwnn_change_noalpha_summary_ja"
+            app:defaultValue="false" />
+        <SwitchPreferenceCompat
+            app:key="change_alphanum_12key_onhardkey"
+            app:title="@string/preference_hyperwnn_change_alphanum_12key"
+            app:summary="@string/preference_hyperwnn_change_alphanum_12key_summary_ja"
+            app:defaultValue="false" />
+        <SwitchPreferenceCompat
+            app:key="change_nonumber_qwerty_onhardkey"
+            app:title="@string/preference_hyperwnn_change_nonumber_qwerty"
+            app:summary="@string/preference_hyperwnn_change_nonumber_summary_ja"
+            app:defaultValue="false" />
+        <SwitchPreferenceCompat
+            app:key="change_num_12key_onhardkey"
+            app:title="@string/preference_hyperwnn_change_num_12key"
+            app:summary="@string/preference_hyperwnn_change_num_12key_summary_ja"
+            app:defaultValue="false" />
+        <ListPreference
+            app:key="input_mode_start_onhardkey"
+            app:title="@string/preference_input_mode_start_title"
+            app:entries="@array/input_mode_start_entries"
+            app:entryValues="@array/input_mode_start_values"
+            app:defaultValue="0"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            app:key="input_mode_next_onhardkey"
+            app:title="@string/preference_input_mode_next_title"
+            app:entries="@array/input_mode_next_entries"
+            app:entryValues="@array/input_mode_next_values"
+            app:defaultValue="0"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+</PreferenceScreen>

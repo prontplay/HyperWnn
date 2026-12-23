@@ -34,7 +34,7 @@
         <button id="site-theme-toggle" class="theme-toggle" type="button" aria-pressed="false" title="サイトの表示テーマを切替">
           <span id="site-theme-label">ダーク</span>
         </button>
-        <a id="header-download-btn" class="btn btn-primary btn-sm" href="https://github.com/prontplay/HyperWnn/releases/tag/v1.0.0-beta.4" target="_blank" rel="noopener">ダウンロード</a>
+        <a id="header-download-btn" class="btn btn-primary btn-sm" href="https://github.com/prontplay/HyperWnn/releases/tag/v1.0.0-beta.5" target="_blank" rel="noopener">ダウンロード</a>
       </div>
     </div>
   </header>
@@ -47,18 +47,18 @@
           <p class="eyebrow">Android Open Source Japanese IME</p>
           <h1>物理テンキーの心地よさを、<br>現代の日本語変換で。</h1>
           <p class="hero-lead">
-            <strong>HyperWnn</strong> は、物理テンキー搭載 Android 端末や小型ディスプレイでの快適な日本語入力を目指して開発された、完全オフライン動作のオープンソース IME です。nicoWnnG / OpenWnn をベースに、Mozc OSS 由来の圧縮辞書、初回セットアップウィザード、1行ミニキーメニュー（クリップボード・連絡先検索呼出・定型文・辞書登録）、モダン10列ソフトキーボード、記号・顔文字・絵文字ピッカー、ライト／ダーク対応 UI へ全面モダナイズしました。
+            <strong>HyperWnn</strong> は、物理テンキー搭載 Android 端末や小型ディスプレイでの快適な日本語入力を目指して開発された、完全オフライン動作のオープンソース IME です。nicoWnnG / OpenWnn をベースに、Mozc OSS 由来の圧縮辞書、Material 3 モダン設定画面、初回セットアップウィザード、1行ミニキーメニュー（クリップボード固定・消去・連絡先検索呼出・定型文・辞書登録）、モダン10列ソフトキーボード、記号・顔文字・絵文字ピッカー（履歴クリア・長押し削除）へ全面モダナイズしました。
           </p>
           <div class="hero-actions">
-            <a id="hero-download-btn" class="btn btn-primary" href="https://github.com/prontplay/HyperWnn/releases/tag/v1.0.0-beta.4" target="_blank" rel="noopener">
-              <span id="hero-release-label">v1.0.0-beta.4 APK をダウンロード</span>
+            <a id="hero-download-btn" class="btn btn-primary" href="https://github.com/prontplay/HyperWnn/releases/tag/v1.0.0-beta.5" target="_blank" rel="noopener">
+              <span id="hero-release-label">v1.0.0-beta.5 APK をダウンロード</span>
             </a>
             <a class="btn btn-secondary" href="#preview">実機シミュレーターを試す</a>
           </div>
           <dl class="spec-row">
             <div class="spec-item">
               <dt>APK サイズ</dt>
-              <dd>約 17 MB</dd>
+              <dd>約 19 MB</dd>
             </div>
             <div class="spec-item">
               <dt>対応 ABI</dt>
@@ -173,6 +173,7 @@
                     <div class="lcd-sym-history">
                       <span class="lcd-sym-hist-lbl">履歴</span>
                       <div class="lcd-sym-hist-strip" id="lcd-sym-hist-strip"></div>
+                      <button type="button" class="lcd-sym-hist-clear" id="sym-hist-clear" title="履歴をすべてクリア">クリア</button>
                     </div>
                     <div class="lcd-sym-head">
                       <span id="lcd-sym-head-title">記号（全角）</span>
@@ -197,6 +198,13 @@
                     <div class="lcd-mm-search" id="lcd-mm-search"></div>
                     <div class="lcd-mm-list" id="lcd-mm-list"></div>
                     <div class="lcd-mm-footer" id="lcd-mm-footer"></div>
+                    <div class="lcd-mm-clip-overlay" id="lcd-mm-clip-overlay" aria-label="クリップボード操作">
+                      <div class="lcd-mm-clip-card">
+                        <div class="lcd-mm-clip-title" id="lcd-mm-clip-title"></div>
+                        <button type="button" class="lcd-mm-clip-btn is-focused" id="lcd-mm-clip-pin">📌 固定</button>
+                        <button type="button" class="lcd-mm-clip-btn" id="lcd-mm-clip-del">🗑 消去</button>
+                      </div>
+                    </div>
                   </div>
 
                   <!-- Real 1-Row Mini-Key Bar (メニュー / あA1 / 記号🍄) -->
@@ -501,27 +509,27 @@
 
         <div class="feature-grid">
           <article class="feature-card">
-            <div class="feature-num">01 / SETUP WIZARD</div>
-            <h3>モダン初期設定ウィザード＆横スクロール選択</h3>
-            <p>初回起動時（再インストール時含む）に自動で開くステップ式ウィザードを搭載。日本語・英字・数字ごとに「ソフトウェアQWERTY」「ソフトウェア10キー」「ミニキー」を横スクロールカルーセルから選び、候補行数・入力方式・カスタムハードキー・呼出権限まで一括セットアップできます。</p>
+            <div class="feature-num">01 / SETTINGS &amp; WIZARD</div>
+            <h3>Material 3 設定画面＆初期設定ウィザード</h3>
+            <p>設定画面を「シンプル・トップ＋詳細設定5カテゴリ」の2層構造＆Material 3 角丸カード UI へ全面刷新。ステータスカード・MaterialSwitch・1〜10段階スライダー・重複統合に対応し、初回起動時の横スクロールウィザードともシームレスに連動します。</p>
           </article>
 
           <article class="feature-card">
-            <div class="feature-num">02 / MINI-KEY MENU &amp; CALL-UP</div>
-            <h3>1行ミニキーメニュー＆連絡先トグル検索</h3>
-            <p>1行ミニキーを「メニュー」「あA1」「記号🍄」に整理。コピー・クリップボード履歴・呼出（連絡先・通話履歴・定型文）・ユーザー辞書登録（日・英）を即呼出可能。連絡先は最大2,000件対応で、<code>←→</code> の五十音タブ移動と通常入力と同じ <code>あ/A/1</code> トグル検索で素早く探せます。</p>
+            <div class="feature-num">02 / MINI-KEY MENU &amp; CLIPBOARD</div>
+            <h3>1行ミニキーメニュー＆クリップボード固定・消去</h3>
+            <p>1行ミニキーを「メニュー」「あA1」「記号🍄」に整理。クリップボード履歴は長押し／センターキー長押し／右キーで「固定・消去」小メニューが開き、固定項目は全クリアや上限押し出しから保護されます。連絡先は最大2,000件対応で五十音＆トグル検索可能です。</p>
           </article>
 
           <article class="feature-card">
             <div class="feature-num">03 / DICTIONARY &amp; CANDIDATES</div>
             <h3>Mozc OSS 由来辞書＆統一デザイン候補ビュー</h3>
-            <p>Mozc オープンソース辞書由来の圧縮バイナリ辞書（約 17 MB）と濁点・日付／和暦変換を内蔵。変換候補ビューはハードキー時（最大5行）とソフトウェアキー時（最大2行・既定1行）で個別管理し、複数行表示時は他メニューと同じ高さ＆操作ヒントヘッダーで統一表示します。</p>
+            <p>Mozc オープンソース辞書由来の圧縮バイナリ辞書（APK 約 19 MB）と濁点・日付／和暦変換を内蔵。変換候補ビューはハードキー時（最大5行）とソフトウェアキー時（最大2行・既定1行）で個別管理し、複数行表示時は他メニューと同じ高さ＆操作ヒントヘッダーで統一表示します。</p>
           </article>
 
           <article class="feature-card">
             <div class="feature-num">04 / SYMBOL PICKER</div>
-            <h3>記号・顔文字・絵文字8カテゴリ一括ピッカー</h3>
-            <p>「記号」「顔文字」「絵文字」タブ＋入力履歴＋文字種連動の全角／半角切替を実装。絵文字は表情・動物・食べ物・旅行・遊び・物・記号・旗の 8 カテゴリを一括縦スクロールで閲覧でき、<code>[逆トグル]</code> で分類切替、<code>[メニュー]</code> でタブ切替、十字キーで快適に入力できます。</p>
+            <h3>記号・顔文字・絵文字8カテゴリ＆履歴管理</h3>
+            <p>起動時は常に「記号」タブから開始。「記号」「顔文字」「絵文字」タブ＋文字種連動の全角／半角切替に加え、履歴右端の「クリア」ボタンと長押し／センターキー長押し／DEL での個別削除に対応。絵文字8カテゴリを一括縦スクロールで閲覧できます。</p>
           </article>
 
           <article class="feature-card">
@@ -596,12 +604,12 @@
                 <tr data-key-row="dpad">
                   <td><span class="kbd-tag">[十字キー]</span></td>
                   <td>カーソル移動・候補・メニュー・記号操作（連絡先時は左右で五十音移動）</td>
-                  <td>決定キーで確定 / 選択中の項目を実行</td>
+                  <td>決定キー長押しで記号履歴の削除／クリップボード固定・消去メニュー表示</td>
                 </tr>
               </tbody>
             </table>
             <div class="keymap-footnote">
-              Shift が有効な間は通知バーアイコンの下段に丸角の <strong>Shift</strong> バッジが表示されます。端末ごとのキーコード確認は <strong>設定 ＞ 高度な設定 ＞ 互換・診断 ＞ キーコードテスト</strong> から行えます。
+              Shift が有効な間は通知バーアイコンの下段に丸角の <strong>Shift</strong> バッジが表示されます。端末ごとのキーコード確認は <strong>設定 ＞ 詳細設定 ＞ 高度な設定 ＞ キーコードテスト</strong> から行えます。
             </div>
           </div>
         </div>
@@ -630,7 +638,7 @@
               <div class="step-num">2</div>
               <div>
                 <h3>ランチャーから「HyperWnn」を開く</h3>
-                <p>初回起動時は <strong>初期設定ウィザード</strong> が自動で起動します（あとから「設定 ＞ その他・バックアップ ＞ 初期設定ウィザード」でいつでもやり直せます）。</p>
+                <p>初回起動時は <strong>初期設定ウィザード</strong> が自動で起動します（あとから「設定 ＞ 初期設定ウィザード」でいつでもやり直せます）。</p>
               </div>
             </li>
             <li class="step-item">
@@ -651,18 +659,18 @@
 
           <aside class="release-panel" aria-label="最新リリース情報">
             <div class="release-meta">
-              <span class="release-version" id="release-tag">v1.0.0-beta.4</span>
+              <span class="release-version" id="release-tag">v1.0.0-beta.5</span>
               <span class="release-kind" id="release-kind">プレリリース</span>
             </div>
-            <p>単体テスト（全 50 件）を通過した最新のビルド済み APK を公開しています。</p>
+            <p>単体テスト（全 66 件）を通過した最新のビルド済み APK を公開しています。</p>
             <ul class="release-notes-list">
-              <li>1行ミニキー「メニュー」「あA1」「記号🍄」刷新＆ユーティリティメニュー（コピー／クリップボード／呼出／辞書登録）</li>
-              <li>連絡先呼出の本格検索（最大2,000件・左右キー五十音移動・通常入力と同じ <code>あ/A/1</code> トグル検索＆タッチ入力パッド）</li>
-              <li>変換候補ビューの高さ・操作ヒントヘッダーを他メニューと統一＆メインメニュー4項目をスクロール不要で拡大最適化</li>
-              <li>絵文字ピッカー二重ヘッダー修正・横スクロール初期設定ウィザード・再インストール時の自動起動保証（<code>allowBackup=false</code>）</li>
+              <li>設定画面を 2 層構造＋Material 3 カード UI へ全面刷新（ステータスカード・MaterialSwitch・1〜10 段階スライダー・重複統合・依存グレーアウト）</li>
+              <li>記号ピッカーの履歴右端に「クリア」ボタン＆タッチ長押し・センターキー長押し・DEL 個別削除を追加（起動時は常に「記号」タブ開始）</li>
+              <li>クリップボードに「固定（ピン留め）」「消去」小メニューを追加（長押し／センターキー長押し／右キー対応・固定項目は全クリア保護）</li>
+              <li>記号履歴・クリップボード操作後のトースト非表示化＆長押し発火後のキーリピート誤確定を防止する <code>CenterKeyLongPressHelper</code> を導入</li>
             </ul>
             <div class="release-actions">
-              <a id="release-download-btn" class="btn btn-primary" href="https://github.com/prontplay/HyperWnn/releases/tag/v1.0.0-beta.4" target="_blank" rel="noopener">リリースページを開く</a>
+              <a id="release-download-btn" class="btn btn-primary" href="https://github.com/prontplay/HyperWnn/releases/tag/v1.0.0-beta.5" target="_blank" rel="noopener">リリースページを開く</a>
               <a class="btn btn-secondary" href="https://github.com/prontplay/HyperWnn/releases" target="_blank" rel="noopener">すべてのリリース一覧</a>
             </div>
             <div class="release-sublinks">
@@ -683,7 +691,7 @@
           <span>HyperWnn</span>
         </a>
         <p class="footer-brand-desc">
-          HyperWnn 本体は Apache License, Version 2.0 のもとで公開されているオープンソースソフトウェアです。サードパーティライセンスおよび免責条項全文はアプリ内の「設定 ＞ その他・バックアップ ＞ HyperWnnについて ＞ オープンソースライセンス」からも確認できます。
+          HyperWnn 本体は Apache License, Version 2.0 のもとで公開されているオープンソースソフトウェアです。サードパーティライセンスおよび免責条項全文はアプリ内の「設定 ＞ HyperWnnについて ＞ オープンソースライセンス」からも確認できます。
         </p>
         <div class="footer-links">
           <a href="https://github.com/prontplay/HyperWnn" target="_blank" rel="noopener">GitHub</a>

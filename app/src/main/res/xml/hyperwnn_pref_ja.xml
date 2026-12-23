@@ -1,62 +1,118 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-   Copyright (C) 2008,2009  OMRON SOFTWARE Co., Ltd.
-
-   Licensed under the Apache License, Version 2.0 (the "License");
-   you may not use this file except in compliance with the License.
-   You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-   Unless required by applicable law or agreed to in writing, software
-   distributed under the License is distributed on an "AS IS" BASIS,
-   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-   See the License for the specific language governing permissions and
-   limitations under the License.
-  -->
 <PreferenceScreen
-	xmlns:app="http://schemas.android.com/apk/res-auto"
-	xmlns:android="http://schemas.android.com/apk/res/android"
-	>
-	<Preference
-		app:key="select_input_method"
-		app:title="@string/preference_select_input_method_title"
-		app:summary="@string/preference_select_input_method_summary"
-		app:persistent="false"
-		/>
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android">
 
-	<Preference
-		app:key="pref_cat_input"
-		app:title="@string/pref_cat_input_title"
-		app:summary="@string/pref_cat_input_summary"
-		app:fragment="com.hyperwnn.input.FragmentSettingInput"
-		/>
+    <com.hyperwnn.input.StatusCardPreference
+        app:key="select_input_method"
+        app:title="@string/preference_select_input_method_title"
+        app:summary="@string/preference_select_input_method_summary"
+        app:persistent="false" />
 
-	<Preference
-		app:key="pref_cat_keys"
-		app:title="@string/pref_cat_keys_title"
-		app:summary="@string/pref_cat_keys_summary"
-		app:fragment="com.hyperwnn.input.FragmentSettingKeys"
-		/>
+    <PreferenceCategory
+        app:key="pref_cat_basic"
+        app:title="@string/pref_section_basic">
+        <Preference
+            app:key="launch_setup_wizard"
+            app:title="@string/preference_setup_wizard_title"
+            app:summary="@string/preference_setup_wizard_summary"
+            app:icon="@drawable/ic_pref_wizard"
+            app:iconSpaceReserved="true"
+            app:persistent="false" />
+    </PreferenceCategory>
 
-	<Preference
-		app:key="pref_cat_appearance"
-		app:title="@string/pref_cat_appearance_title"
-		app:summary="@string/pref_cat_appearance_summary"
-		app:fragment="com.hyperwnn.input.FragmentSettingAppearance"
-		/>
+    <PreferenceCategory
+        app:key="pref_cat_frequent"
+        app:title="@string/pref_section_frequent">
+        <Preference
+            app:key="pref_sub_keys_custom_hardkey"
+            app:title="@string/preference_custom_hardkey_category"
+            app:summary="@string/pref_group_custom_hardkey_summary"
+            app:icon="@drawable/ic_pref_hardkey"
+            app:iconSpaceReserved="true"
+            app:fragment="com.hyperwnn.input.FragmentSettingXmlScreen">
+            <extra android:name="xml_name" android:value="pref_ja_keys_custom_hardkey" />
+        </Preference>
 
-	<Preference
-		app:key="pref_cat_dictionary"
-		app:title="@string/pref_cat_dictionary_title"
-		app:summary="@string/pref_cat_dictionary_summary"
-		app:fragment="com.hyperwnn.input.FragmentSettingDictionary"
-		/>
+        <SwitchPreferenceCompat
+            app:key="autoforward_toggle_12key"
+            app:title="@string/preference_autoforward_toggle_12key_title"
+            app:summary="@string/preference_autoforward_toggle_12key_summary"
+            app:icon="@drawable/ic_pref_timer"
+            app:iconSpaceReserved="true"
+            app:defaultValue="true" />
 
-	<Preference
-		app:key="pref_cat_other"
-		app:title="@string/pref_cat_other_title"
-		app:summary="@string/pref_cat_other_summary"
-		app:fragment="com.hyperwnn.input.FragmentSettingOther"
-		/>
+        <ListPreference
+            app:key="autoforward_toggle_12key_timeout"
+            app:title="@string/preference_autoforward_toggle_12key_timeout_title"
+            app:entries="@array/autoforward_toggle_12key_timeout_entries"
+            app:entryValues="@array/autoforward_toggle_12key_timeout_values"
+            app:defaultValue="1000"
+            app:dependency="autoforward_toggle_12key"
+            app:useSimpleSummaryProvider="true" />
+
+        <ListPreference
+            app:key="opt_prediction_mode2"
+            app:title="@string/preference_prediction_mode2_title"
+            app:entries="@array/prediction_mode2_entries"
+            app:entryValues="@array/prediction_mode2_values"
+            app:defaultValue="0"
+            app:useSimpleSummaryProvider="true" />
+
+        <SwitchPreferenceCompat
+            app:key="opt_enable_learning"
+            app:title="@string/preference_input_learning_title"
+            app:summary="@string/preference_input_learning_summary"
+            app:defaultValue="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:key="pref_cat_appearance_dict"
+        app:title="@string/pref_section_appearance_dict">
+        <ListPreference
+            app:key="app_theme_mode"
+            app:title="@string/preference_app_theme_mode_title"
+            app:entries="@array/app_theme_mode_entries"
+            app:entryValues="@array/app_theme_mode_values"
+            app:icon="@drawable/ic_pref_theme"
+            app:iconSpaceReserved="true"
+            app:defaultValue="system"
+            app:useSimpleSummaryProvider="true" />
+
+        <Preference
+            app:key="user_dictionary_edit_words_ja"
+            app:title="@string/preference_dictionary_menu_ja"
+            app:summary="@string/preference_user_dictionary_edit_words_summary_ja"
+            app:icon="@drawable/ic_pref_dictionary"
+            app:iconSpaceReserved="true">
+            <intent
+                android:action="android.intent.action.MAIN"
+                android:targetPackage="com.hyperwnn.input"
+                android:targetClass="com.hyperwnn.input.JAJP.UserDictionaryToolsListJAJP" />
+        </Preference>
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:key="pref_cat_more"
+        app:title="@string/pref_section_more">
+        <Preference
+            app:key="pref_cat_detail"
+            app:title="@string/pref_cat_detail_title"
+            app:summary="@string/pref_cat_detail_summary"
+            app:icon="@drawable/ic_pref_tune"
+            app:iconSpaceReserved="true"
+            app:fragment="com.hyperwnn.input.FragmentSettingXmlScreen">
+            <extra android:name="xml_name" android:value="pref_ja_detail" />
+        </Preference>
+
+        <Preference
+            app:key="pref_sub_other_about"
+            app:title="@string/preference_aboutime_menu"
+            app:summary="@string/pref_group_about_summary"
+            app:icon="@drawable/ic_pref_info"
+            app:iconSpaceReserved="true"
+            app:fragment="com.hyperwnn.input.FragmentSettingXmlScreen">
+            <extra android:name="xml_name" android:value="pref_ja_other_about" />
+        </Preference>
+    </PreferenceCategory>
 </PreferenceScreen>

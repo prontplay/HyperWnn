@@ -38,6 +38,25 @@ public final class SymbolHistoryStore {
 		return updated;
 	}
 
+	public static List<String> removeItem(final SharedPreferences pref, final String item) {
+		final List<String> list = loadHistory(pref);
+		final List<String> updated = removeFromHistoryList(list, item);
+		if (pref != null) {
+			if (updated.isEmpty()) {
+				pref.edit().remove(PREF_KEY_HISTORY).apply();
+			} else {
+				pref.edit().putString(PREF_KEY_HISTORY, serialize(updated)).apply();
+			}
+		}
+		return updated;
+	}
+
+	public static void clearHistory(final SharedPreferences pref) {
+		if (pref != null) {
+			pref.edit().remove(PREF_KEY_HISTORY).apply();
+		}
+	}
+
 	public static int loadLastCategory(final SharedPreferences pref) {
 		if (pref == null) {
 			return SymbolCatalog.CATEGORY_SYMBOL;
@@ -91,6 +110,20 @@ public final class SymbolHistoryStore {
 					}
 					result.add(existing);
 				}
+			}
+		}
+		return result;
+	}
+
+	public static List<String> removeFromHistoryList(final List<String> current, final String item) {
+		final List<String> result = new ArrayList<String>();
+		if (current == null || current.isEmpty()) {
+			return result;
+		}
+		final String sanitized = (item != null) ? item.replace(DELIMITER, "") : null;
+		for (final String existing : current) {
+			if (existing != null && !existing.isEmpty() && !existing.equals(sanitized)) {
+				result.add(existing);
 			}
 		}
 		return result;

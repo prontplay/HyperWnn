@@ -347,9 +347,14 @@
   var symHeadTitleEl = document.getElementById("lcd-sym-head-title");
   var symGridScrollEl = document.getElementById("lcd-sym-grid-scroll");
   var symGridBodyEl = document.getElementById("lcd-sym-grid-body");
+  var symHistClearBtn = document.getElementById("sym-hist-clear");
   var symBtnCont = document.getElementById("sym-btn-cont");
   var symBtnClose = document.getElementById("sym-btn-close");
   var symBtnNext = document.getElementById("sym-btn-next");
+  var clipOverlayEl = document.getElementById("lcd-mm-clip-overlay");
+  var clipOverlayTitleEl = document.getElementById("lcd-mm-clip-title");
+  var clipOverlayPinBtn = document.getElementById("lcd-mm-clip-pin");
+  var clipOverlayDelBtn = document.getElementById("lcd-mm-clip-del");
   var minikeyEl = document.getElementById("lcd-minikey");
   var soft12El = document.getElementById("lcd-soft12");
   var qwertyEl = document.getElementById("lcd-qwerty");
@@ -398,12 +403,16 @@
     miniMenuPage: "main",    // "main" | "clipboard" | "callup" | "contacts" | "calllog" | "templates"
     miniMenuIdx: 0,
     clipHistory: ["よろしくお願いします。", "https://prontplay.github.io/HyperWnn/", "090-1234-5678"],
+    clipPinned: ["よろしくお願いします。"],
+    clipOverlayOpen: false,
+    clipOverlayTarget: null,
+    clipOverlayIdx: 0,
     // Popup & Dialogs
     popupOpen: false,
     popupIndex: 0,
     imeDialogOpen: false,
-    // Settings drill-down
-    settingsSub: null,       // null | "input" | "keys" | "appearance" | "dict" | "other"
+    // Settings drill-down (2-layer + detail subpages)
+    settingsSub: null,       // null | "detail" | "detail_input" | "detail_keys" | "detail_appearance" | "detail_dict" | "detail_advanced"
     settingsIndex: 0,
     // Shift hold & one-handed Shift lock (mirrors CustomHardKeyHook.java)
     shiftHeld: false,
@@ -559,14 +568,14 @@
     state.imeDialogOpen = false;
     state.candExpanded = false;
     state.symbolOpen = true;
-    if (typeof categoryIndex === "number") {
-      state.symbolCat = categoryIndex;
-    }
+    state.symbolCat = (typeof categoryIndex === "number") ? categoryIndex : 0;
+    state.symbolEmojiSubcat = 0;
     state.symbolFocusIdx = 0;
     var tabName = state.symbolCat === 0 ? (isHalfWidthSymbolMode() ? "記号(半角)" : "記号(全角)")
       : (state.symbolCat === 1 ? "顔文字" : "絵文字（8カテゴリ一括）");
     setFeedback("記号ピッカー", tabName + " を開きました（十字キー・[メニュー]タブ切替・[発話]絵文字分類切替）");
     renderAll();
+    if (symGridScrollEl) symGridScrollEl.scrollTop = 0;
   }
 
   function closeSymbolPicker() {
@@ -642,6 +651,9 @@
     }
 
     // MRU history strip
+    if (symHistClearBtn) {
+      symHistClearBtn.disabled = state.symbolHistory.length === 0;
+    }
     if (symHistStripEl) {
       symHistStripEl.innerHTML = "";
       if (state.symbolHistory.length === 0) {
@@ -650,12 +662,38 @@
         empty.textContent = "入力した記号・顔文字・絵文字がここに表示されます";
         symHistStripEl.appendChild(empty);
       } else {
-        state.symbolHistory.forEach(function (sym) {
+        state.symbolHistory.forEach(function (sym, hIdx) {
           var hb = document.createElement("button");
           hb.type = "button";
           hb.className = "lcd-sym-hist-item";
+          hb.title = "タップ：入力 / 長押し・右クリック：履歴から削除";
           hb.textContent = sym;
+          var hTimer = null;
+          var hLong = false;
+          hb.addEventListener("pointerdown", function () {
+            hLong = false;
+            hTimer = setTimeout(function () {
+              hTimer = null;
+              hLong = true;
+              state.symbolHistory.splice(hIdx, 1);
+              setFeedback("記号履歴", "「" + sym + "」を履歴から削除しました");
+              renderSymbolPicker();
+            }, 480);
+          });
+          ["pointerup", "pointerleave", "pointercancel"].forEach(function (evName) {
+            hb.addEventListener(evName, function () {
+              if (hTimer) { clearTimeout(hTimer); hTimer = null; }
+            });
+          });
+          hb.addEventListener("contextmenu", function (ev) {
+            ev.preventDefault();
+            if (hTimer) { clearTimeout(hTimer); hTimer = null; }
+            state.symbolHistory.splice(hIdx, 1);
+            setFeedback("記号履歴", "「" + sym + "」を履歴から削除しました");
+            renderSymbolPicker();
+          });
           hb.addEventListener("click", function () {
+            if (hLong) { hLong = false; return; }
             selectSymbolItem(sym);
           });
           symHistStripEl.appendChild(hb);
@@ -773,72 +811,101 @@
   function getSettingsItems() {
     if (!state.settingsSub) {
       return [
-        { title: "使用するキーボードを選択", sum: "現在 HyperWnn が選択されています（タップして切替）", act: "ime_picker" },
-        { title: "入力・変換", sum: "予測変換、学習、自動カーソル移動（1.0秒）、英数字入力", act: "sub:input" },
-        { title: "キー操作・物理テンキー", sum: "12キー・QWERTY、ハードキー接続時設定、カスタムハードキー割り当て", act: "sub:keys" },
-        { title: "外観・テーマ", sum: "ライト／ダーク切替、候補バー表示（ハード／ソフト別管理）", act: "sub:appearance" },
-        { title: "辞書・学習", sum: "日本語／英語ユーザー辞書、ユーザー記号、学習リセット", act: "sub:dict" },
-        { title: "その他・バックアップ", sum: "初期設定ウィザード、設定の保存と復元、HyperWnnについて", act: "sub:other" }
+        { type: "status", title: "使用するキーボードを選択", sum: "✓ HyperWnn を選択中（タップして切替）", act: "ime_picker" },
+        { title: "初期設定ウィザード", sum: "キーボード選択・候補行数・ハードキーを対話形式で再設定", act: "open_wizard_start" },
+        { type: "cat", title: "よく使う入力・物理キー設定" },
+        { title: "カスタムハードキー割り当て", sum: "全7項目（戻る・メニュー・0・発話逆トグル・Shiftロック）500ms", act: "open_wizard_step6" },
+        { title: "トグル入力自動確定", sum: "ON（待機時間：1.0秒 / 0.3〜2.0秒）", act: "info:トグル入力の自動カーソル移動（1.0秒）が有効です" },
+        { title: "予測変換・候補学習", sum: "Mozc OSS 由来システム辞書 / 学習 ON", act: "info:予測変換と候補学習が有効です" },
+        { type: "cat", title: "外観・辞書" },
+        { title: "テーマ（ライト／ダーク切替）", sum: "現在：" + (lcdEl && lcdEl.getAttribute("data-lcd-theme") === "dark" ? "ダーク" : "ライト") + "（タップで切替）", act: "toggle_lcd_theme" },
+        { title: "日本語ユーザー辞書", sum: "単語の登録・編集・削除（オフライン保存）", act: "info:オフラインで端末内に保存されます" },
+        { type: "cat", title: "詳細・その他" },
+        { title: "詳細設定", sum: "入力・配列・外観・辞書・高度な設定（5カテゴリ）", act: "sub:detail" },
+        { title: "HyperWnnについて", sum: "バージョン情報・オープンソースライセンス", act: "info:Apache 2.0 / Mozc BSD-3-Clause / IPAdic / ICOT 準拠" }
       ];
     }
-    if (state.settingsSub === "input") {
+    if (state.settingsSub === "detail") {
       return [
-        { title: "予測変換・学習・濁点スコア補正", sum: "Mozc OSS 由来システム辞書（ON）", act: "info:予測変換・学習が有効です" },
-        { title: "自動カーソル移動", sum: "有効（待機秒数：1.0秒 / 0.3〜2.0秒で変更可能）", act: "info:トグル入力後の自動カーソル移動（1.0秒）" },
-        { title: "英数字入力・英語予測", sum: "12キー／QWERTY 英語予測 ON", act: "info:英語予測変換が有効です" }
+        { type: "cat", title: "詳細設定（2階層目）" },
+        { title: "入力・変換の詳細", sum: "確定後予測・誤入力補正・全角スペース／英語予測統合", act: "sub:detail_input" },
+        { title: "入力方式・配列・ハードキー", sum: "12キー・QWERTY・[Ctrl/Alt]+AXCV・ハードキー接続時設定", act: "sub:detail_keys" },
+        { title: "外観・候補バー・フィードバック", sum: "候補バー（ハード／ソフト別）・キー高さスライダー・音／バイブ", act: "sub:detail_appearance" },
+        { title: "辞書・記号・バックアップ", sum: "英語辞書・ユーザー記号・学習リセット・設定入出力", act: "sub:detail_dict" },
+        { title: "高度な設定（互換・診断）", sum: "12キー初期配列・マッシュルーム待ち時間・キーコードテスト", act: "sub:detail_advanced" }
       ];
     }
-    if (state.settingsSub === "keys") {
+    if (state.settingsSub === "detail_input") {
       return [
-        { title: "入力方式・フリック", sum: "トグル／ニコタッチ／ニコ２／ベル／２タッチ・フリック感度", act: "info:12キー入力方式とフリック設定" },
-        { title: "12キー / QWERTY 詳細", sum: "標準5段・ミニ4段ローマ字、外付けキーボード配列変換", act: "info:12キー・QWERTY の詳細設定" },
-        { title: "ハードキー接続時のみの設定", sum: "スライド式キーボード展開時専用設定＋自動ミニキー化（ウィザードと両立）", act: "info:スライド式端末の開閉切替とウィザード設定を両立" },
-        { title: "カスタムハードキー割り当て", sum: "全7項目（戻る・メニュー・0・発話逆トグル・発話Shift・Shiftロック）500ms", act: "open_wizard_step6" }
+        { type: "cat", title: "かな漢字変換・英数字入力" },
+        { title: "確定後予測変換 / 入力ミス補正", sum: "ON（濁点スコア補正含む）", act: "info:確定後予測変換・誤入力補正が有効です" },
+        { title: "全角モードで全角スペース入力", sum: "12キー／QWERTY 統合スイッチ（ON）", act: "info:12キー・QWERTY 両キーを同期更新します" },
+        { title: "英語予測変換", sum: "12キー／QWERTY 統合スイッチ（ON）", act: "info:両キーの英語予測変換を一括で切り替えます" }
       ];
     }
-    if (state.settingsSub === "appearance") {
-      var isDark = lcdEl && lcdEl.getAttribute("data-lcd-theme") === "dark";
+    if (state.settingsSub === "detail_keys") {
       return [
-        { title: "アプリテーマ（ライト／ダーク）", sum: "現在：" + (isDark ? "ダーク" : "ライト") + "（タップで切替を試せます）", act: "toggle_lcd_theme" },
-        { title: "候補バー表示（ハードウェアキー）", sum: "現在：" + state.wiz.kanaLines + "行（1〜2行横スクロール／3〜5行縦スクロール）", act: "toggle_cand_expand_demo" },
-        { title: "候補バー表示（ソフトウェアキー）", sum: "現在：1行（最大2行・画面を広く表示）", act: "info:ソフトキーボード表示時は最大2行・既定1行で個別管理" },
-        { title: "キーボード表示", sum: "キーボードの高さ（縦横共通設定）", act: "info:縦横設定を共通化し、設定の食い違いを防止" }
+        { type: "cat", title: "配列・ハードキー" },
+        { title: "入力方式・配列", sum: "トグル／ニコタッチ／ニコ２／ベル／２タッチ・フリック感度(1〜10)", act: "info:フリックOFF時は感度・ガイドを自動グレーアウト" },
+        { title: "12キー / QWERTY 配列", sum: "Shift・ミニモード・[Ctrl/Alt]+AXCV 編集ショートカット", act: "info:トグル／ニコ２時は2タッチ専用項目を自動グレーアウト" },
+        { title: "ハードキー接続時のみの設定", sum: "スライド式キーボード展開時専用設定＋自動ミニキー化", act: "info:ウィザード設定と開閉切替を両立" }
       ];
     }
-    if (state.settingsSub === "dict") {
+    if (state.settingsSub === "detail_appearance") {
       return [
-        { title: "日本語ユーザー辞書", sum: "単語の登録・編集・削除", act: "info:オフラインで端末内に保存されます" },
-        { title: "英語ユーザー辞書", sum: "英単語の登録・編集", act: "info:英語ユーザー辞書" },
-        { title: "ユーザー記号・学習リセット", sum: "カスタム記号登録・学習履歴クリア", act: "info:学習データのリセットが可能です" }
+        { type: "cat", title: "候補バー・キー高さ" },
+        { title: "候補バー表示（ハードウェアキー）", sum: "現在：" + state.wiz.kanaLines + "行（高さ・サイズ1〜10スライダー）", act: "toggle_cand_expand_demo" },
+        { title: "候補バー表示（ソフトウェアキー）", sum: "現在：1行（最大2行・個別管理）", act: "info:ソフトキーボード表示時は最大2行・既定1行" },
+        { title: "キーの高さ / 音・バイブ", sum: "縦横共通スライダー（1〜10）・打鍵音・振動", act: "info:縦横分岐を廃止しスライダーで直感的に調整" }
+      ];
+    }
+    if (state.settingsSub === "detail_dict") {
+      return [
+        { type: "cat", title: "辞書・ユーザー記号・バックアップ" },
+        { title: "英語ユーザー辞書 / 学習リセット", sum: "英単語登録・学習データ初期化", act: "info:オフラインで端末内に保存されます" },
+        { title: "ユーザー記号の編集", sum: "書き出し／読み込み／初期化は編集画面右上メニューへ統合", act: "info:旧「[@!?]キー」を「ユーザー記号」表記へ統一" },
+        { title: "設定の書き出し／読み込み", sum: "端末ストレージへバックアップ・復元", act: "info:全設定をファイルへ保存・復元できます" }
       ];
     }
     return [
-      { title: "初期設定ウィザード", sum: "キーボード選択・候補行数・カスタムハードキーを対話形式で再設定", act: "open_wizard_start" },
-      { title: "設定の保存と復元", sum: "設定バックアップ／リストア", act: "info:端末ストレージへ設定を保存・復元できます" },
-      { title: "高度な設定・互換・診断", sum: "文字種別12キー詳細・キーコードテスト", act: "info:物理キーのキーコードをリアルタイム確認できます" },
-      { title: "HyperWnnについて", sum: "オープンソースライセンス全文（Apache 2.0 / Mozc 等）", act: "info:Apache 2.0 / Mozc BSD-3-Clause / IPAdic / ICOT 準拠" }
+      { type: "cat", title: "高度な設定（互換・診断）" },
+      { title: "通常時の12キー初期配列 / スキップ", sum: "かな・英字・数字の初期配列、フリック操作設定", act: "info:詳細互換設定" },
+      { title: "キーコードテスト", sum: "物理キーのキーコード・スキャンコード・メタ状態を診断", act: "info:物理キーのイベントをリアルタイム確認できます" }
     ];
   }
 
   function renderSettingsView() {
     if (!settingsListEl) return;
     var titleMap = {
-      input: "入力・変換",
-      keys: "キー操作・物理テンキー",
-      appearance: "外観・テーマ",
-      dict: "辞書・学習",
-      other: "その他・バックアップ"
+      detail: "詳細設定",
+      detail_input: "入力・変換の詳細",
+      detail_keys: "入力方式・配列・ハードキー",
+      detail_appearance: "外観・候補バー・フィードバック",
+      detail_dict: "辞書・記号・バックアップ",
+      detail_advanced: "高度な設定（互換・診断）"
     };
     if (settingsTitleEl) {
-      settingsTitleEl.textContent = state.settingsSub ? titleMap[state.settingsSub] : "HyperWnn";
+      settingsTitleEl.textContent = state.settingsSub ? (titleMap[state.settingsSub] || "詳細設定") : "HyperWnn";
     }
-    var items = getSettingsItems();
-    if (state.settingsIndex >= items.length) state.settingsIndex = 0;
+    var rawItems = getSettingsItems();
+    var selectable = rawItems.filter(function (it) { return it.type !== "cat"; });
+    if (state.settingsIndex >= selectable.length) state.settingsIndex = 0;
     settingsListEl.innerHTML = "";
-    items.forEach(function (it, idx) {
+    var focusCursor = 0;
+    rawItems.forEach(function (it) {
+      if (it.type === "cat") {
+        var cat = document.createElement("div");
+        cat.className = "lcd-pref-cat";
+        cat.textContent = it.title;
+        settingsListEl.appendChild(cat);
+        return;
+      }
+      var idx = focusCursor++;
       var btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "lcd-pref-row" + (idx === state.settingsIndex ? " is-focused" : "");
+      btn.className = "lcd-pref-row"
+        + (it.type === "status" ? " is-status-card" : " is-card")
+        + (idx === state.settingsIndex ? " is-focused" : "");
       btn.innerHTML = '<div class="lcd-pref-title">' + escapeHtml(it.title) + '</div>'
         + '<div class="lcd-pref-sum">' + escapeHtml(it.sum) + "</div>";
       btn.addEventListener("click", function () {
@@ -1606,7 +1673,7 @@
 
     // Settings screen D-pad navigation
     if (state.view === "settings") {
-      var items = getSettingsItems();
+      var items = getSettingsItems().filter(function (it) { return it.type !== "cat"; });
       if (dir === "UP") state.settingsIndex = (state.settingsIndex - 1 + items.length) % items.length;
       else if (dir === "DOWN") state.settingsIndex = (state.settingsIndex + 1) % items.length;
       else if (dir === "CENTER") {
@@ -1619,6 +1686,17 @@
     }
 
     if (state.miniMenuOpen) {
+      if (state.clipOverlayOpen) {
+        if (dir === "UP" || dir === "DOWN") {
+          state.clipOverlayIdx = state.clipOverlayIdx === 0 ? 1 : 0;
+          renderClipOverlay();
+        } else if (dir === "CENTER") {
+          executeClipOverlayAction(state.clipOverlayIdx);
+        } else if (dir === "LEFT") {
+          closeClipOverlay();
+        }
+        return;
+      }
       if (state.miniMenuPage === "contacts") {
         if (dir === "LEFT") {
           stepSimContactGroup(-1);
@@ -1644,7 +1722,8 @@
           return;
         } else if (dir === "RIGHT") {
           var curR = mEntries[state.miniMenuIdx];
-          if (curR && curR.trail && curR.act) curR.act();
+          if (curR && curR.trail && curR.trail === "›" && curR.act) curR.act();
+          else if (curR && curR.longAct) curR.longAct();
           return;
         } else if (dir === "CENTER") {
           var curC = mEntries[state.miniMenuIdx];
@@ -1823,9 +1902,15 @@
       }
       if (state.view === "settings") {
         if (state.settingsSub) {
-          state.settingsSub = null;
-          state.settingsIndex = 0;
-          setFeedback("[戻る] 短押し", "設定トップへ戻りました");
+          if (state.settingsSub.indexOf("detail_") === 0) {
+            state.settingsSub = "detail";
+            state.settingsIndex = 0;
+            setFeedback("[戻る] 短押し", "詳細設定へ戻りました");
+          } else {
+            state.settingsSub = null;
+            state.settingsIndex = 0;
+            setFeedback("[戻る] 短押し", "設定トップへ戻りました");
+          }
         } else {
           state.view = "input";
           setFeedback("[戻る] 短押し", "入力画面へ戻りました");
@@ -1834,6 +1919,10 @@
         return;
       }
       if (state.miniMenuOpen) {
+        if (state.clipOverlayOpen) {
+          closeClipOverlay();
+          return;
+        }
         navigateMiniMenuBack();
         return;
       }
@@ -1972,6 +2061,18 @@
       return true;
     }
 
+    if (hw === "CENTER") {
+      if (state.miniMenuOpen && state.miniMenuPage === "clipboard" && !state.clipOverlayOpen) {
+        var entries = getMiniMenuEntries();
+        var cur = entries[state.miniMenuIdx];
+        if (cur && cur.longAct) {
+          cur.longAct();
+          setFeedback("[決定] 長押し", "クリップボード操作メニューを開きました");
+          return true;
+        }
+      }
+    }
+
     return false;
   }
 
@@ -1992,7 +2093,7 @@
       longTriggered = false;
       btn.classList.add("is-pressed");
 
-      if (hw === "MENU" || hw === "BACK" || hw === "0" || hw === "CALL") {
+      if (hw === "MENU" || hw === "BACK" || hw === "0" || hw === "CALL" || hw === "CENTER") {
         pressTimer = setTimeout(function () {
           pressTimer = null;
           if (!isDown) return;
@@ -2208,9 +2309,68 @@
     }
   }
 
+  function openClipOverlay(text) {
+    state.clipOverlayOpen = true;
+    state.clipOverlayTarget = text;
+    state.clipOverlayIdx = 0;
+    renderClipOverlay();
+  }
+
+  function closeClipOverlay() {
+    state.clipOverlayOpen = false;
+    state.clipOverlayTarget = null;
+    renderClipOverlay();
+  }
+
+  function renderClipOverlay() {
+    if (!clipOverlayEl) return;
+    var show = state.miniMenuOpen && state.clipOverlayOpen && state.clipOverlayTarget !== null;
+    clipOverlayEl.classList.toggle("is-open", show);
+    if (!show) return;
+    var isPinned = state.clipPinned.indexOf(state.clipOverlayTarget) !== -1;
+    if (clipOverlayTitleEl) {
+      var t = state.clipOverlayTarget;
+      clipOverlayTitleEl.textContent = "「" + (t.length > 20 ? t.slice(0, 19) + "…" : t) + "」";
+    }
+    if (clipOverlayPinBtn) {
+      clipOverlayPinBtn.textContent = isPinned ? "📌 固定を解除" : "📌 固定";
+      clipOverlayPinBtn.classList.toggle("is-focused", state.clipOverlayIdx === 0);
+    }
+    if (clipOverlayDelBtn) {
+      clipOverlayDelBtn.classList.toggle("is-focused", state.clipOverlayIdx === 1);
+    }
+  }
+
+  function executeClipOverlayAction(actionIdx) {
+    var target = state.clipOverlayTarget;
+    closeClipOverlay();
+    if (target === null) return;
+    if (actionIdx === 0) {
+      var pIdx = state.clipPinned.indexOf(target);
+      if (pIdx !== -1) state.clipPinned.splice(pIdx, 1);
+      else state.clipPinned.unshift(target);
+    } else {
+      state.clipPinned = state.clipPinned.filter(function (x) { return x !== target; });
+      state.clipHistory = state.clipHistory.filter(function (x) { return x !== target; });
+    }
+    renderMiniMenu();
+  }
+
+  function getOrderedClipHistory() {
+    var pinnedList = [];
+    var normalList = [];
+    state.clipHistory.forEach(function (t) {
+      if (state.clipPinned.indexOf(t) !== -1) pinnedList.push(t);
+      else normalList.push(t);
+    });
+    return pinnedList.concat(normalList);
+  }
+
   function openMiniMenu(page) {
     state.symbolOpen = false;
     state.popupOpen = false;
+    state.clipOverlayOpen = false;
+    state.clipOverlayTarget = null;
     state.miniMenuOpen = true;
     state.miniMenuPage = page || "main";
     state.miniMenuIdx = 0;
@@ -2225,6 +2385,8 @@
 
   function closeMiniMenu() {
     commitSimContactToggle();
+    state.clipOverlayOpen = false;
+    state.clipOverlayTarget = null;
     state.miniMenuOpen = false;
     renderAll();
   }
@@ -2290,12 +2452,14 @@
 
   function getMiniMenuEntries() {
     if (state.miniMenuPage === "clipboard") {
-      return state.clipHistory.map(function (txt) {
+      return getOrderedClipHistory().map(function (txt) {
+        var isPinned = state.clipPinned.indexOf(txt) !== -1;
         return {
           title: txt,
           sub: "",
-          trail: "",
-          act: function () { insertFromMiniMenu(txt, "クリップボード"); }
+          trail: isPinned ? "📌 固定" : "",
+          act: function () { insertFromMiniMenu(txt, "クリップボード"); },
+          longAct: function () { openClipOverlay(txt); }
         };
       });
     }
@@ -2398,7 +2562,9 @@
     if (miniMenuHintEl) {
       miniMenuHintEl.textContent = state.miniMenuPage === "contacts"
         ? "[←→]行　[メニュー]あA1　[決定]選択"
-        : (state.miniMenuPage === "main" ? "[決定]実行　[戻る]閉じる" : "[決定]選択　[戻る]戻る");
+        : (state.miniMenuPage === "clipboard"
+          ? "[決定]貼付　[長押し/右]操作　[戻る]戻る"
+          : (state.miniMenuPage === "main" ? "[決定]実行　[戻る]閉じる" : "[決定]選択　[戻る]戻る"));
     }
 
     var entries = getMiniMenuEntries();
@@ -2485,17 +2651,76 @@
         btn.querySelector(".lcd-mm-row-title").textContent = e.title;
         if (e.sub) btn.querySelector(".lcd-mm-row-sub").textContent = e.sub;
         btn.addEventListener("click", function () {
+          if (rowLong) { rowLong = false; return; }
           state.miniMenuIdx = idx;
           if (e.act) e.act();
         });
+        var rowLong = false;
+        if (e.longAct) {
+          var rTimer = null;
+          btn.title = "タップ：貼付 / 長押し・右クリック：固定・消去";
+          btn.addEventListener("pointerdown", function () {
+            rowLong = false;
+            rTimer = setTimeout(function () {
+              rTimer = null;
+              rowLong = true;
+              state.miniMenuIdx = idx;
+              e.longAct();
+            }, 480);
+          });
+          ["pointerup", "pointerleave", "pointercancel"].forEach(function (evName) {
+            btn.addEventListener(evName, function () {
+              if (rTimer) { clearTimeout(rTimer); rTimer = null; }
+            });
+          });
+          btn.addEventListener("contextmenu", function (ev) {
+            ev.preventDefault();
+            if (rTimer) { clearTimeout(rTimer); rTimer = null; }
+            state.miniMenuIdx = idx;
+            e.longAct();
+          });
+        }
         miniMenuListEl.appendChild(btn);
       });
     }
 
     if (miniMenuFooterEl) {
       miniMenuFooterEl.innerHTML = "";
-      miniMenuFooterEl.style.display = "none";
+      if (state.miniMenuPage === "clipboard" && state.clipHistory.length > 0) {
+        miniMenuFooterEl.style.display = "flex";
+        var clrAllBtn = document.createElement("button");
+        clrAllBtn.type = "button";
+        clrAllBtn.className = "lcd-mm-fbtn";
+        clrAllBtn.textContent = "履歴をすべてクリア";
+        clrAllBtn.addEventListener("click", function () {
+          state.clipHistory = state.clipHistory.filter(function (x) {
+            return state.clipPinned.indexOf(x) !== -1;
+          });
+          state.miniMenuIdx = 0;
+          renderMiniMenu();
+        });
+        miniMenuFooterEl.appendChild(clrAllBtn);
+      } else {
+        miniMenuFooterEl.style.display = "none";
+      }
     }
+    renderClipOverlay();
+  }
+
+  if (clipOverlayEl) {
+    clipOverlayEl.addEventListener("click", function (ev) {
+      if (ev.target === clipOverlayEl) closeClipOverlay();
+    });
+  }
+  if (clipOverlayPinBtn) {
+    clipOverlayPinBtn.addEventListener("click", function () {
+      executeClipOverlayAction(0);
+    });
+  }
+  if (clipOverlayDelBtn) {
+    clipOverlayDelBtn.addEventListener("click", function () {
+      executeClipOverlayAction(1);
+    });
   }
 
   var miniMenuHeadEl = miniMenuEl ? miniMenuEl.querySelector(".lcd-mm-head") : null;
@@ -2518,7 +2743,7 @@
   var softSymbolKey = document.getElementById("soft-symbol-key");
   if (softSymbolKey) {
     softSymbolKey.addEventListener("click", function () {
-      openSymbolPicker(2);
+      openSymbolPicker(0);
     });
   }
 
@@ -2530,6 +2755,14 @@
       renderAll();
     });
   });
+
+  if (symHistClearBtn) {
+    symHistClearBtn.addEventListener("click", function () {
+      if (state.symbolHistory.length === 0) return;
+      state.symbolHistory = [];
+      renderSymbolPicker();
+    });
+  }
 
   if (symBtnCont) {
     symBtnCont.addEventListener("click", function () {
@@ -2659,7 +2892,7 @@
         } else if (act === "right") {
           handleDpad("RIGHT");
         } else if (act === "symbol") {
-          openSymbolPicker(2);
+          openSymbolPicker(0);
         } else if (act === "space") {
           if (state.composing.length > 0) {
             handleDpad("DOWN");
@@ -2686,7 +2919,7 @@
       } else if (act === "del") {
         handleShortPress("BACK");
       } else if (act === "symbol") {
-        openSymbolPicker(2);
+        openSymbolPicker(0);
       } else if (act === "space") {
         if (state.composing.length > 0 || state.romajiBuf) {
           flushRomaji();
@@ -2760,7 +2993,7 @@
         setFeedback("QWERTY", "モダン10列QWERTY（ローマ字入力・変換/スペース＆確定/↵動的切替）を表示しました");
       } else if (sc === "symbol") {
         state.miniMenuOpen = false;
-        openSymbolPicker(2);
+        openSymbolPicker(0);
         return;
       } else if (sc === "popup") {
         state.view = "input";

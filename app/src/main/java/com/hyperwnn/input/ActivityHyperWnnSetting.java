@@ -17,18 +17,23 @@
 package com.hyperwnn.input;
 
 import android.content.SharedPreferences;
-import android.content.res.Configuration;
 import android.os.Bundle;
+import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
-
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentManager;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceFragmentCompat;
+
+import com.google.android.material.appbar.MaterialToolbar;
 
 import net.gorry.mydocument.MyDocumentFileSelector;
 import net.gorry.mydocument.MyDocumentTreeSelector;
@@ -44,11 +49,12 @@ public class ActivityHyperWnnSetting extends AppCompatActivity implements Prefer
 	}
 
 	private FragmentHyperWnnSetting mFragment;
+	private MaterialToolbar mToolbar;
 	private MyDocumentTreeSelector mMyDocumentTreeSelector;
 	private MyDocumentFileSelector mMyDocumentFileSelector;
 
-
-	@Override public void onCreate(final Bundle savedInstanceState) {
+	@Override
+	public void onCreate(final Bundle savedInstanceState) {
 		DefaultPreferencesInitializer.ensureDefaultsInitialized(this);
 		ThemeHelper.applyActivityThemeMode(this);
 		super.onCreate(savedInstanceState);
@@ -72,13 +78,52 @@ public class ActivityHyperWnnSetting extends AppCompatActivity implements Prefer
 		mMyDocumentTreeSelector = new MyDocumentTreeSelector(this);
 		mMyDocumentFileSelector = new MyDocumentFileSelector(this);
 
+		WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
 		setContentView(R.layout.activity_setting);
+
+		final View rootView = findViewById(R.id.settings_root);
+		mToolbar = findViewById(R.id.settings_toolbar);
+		if (mToolbar != null) {
+			setSupportActionBar(mToolbar);
+			mToolbar.setNavigationOnClickListener(new View.OnClickListener() {
+				@Override
+				public void onClick(final View v) {
+					onSupportNavigateUp();
+				}
+			});
+		}
+
+		if (rootView != null) {
+			ViewCompat.setOnApplyWindowInsetsListener(rootView, (v, insets) -> {
+				final Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+				if (mToolbar != null) {
+					mToolbar.setPadding(bars.left, bars.top, bars.right, 0);
+					final android.view.ViewGroup.LayoutParams lp = mToolbar.getLayoutParams();
+					if (lp != null) {
+						final android.util.TypedValue tv = new android.util.TypedValue();
+						int actionBarH = Math.round(56f * getResources().getDisplayMetrics().density);
+						if (getTheme().resolveAttribute(android.R.attr.actionBarSize, tv, true)) {
+							actionBarH = android.util.TypedValue.complexToDimensionPixelSize(
+									tv.data, getResources().getDisplayMetrics());
+						}
+						lp.height = actionBarH + bars.top;
+						mToolbar.setLayoutParams(lp);
+					}
+				}
+				final View fragContainer = findViewById(R.id.fragment_setting);
+				if (fragContainer != null) {
+					fragContainer.setPadding(bars.left, 0, bars.right, bars.bottom);
+				}
+				return insets;
+			});
+		}
+
 		if (savedInstanceState == null) {
 			mFragment = new FragmentHyperWnnSetting();
-			FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
+			final FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
 			transaction
-				.replace(R.id.fragment_setting, mFragment, ROOT_FRAGMENT_TAG)
-				.commit();
+					.replace(R.id.fragment_setting, mFragment, ROOT_FRAGMENT_TAG)
+					.commit();
 		} else {
 			final Fragment existing = getSupportFragmentManager().findFragmentByTag(ROOT_FRAGMENT_TAG);
 			if (existing instanceof FragmentHyperWnnSetting) {
@@ -93,6 +138,7 @@ public class ActivityHyperWnnSetting extends AppCompatActivity implements Prefer
 			}
 		});
 		updateActionBarNavigation();
+
 		if (savedInstanceState == null && getWindow() != null && getWindow().getDecorView() != null) {
 			getWindow().getDecorView().post(new Runnable() {
 				@Override
@@ -107,13 +153,20 @@ public class ActivityHyperWnnSetting extends AppCompatActivity implements Prefer
 
 	private void updateActionBarNavigation() {
 		final ActionBar bar = getSupportActionBar();
-		if (bar == null) {
-			return;
-		}
 		final FragmentManager fm = getSupportFragmentManager();
 		final int count = fm.getBackStackEntryCount();
 		final boolean hasBackStack = count > 0;
-		bar.setDisplayHomeAsUpEnabled(hasBackStack);
+		if (bar != null) {
+			bar.setDisplayHomeAsUpEnabled(hasBackStack);
+			bar.setDisplayShowHomeEnabled(hasBackStack);
+		}
+		if (mToolbar != null) {
+			if (hasBackStack) {
+				mToolbar.setNavigationIcon(R.drawable.ic_pref_back);
+			} else {
+				mToolbar.setNavigationIcon(null);
+			}
+		}
 		if (!hasBackStack) {
 			setTitle(R.string.preference_ime_setting_app);
 		} else {
@@ -165,11 +218,10 @@ public class ActivityHyperWnnSetting extends AppCompatActivity implements Prefer
 		return super.onSupportNavigateUp();
 	}
 
-
 	@Override
-	public boolean onPreferenceStartFragment(@NonNull PreferenceFragmentCompat caller, @NonNull Preference pref) {
-		Bundle args = pref.getExtras();
-		Fragment fragment = getSupportFragmentManager().getFragmentFactory().instantiate(
+	public boolean onPreferenceStartFragment(@NonNull final PreferenceFragmentCompat caller, @NonNull final Preference pref) {
+		final Bundle args = pref.getExtras();
+		final Fragment fragment = getSupportFragmentManager().getFragmentFactory().instantiate(
 				getClassLoader(),
 				pref.getFragment()
 		);
@@ -179,9 +231,13 @@ public class ActivityHyperWnnSetting extends AppCompatActivity implements Prefer
 		if (titleStr != null) {
 			setTitle(titleStr);
 		}
-		// Replace the existing Fragment with the new Fragment
 		getSupportFragmentManager()
 				.beginTransaction()
+				.setCustomAnimations(
+						R.anim.m3_frag_enter,
+						R.anim.m3_frag_exit,
+						R.anim.m3_frag_pop_enter,
+						R.anim.m3_frag_pop_exit)
 				.replace(R.id.fragment_setting, fragment)
 				.addToBackStack(titleStr)
 				.commit();
@@ -197,5 +253,4 @@ public class ActivityHyperWnnSetting extends AppCompatActivity implements Prefer
 		}
 		return mFragment;
 	}
-
 }

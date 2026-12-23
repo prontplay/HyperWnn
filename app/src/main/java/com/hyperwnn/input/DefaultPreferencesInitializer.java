@@ -140,7 +140,7 @@ public final class DefaultPreferencesInitializer {
 
 		final SharedPreferences.Editor editor = pref.edit();
 
-		// --- Complete default preference map ---
+		// --- Complete default preference map (unified portrait & landscape) ---
 		editor.putBoolean("auto_caps", false);
 		editor.putBoolean("auto_caps_landscape", false);
 		editor.putBoolean("auto_caps_portrait", false);
@@ -154,25 +154,25 @@ public final class DefaultPreferencesInitializer {
 		editor.putBoolean("can_flick_mode_key_landscape", true);
 		editor.putBoolean("can_flick_mode_key_portrait", true);
 		editor.putString("candidate_font_size", "2");
-		editor.putString("candidate_font_size_landscape", "3");
+		editor.putString("candidate_font_size_landscape", "2");
 		editor.putString("candidate_font_size_portrait", "2");
 		editor.putBoolean("candidate_leftrightkey", true);
 		editor.putBoolean("candidate_leftrightkey_landscape", true);
 		editor.putBoolean("candidate_leftrightkey_portrait", true);
 		editor.putString("candidateview_height_mode2", "2");
-		editor.putString("candidateview_height_mode2_landscape", "3");
+		editor.putString("candidateview_height_mode2_landscape", "2");
 		editor.putString("candidateview_height_mode2_portrait", "2");
 		editor.putBoolean("change_alphamode", false);
 		editor.putBoolean("change_alphamode_landscape", false);
 		editor.putBoolean("change_alphamode_portrait", false);
 		editor.putBoolean("change_alphanum_12key", true);
-		editor.putBoolean("change_alphanum_12key_landscape", false);
+		editor.putBoolean("change_alphanum_12key_landscape", true);
 		editor.putBoolean("change_alphanum_12key_onhardkey", false);
 		editor.putBoolean("change_alphanum_12key_onhardkey_landscape", false);
 		editor.putBoolean("change_alphanum_12key_onhardkey_portrait", false);
 		editor.putBoolean("change_alphanum_12key_portrait", true);
 		editor.putBoolean("change_kana_12key", true);
-		editor.putBoolean("change_kana_12key_landscape", false);
+		editor.putBoolean("change_kana_12key_landscape", true);
 		editor.putBoolean("change_kana_12key_onhardkey", false);
 		editor.putBoolean("change_kana_12key_onhardkey_landscape", false);
 		editor.putBoolean("change_kana_12key_onhardkey_portrait", false);
@@ -190,7 +190,7 @@ public final class DefaultPreferencesInitializer {
 		editor.putBoolean("change_nonumber_qwerty_onhardkey_portrait", false);
 		editor.putBoolean("change_nonumber_qwerty_portrait", false);
 		editor.putBoolean("change_num_12key", true);
-		editor.putBoolean("change_num_12key_landscape", false);
+		editor.putBoolean("change_num_12key_landscape", true);
 		editor.putBoolean("change_num_12key_onhardkey", false);
 		editor.putBoolean("change_num_12key_onhardkey_landscape", false);
 		editor.putBoolean("change_num_12key_onhardkey_portrait", false);
@@ -211,7 +211,7 @@ public final class DefaultPreferencesInitializer {
 		editor.putBoolean("english_predict_12key_landscape", true);
 		editor.putBoolean("english_predict_12key_portrait", true);
 		editor.putBoolean("english_predict_qwerty", true);
-		editor.putBoolean("english_predict_qwerty_landscape", false);
+		editor.putBoolean("english_predict_qwerty_landscape", true);
 		editor.putBoolean("english_predict_qwerty_portrait", true);
 		editor.putBoolean("flick_guide", true);
 		editor.putBoolean("flick_guide_landscape", true);
@@ -219,7 +219,6 @@ public final class DefaultPreferencesInitializer {
 		editor.putString("flick_sensitivity_mode", "4");
 		editor.putString("flick_sensitivity_mode_landscape", "4");
 		editor.putString("flick_sensitivity_mode_portrait", "4");
-		editor.putBoolean("fullscreen", false);
 		editor.putString("hidden_softkeyboard4", "2");
 		editor.putString("hidden_softkeyboard4_landscape", "2");
 		editor.putString("hidden_softkeyboard4_portrait", "2");
@@ -239,17 +238,17 @@ public final class DefaultPreferencesInitializer {
 		editor.putString("input_mode_start_onhardkey_portrait", "0");
 		editor.putString("input_mode_start_portrait", "0");
 		editor.putBoolean("is_skip_space", false);
-		editor.putBoolean("is_skip_space_landscape", true);
+		editor.putBoolean("is_skip_space_landscape", false);
 		editor.putBoolean("is_skip_space_portrait", false);
 		editor.putBoolean("kana12_space_zen", true);
-		editor.putBoolean("kana12_space_zen_landscape", false);
+		editor.putBoolean("kana12_space_zen_landscape", true);
 		editor.putBoolean("kana12_space_zen_portrait", true);
 		editor.putBoolean("key_sound", false);
 		editor.putString("key_sound_vol", "1");
 		editor.putBoolean("key_vibration", false);
 		editor.putString("keyboard_skin", "keyboard_android_default");
 		editor.putString("mainview_height_mode2", "2");
-		editor.putString("mainview_height_mode2_landscape", "4");
+		editor.putString("mainview_height_mode2_landscape", "2");
 		editor.putString("mainview_height_mode2_portrait", "2");
 		editor.putBoolean("new_preference_20110417a", true);
 		editor.putBoolean("new_preference_20120209a", true);
@@ -277,7 +276,7 @@ public final class DefaultPreferencesInitializer {
 		editor.putBoolean("opt_spell_correction", true);
 		editor.putBoolean("popup_preview", false);
 		editor.putString("qwerty_kana_mode3", "0");
-		editor.putString("qwerty_kana_mode3_landscape", "3");
+		editor.putString("qwerty_kana_mode3_landscape", "0");
 		editor.putString("qwerty_kana_mode3_portrait", "0");
 		editor.putBoolean("qwerty_matrix_mode", false);
 		editor.putBoolean("qwerty_matrix_mode_landscape", false);
@@ -304,7 +303,7 @@ public final class DefaultPreferencesInitializer {
 		editor.putBoolean("space_below_keyboard_landscape", false);
 		editor.putBoolean("space_below_keyboard_portrait", false);
 		editor.putString("subten_12key_mode2", "0");
-		editor.putString("subten_12key_mode2_landscape", "1");
+		editor.putString("subten_12key_mode2_landscape", "0");
 		editor.putString("subten_12key_mode2_portrait", "0");
 		editor.putString("subten_qwerty_mode", "0");
 		editor.putString("subten_qwerty_mode_landscape", "0");
@@ -322,16 +321,16 @@ public final class DefaultPreferencesInitializer {
 		editor.putBoolean("use_12key_shift_landscape", true);
 		editor.putBoolean("use_12key_shift_portrait", true);
 		editor.putBoolean("use_12key_subten", true);
-		editor.putBoolean("use_12key_subten_landscape", false);
+		editor.putBoolean("use_12key_subten_landscape", true);
 		editor.putBoolean("use_12key_subten_portrait", true);
 		editor.putBoolean("use_email_kana", true);
-		editor.putBoolean("use_email_kana_landscape", false);
+		editor.putBoolean("use_email_kana_landscape", true);
 		editor.putBoolean("use_email_kana_portrait", true);
 		editor.putBoolean("use_qwerty_subten", false);
 		editor.putBoolean("use_qwerty_subten_landscape", false);
 		editor.putBoolean("use_qwerty_subten_portrait", false);
 		editor.putBoolean("use_zenkaku_to_moji", true);
-		editor.putBoolean("use_zenkaku_to_moji_landscape", false);
+		editor.putBoolean("use_zenkaku_to_moji_landscape", true);
 		editor.putBoolean("use_zenkaku_to_moji_portrait", true);
 
 		// --- New auto-cursor timeout defaults (1000ms) ---

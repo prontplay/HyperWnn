@@ -8,6 +8,7 @@ import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -180,5 +181,48 @@ public class MiniBarMenuStoreTest {
 		final int preferredRowPx = Math.round(40f * d);
 		final int fittedRowPx = TextCandidatesViewManager.computeFittedRowHeightPx(preferredRowPx, gridPx, 5, d);
 		assertEquals("Tall phone should keep full preferred row height", preferredRowPx, fittedRowPx);
+	}
+
+	@Test
+	public void clipboardHistory_pinSurvivesClearEvictionAndCanBeDeleted() {
+		final InMemoryPrefs pref = new InMemoryPrefs();
+		ClipboardHistoryStore.recordClip(pref, "old");
+		ClipboardHistoryStore.recordClip(pref, "important");
+		ClipboardHistoryStore.recordClip(pref, "latest");
+
+		// Pin "important" -> moves to top
+		assertTrue(ClipboardHistoryStore.togglePin(pref, "important"));
+		assertTrue(ClipboardHistoryStore.isPinned(pref, "important"));
+		assertEquals(Arrays.asList("important", "latest", "old"), ClipboardHistoryStore.loadHistory(pref));
+
+		// Recording > MAX_ITEMS clips must NEVER evict pinned items
+		for (int i = 0; i < ClipboardHistoryStore.MAX_ITEMS + 5; i++) {
+			ClipboardHistoryStore.recordClip(pref, "bulk-" + i);
+		}
+		final List<String> afterBulk = ClipboardHistoryStore.loadHistory(pref);
+		assertEquals(ClipboardHistoryStore.MAX_ITEMS, afterBulk.size());
+		assertEquals("important", afterBulk.get(0));
+		assertTrue(ClipboardHistoryStore.isPinned(pref, "important"));
+
+		// Clear history must keep pinned items and remove unpinned ones
+		ClipboardHistoryStore.clearHistory(pref);
+		assertEquals(Collections.singletonList("important"), ClipboardHistoryStore.loadHistory(pref));
+		assertTrue(ClipboardHistoryStore.isPinned(pref, "important"));
+
+		// Pin a second item, verify order & explicit delete of pinned item
+		ClipboardHistoryStore.recordClip(pref, "temp");
+		assertTrue(ClipboardHistoryStore.togglePin(pref, "temp"));
+		assertEquals(Arrays.asList("temp", "important"), ClipboardHistoryStore.loadHistory(pref));
+
+		ClipboardHistoryStore.removeItem(pref, "important");
+		assertFalse(ClipboardHistoryStore.isPinned(pref, "important"));
+		assertEquals(Collections.singletonList("temp"), ClipboardHistoryStore.loadHistory(pref));
+
+		// Unpin moves item back to normal history, then clearHistory removes it
+		assertFalse(ClipboardHistoryStore.togglePin(pref, "temp"));
+		assertFalse(ClipboardHistoryStore.isPinned(pref, "temp"));
+		assertEquals(Collections.singletonList("temp"), ClipboardHistoryStore.loadHistory(pref));
+		ClipboardHistoryStore.clearHistory(pref);
+		assertTrue(ClipboardHistoryStore.loadHistory(pref).isEmpty());
 	}
 }

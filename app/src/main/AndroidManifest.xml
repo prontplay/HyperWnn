@@ -71,6 +71,7 @@
 		<activity
 			android:name=".ActivityHyperWnnSetting"
 			android:label="@string/app_launcher_label"
+			android:theme="@style/Theme.HyperWnn.Settings"
 			android:configChanges="orientation|keyboardHidden"
 			android:exported="true"
 			>

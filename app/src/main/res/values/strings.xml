@@ -270,26 +270,26 @@
   <string name="preference_hyperwnn_is_flipscreen">No screen 12key</string>
   <string name="preference_hyperwnn_is_flipscreen_summary_ja">Check, no display second screen.(not active nico2 mode)</string>
 
-  <string name="preference_hyperwnn_import_usersymbol_title">Import [@!?]-Key Definition</string>
-  <string name="preference_hyperwnn_import_usersymbol_summary">Import User Symbols at Typing [@!?]-Key</string>
+  <string name="preference_hyperwnn_import_usersymbol_title">Import User Symbols</string>
+  <string name="preference_hyperwnn_import_usersymbol_summary">Import user symbol list</string>
     <string name="dialog_hyperwnn_import_usersymbol_message">Import User Symbols from File. Please specify destination in the next dialog.</string>
     <string name="dialog_hyperwnn_import_usersymbol_message_api28">Import User Symbols from File at:\nDocuments/HyperWnn</string>
     <string name="preference_hyperwnn_import_usersymbol_success">Success Import.</string>
     <string name="preference_hyperwnn_import_usersymbol_failed">Failed Importing User Symbols.</string>
-  <string name="preference_hyperwnn_export_usersymbol_title">Export [@!?]-Key Definition</string>
-  <string name="preference_hyperwnn_export_usersymbol_summary">Export User Symbols at Typing [@!?]-Key</string>
+  <string name="preference_hyperwnn_export_usersymbol_title">Export User Symbols</string>
+  <string name="preference_hyperwnn_export_usersymbol_summary">Export user symbol list</string>
     <string name="dialog_hyperwnn_export_usersymbol_message">Export User Symbols from File:\nPlease specify destination in the next dialog.\nIf you haven\'t created destination yet, we recommend creating "HyperWnn" folder at the root folder and specifying that.</string>
     <string name="dialog_hyperwnn_export_usersymbol_message_api28">Export User Symbols from File at:\nDocuments/HyperWnn</string>
     <string name="preference_hyperwnn_export_usersymbol_success">Success Export.</string>
     <string name="preference_hyperwnn_export_usersymbol_failed">Failed Exporting User Symbols.</string>
-  <string name="preference_hyperwnn_initialize_usersymbol_title">Initialize [@!?]-Key Definition</string>
-  <string name="preference_hyperwnn_initialize_usersymbol_summary">Initialize User Symbols at Typing [@!?]-Key</string>
-    <string name="dialog_hyperwnn_initialize_usersymbol_message">Initialize User Symbols at Typing [@!?]-Key.</string>
+  <string name="preference_hyperwnn_initialize_usersymbol_title">Initialize User Symbols</string>
+  <string name="preference_hyperwnn_initialize_usersymbol_summary">Initialize user symbol list</string>
+    <string name="dialog_hyperwnn_initialize_usersymbol_message">Initialize user symbol list.</string>
     <string name="preference_hyperwnn_initialize_usersymbol_success">Success Initialize.</string>
     <string name="preference_hyperwnn_initialize_usersymbol_failed">Failed Initializing User Symbols.</string>
     <string name="toast_setusersymboldictionary_waitload">Waiting for Loading User Symbols data.</string>
     <string name="toast_setusersymboldictionary_nodata">No User Symbols data in this Keyboard.</string>
-    <string name="toast_setusersymboldictionary_broken">User Symbols File will be Broken. Please Initialize [@!?]-Key Definition.</string>
+    <string name="toast_setusersymboldictionary_broken">User Symbols File will be Broken. Please Initialize User Symbols.</string>
     <string name="toast_setusersymboldictionary_error_overpage">Error: Index Over: UserSymbol Page Number</string>
     <string name="toast_setusersymboldictionary_error_overmode">Error: Index Over: UserSymbol Mode Number</string>
 
@@ -297,11 +297,11 @@
   <string name="preference_use_zenkaku_to_moji_summary">You can change the input-mode by Hardware [Zenkaku] key.</string>
   <string name="preference_wait_mushroom_title">Mushroom Input Wait</string>
   <string name="preference_wait_mushroom_summary">Select Wait Time of Receiving Word from Mushroom</string>
-    <string name="preference_wait_mushroom_1">1</string>
-    <string name="preference_wait_mushroom_2">2</string>
-    <string name="preference_wait_mushroom_3">3</string>
-    <string name="preference_wait_mushroom_4">4</string>
-    <string name="preference_wait_mushroom_5">5</string>
+    <string name="preference_wait_mushroom_1">200ms (1)</string>
+    <string name="preference_wait_mushroom_2">400ms (2)</string>
+    <string name="preference_wait_mushroom_3">600ms (3)</string>
+    <string name="preference_wait_mushroom_4">800ms (4)</string>
+    <string name="preference_wait_mushroom_5">1000ms (5)</string>
   <string name="preference_convert_keymap_type_title">Convert Key Map</string>
   <string name="preference_convert_keymap_type_summary">Select Hardware Keyboard Mapping Conversion.</string>
   <string name="preference_convert_keymap_type_0">JIS Key -> JIS Map</string>
@@ -452,16 +452,7 @@
   <string name="preference_qwerty_swap_minienter">Swap around [Enter] Key</string>
   <string name="preference_qwerty_swap_minienter_summary_ja">Swap the position around the [Enter] Soft keys in Roman (mini/compact) mode</string>
 
-  <string name="preference_hyperwnn_fullscreen">Fullscreen</string>
-  <string name="preference_hyperwnn_fullscreen_summary_ja">The soft keyboard occupy the full screen</string>
 
-    <string name="preference_key_userkeysound_title">Use Import key sound</string>
-    <string name="preference_key_userkeysound_summary">Check it if you want to use key click sound that importing from file.</string>
-    <string name="preference_hyperwnn_import_userkeysound_title">Import Key Sound</string>
-    <string name="preference_hyperwnn_import_userkeysound_summary">Import OGG file for key click sound.</string>
-    <string name="dialog_hyperwnn_import_userkeysound_message">Import OGG file for key click sound.\nPlease specify a file in the next dialog.</string>
-    <string name="preference_hyperwnn_import_userkeysound_success">Success Import.</string>
-    <string name="preference_hyperwnn_import_userkeysound_failed">Failed Import.</string>
 
    <!-- IME dependency -->
   <!-- HyperWnn English (Forked from NicoWnnG / OpenWnn) -->
@@ -941,8 +932,8 @@
   <string name="emoji_license">TypePad 絵文字アイコン画像 by Six Apart Ltd is licensed under a Creative Commons 表示 2.1 日本 License. Permissions beyond the scope of this license may be available at http://start.typepad.jp/typecast/.</string>
 
 	<string name="dialog_usersymbol_edit_title">Edit User Symbol</string>
-	<string name="preference_hyperwnn_edit_usersymbol_title">Edit [@!?]-Key Definition</string>
-	<string name="preference_hyperwnn_edit_usersymbol_summary">Edit User Symbols at Typing [@!?]-Key</string>
+	<string name="preference_hyperwnn_edit_usersymbol_title">Edit User Symbols</string>
+	<string name="preference_hyperwnn_edit_usersymbol_summary">Edit user symbol list (export, import, or reset from the top-right menu)</string>
 	<string name="usersymbol_edit_inputmode">Input Mode</string>
 	<string name="usersymbol_edit_additem">+</string>
 	<string name="usersymbol_edit_delitem">-</string>
@@ -995,7 +986,7 @@
 	<string name="pref_cat_other_title">Other &amp; Backup</string>
 	<string name="pref_cat_other_summary">Backup/restore settings, advanced options, version info</string>
 	<string name="pref_cat_advanced_title">Advanced &amp; Compatibility</string>
-	<string name="pref_cat_advanced_summary">Legacy emoji format, Mushroom, external sounds, diagnostics</string>
+	<string name="pref_cat_advanced_summary">Default 12-key flags, mode skips, Mushroom wait, keycode test</string>
 
 	<string name="pref_group_conversion">Kana-Kanji Conversion &amp; Prediction</string>
 	<string name="pref_group_toggle_12key">Toggle &amp; 12-Key Input</string>
@@ -1057,5 +1048,36 @@
 	<string name="preference_setup_wizard_title">Setup Wizard</string>
 	<string name="preference_setup_wizard_summary">Re-run step-by-step setup for enabling, selecting, and configuring keyboards</string>
 
-</resources>
 
+    <!-- Modern 2-layer settings redesign strings -->
+    <string name="status_badge_selected">Active</string>
+    <string name="status_badge_enabled">Off</string>
+    <string name="status_badge_disabled">Setup</string>
+    <string name="pref_section_basic">Basic</string>
+    <string name="pref_section_frequent">Frequently used</string>
+    <string name="pref_section_appearance_dict">Theme &amp; Dictionary</string>
+    <string name="pref_section_more">More</string>
+    <string name="pref_section_custom_hooks">Custom Key Assignments</string>
+    <string name="pref_section_cursor">Cursor Control</string>
+    <string name="pref_section_dict_symbol">Dictionary &amp; Symbols</string>
+    <string name="pref_section_backup_perm">Backup &amp; Permissions</string>
+    <string name="pref_cat_detail_title">Detailed settings</string>
+    <string name="pref_cat_detail_summary">Conversion, layouts, candidates, backup, and diagnostics</string>
+    <string name="pref_detail_input_title">Input &amp; Conversion details</string>
+    <string name="pref_detail_input_summary">Next-word prediction, spell check, toggle order, English options</string>
+    <string name="pref_detail_keys_title">Input modes, layouts &amp; hard keys</string>
+    <string name="pref_detail_keys_summary">Flick, 12-key, QWERTY, and external keyboard profiles</string>
+    <string name="pref_detail_appearance_title">Appearance, candidates &amp; feedback</string>
+    <string name="pref_detail_appearance_summary">Hardware/software candidate bars, key height, sound &amp; vibrate</string>
+    <string name="pref_detail_dictionary_title">Dictionary, symbols &amp; backup</string>
+    <string name="pref_detail_dictionary_summary">English dictionary, user symbols, learning reset, backup &amp; permissions</string>
+    <string name="pref_group_advanced_keyboard">Keyboard Details</string>
+    <string name="preference_unified_space_zen_title">Full-width space in full-width mode</string>
+    <string name="preference_unified_space_zen_summary">Applies to both 12-key and QWERTY layouts</string>
+    <string name="preference_unified_english_predict_title">English prediction</string>
+    <string name="preference_unified_english_predict_summary">Applies to both 12-key and QWERTY layouts</string>
+    <string name="preference_open_app_permissions_title">Lookup permissions (Contacts &amp; Call log)</string>
+    <string name="preference_open_app_permissions_summary_granted">Granted (tap to open app permission settings)</string>
+    <string name="preference_open_app_permissions_summary_missing">Missing permissions (tap to grant)</string>
+    <string name="preference_hyperwnn_edit_usersymbol_notice">Use the overflow menu in the top-right to export, import, or reset</string>
+</resources>

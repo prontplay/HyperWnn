@@ -1,73 +1,65 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen
-	xmlns:app="http://schemas.android.com/apk/res-auto"
-	xmlns:android="http://schemas.android.com/apk/res/android"
-	>
-	<SwitchPreferenceCompat
-		app:key="custom_hardkey_back_short_del"
-		app:title="@string/preference_custom_hardkey_back_short_del_title"
-		app:summary="@string/preference_custom_hardkey_back_short_del_summary"
-		app:defaultValue="true"
-		/>
-	<SwitchPreferenceCompat
-		app:key="custom_hardkey_menu_short_mode"
-		app:title="@string/preference_custom_hardkey_menu_short_mode_title"
-		app:summary="@string/preference_custom_hardkey_menu_short_mode_summary"
-		app:defaultValue="true"
-		/>
-	<SwitchPreferenceCompat
-		app:key="custom_hardkey_menu_long_mode_menu"
-		app:title="@string/preference_custom_hardkey_menu_long_mode_menu_title"
-		app:summary="@string/preference_custom_hardkey_menu_long_mode_menu_summary"
-		app:defaultValue="true"
-		/>
-	<SwitchPreferenceCompat
-		app:key="custom_hardkey_zero_long_space"
-		app:title="@string/preference_custom_hardkey_zero_long_space_title"
-		app:summary="@string/preference_custom_hardkey_zero_long_space_summary"
-		app:defaultValue="true"
-		/>
-	<SwitchPreferenceCompat
-		app:key="custom_hardkey_call_short_reverse"
-		app:title="@string/preference_custom_hardkey_call_short_reverse_title"
-		app:summary="@string/preference_custom_hardkey_call_short_reverse_summary"
-		app:defaultValue="true"
-		/>
-	<SwitchPreferenceCompat
-		app:key="custom_hardkey_call_long_shift"
-		app:title="@string/preference_custom_hardkey_call_long_shift_title"
-		app:summary="@string/preference_custom_hardkey_call_long_shift_summary"
-		app:defaultValue="true"
-		/>
-	<SwitchPreferenceCompat
-		app:key="custom_hardkey_call_long_shift_latch"
-		app:title="@string/preference_custom_hardkey_call_long_shift_latch_title"
-		app:summary="@string/preference_custom_hardkey_call_long_shift_latch_summary"
-		app:dependency="custom_hardkey_call_long_shift"
-		app:defaultValue="true"
-		/>
-	<SeekBarPreference
-		app:key="custom_hardkey_longpress_timeout"
-		app:title="@string/preference_custom_hardkey_longpress_timeout_title"
-		app:min="150"
-		android:max="1000"
-		app:seekBarIncrement="50"
-		app:showSeekBarValue="true"
-		app:updatesContinuously="true"
-		app:defaultValue="500"
-		/>
-	<SwitchPreferenceCompat
-		app:key="candidate_leftrightkey"
-		app:title="@string/preference_candidate_leftrightkey_title"
-		app:summary="@string/preference_candidate_leftrightkey_summary"
-		app:defaultValue="true"
-		/>
-	<ListPreference
-		app:key="cutpasteaction_byime"
-		app:title="@string/preference_cutpasteaction_byime_title"
-		app:entries="@array/cutpasteaction_byime_entries"
-		app:entryValues="@array/cutpasteaction_byime_values"
-		app:defaultValue="1"
-		app:useSimpleSummaryProvider="true"
-		/>
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceCategory
+        app:key="pref_cat_custom_hooks"
+        app:title="@string/pref_section_custom_hooks">
+        <SwitchPreferenceCompat
+            app:key="custom_hardkey_back_short_del"
+            app:title="@string/preference_custom_hardkey_back_short_del_title"
+            app:summary="@string/preference_custom_hardkey_back_short_del_summary"
+            app:defaultValue="true" />
+        <SwitchPreferenceCompat
+            app:key="custom_hardkey_menu_short_mode"
+            app:title="@string/preference_custom_hardkey_menu_short_mode_title"
+            app:summary="@string/preference_custom_hardkey_menu_short_mode_summary"
+            app:defaultValue="true" />
+        <SwitchPreferenceCompat
+            app:key="custom_hardkey_menu_long_mode_menu"
+            app:title="@string/preference_custom_hardkey_menu_long_mode_menu_title"
+            app:summary="@string/preference_custom_hardkey_menu_long_mode_menu_summary"
+            app:defaultValue="true" />
+        <SwitchPreferenceCompat
+            app:key="custom_hardkey_zero_long_space"
+            app:title="@string/preference_custom_hardkey_zero_long_space_title"
+            app:summary="@string/preference_custom_hardkey_zero_long_space_summary"
+            app:defaultValue="true" />
+        <SwitchPreferenceCompat
+            app:key="custom_hardkey_call_short_reverse"
+            app:title="@string/preference_custom_hardkey_call_short_reverse_title"
+            app:summary="@string/preference_custom_hardkey_call_short_reverse_summary"
+            app:defaultValue="true" />
+        <SwitchPreferenceCompat
+            app:key="custom_hardkey_call_long_shift"
+            app:title="@string/preference_custom_hardkey_call_long_shift_title"
+            app:summary="@string/preference_custom_hardkey_call_long_shift_summary"
+            app:defaultValue="true" />
+        <SwitchPreferenceCompat
+            app:key="custom_hardkey_call_long_shift_latch"
+            app:title="@string/preference_custom_hardkey_call_long_shift_latch_title"
+            app:summary="@string/preference_custom_hardkey_call_long_shift_latch_summary"
+            app:dependency="custom_hardkey_call_long_shift"
+            app:defaultValue="true" />
+        <SeekBarPreference
+            app:key="custom_hardkey_longpress_timeout"
+            app:title="@string/preference_custom_hardkey_longpress_timeout_title"
+            app:min="150"
+            android:max="1000"
+            app:seekBarIncrement="50"
+            app:showSeekBarValue="true"
+            app:updatesContinuously="true"
+            app:defaultValue="500" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:key="pref_cat_custom_cursor"
+        app:title="@string/pref_section_cursor">
+        <SwitchPreferenceCompat
+            app:key="candidate_leftrightkey"
+            app:title="@string/preference_candidate_leftrightkey_title"
+            app:summary="@string/preference_candidate_leftrightkey_summary"
+            app:defaultValue="true" />
+    </PreferenceCategory>
 </PreferenceScreen>

@@ -8,6 +8,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -43,6 +44,18 @@ public class SymbolPickerView extends LinearLayout {
 	private final Context mThemedContext;
 	private final SharedPreferences mPref;
 	private final SymbolPickerNavigation mNav = new SymbolPickerNavigation(SymbolPickerNavigation.ZONE_GRID, 0);
+	private final CenterKeyLongPressHelper mCenterKeyLongPress = new CenterKeyLongPressHelper(
+			new CenterKeyLongPressHelper.Scheduler() {
+				@Override
+				public void schedule(final Runnable action, final long delayMs) {
+					postDelayed(action, delayMs);
+				}
+
+				@Override
+				public void cancel(final Runnable action) {
+					removeCallbacks(action);
+				}
+			});
 
 	private Listener mListener;
 	private List<String> mExtraSymbols = new ArrayList<String>();
@@ -65,6 +78,7 @@ public class SymbolPickerView extends LinearLayout {
 	private HorizontalScrollView mHistoryScroll;
 	private LinearLayout mHistoryContainer;
 	private TextView mHistoryEmptyView;
+	private TextView mHistoryClearButton;
 	private final List<TextView> mHistoryCells = new ArrayList<TextView>();
 
 	private TextView mCategoryHeaderLabel;
@@ -95,6 +109,16 @@ public class SymbolPickerView extends LinearLayout {
 		buildLayout();
 	}
 
+	@Override
+	protected void onDetachedFromWindow() {
+		mCenterKeyLongPress.cancel();
+		super.onDetachedFromWindow();
+	}
+
+	public void cancelPendingLongPress() {
+		mCenterKeyLongPress.cancel();
+	}
+
 	public void setListener(final Listener listener) {
 		mListener = listener;
 	}
@@ -105,6 +129,13 @@ public class SymbolPickerView extends LinearLayout {
 	}
 
 	/**
+	 * Returns the category tab that must be selected whenever the symbol picker opens.
+	 */
+	public static int getInitialOpenCategory() {
+		return SymbolCatalog.CATEGORY_SYMBOL;
+	}
+
+	/**
 	 * Opens/refreshes the picker with full-width symbols by default.
 	 */
 	public void openPicker() {
@@ -112,13 +143,14 @@ public class SymbolPickerView extends LinearLayout {
 	}
 
 	/**
-	 * Opens/refreshes the picker with the latest MRU history, last used category/subcategory,
-	 * and full-width/half-width symbol set synced with the active input mode.
+	 * Opens/refreshes the picker starting on the Symbol category tab ({@link SymbolCatalog#CATEGORY_SYMBOL})
+	 * with the latest MRU history and full-width/half-width symbol set synced with the active input mode.
 	 */
 	public void openPicker(final boolean halfWidthSymbols) {
+		mCenterKeyLongPress.cancel();
 		mHalfWidthSymbols = halfWidthSymbols;
-		mCurrentCategory = SymbolHistoryStore.loadLastCategory(mPref);
-		mCurrentEmojiSubcategory = SymbolHistoryStore.loadLastEmojiSubcategory(mPref);
+		mCurrentCategory = getInitialOpenCategory();
+		mCurrentEmojiSubcategory = SymbolCatalog.EMOJI_SUBCAT_SMILEYS_PEOPLE;
 		mHistoryItems = SymbolHistoryStore.loadHistory(mPref);
 		mContinuousMode = false;
 		if (mCategoryTabs[SymbolCatalog.CATEGORY_SYMBOL] != null) {
@@ -126,7 +158,7 @@ public class SymbolPickerView extends LinearLayout {
 					SymbolCatalog.getCategoryTabLabel(SymbolCatalog.CATEGORY_SYMBOL, mHalfWidthSymbols));
 		}
 		rebuildHistoryViews();
-		loadCategory(mCurrentCategory, false);
+		loadCategory(mCurrentCategory, true);
 		mNav.resetForOpen(mHistoryItems.size(), mCurrentGridItems.size());
 		updateFocusVisuals();
 		scrollFocusedIntoView();
@@ -274,6 +306,30 @@ public class SymbolPickerView extends LinearLayout {
 		mHistoryEmptyView.setSingleLine(true);
 		mHistoryEmptyView.setEllipsize(TextUtils.TruncateAt.END);
 		historyRow.addView(mHistoryScroll);
+
+		mHistoryClearButton = new TextView(mThemedContext);
+		final LayoutParams clearLp = new LayoutParams(LayoutParams.WRAP_CONTENT, dp(26));
+		clearLp.leftMargin = dp(3);
+		clearLp.rightMargin = dp(3);
+		mHistoryClearButton.setLayoutParams(clearLp);
+		mHistoryClearButton.setGravity(Gravity.CENTER);
+		mHistoryClearButton.setPadding(dp(7), 0, dp(7), 0);
+		mHistoryClearButton.setText("クリア");
+		mHistoryClearButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10.5f);
+		mHistoryClearButton.setTypeface(Typeface.DEFAULT_BOLD);
+		mHistoryClearButton.setSingleLine(true);
+		mHistoryClearButton.setBackground(makeBoxDrawable(mColorKeyBg, mColorKeyStroke, dp(1), dp(6)));
+		mHistoryClearButton.setTextColor(mColorSubText);
+		mHistoryClearButton.setOnClickListener(new OnClickListener() {
+			@Override
+			public void onClick(final View v) {
+				if (!mHistoryItems.isEmpty()) {
+					clearAllHistory();
+				}
+			}
+		});
+		historyRow.addView(mHistoryClearButton);
+		updateHistoryClearButtonState();
 		addView(historyRow);
 
 		// 3. Category Header Row + Flexible Scrollable Grid (weight=1f so footer never clips)
@@ -353,8 +409,8 @@ public class SymbolPickerView extends LinearLayout {
 	}
 
 	private void selectCategory(final int category, final boolean keepCategoryFocus) {
+		mCenterKeyLongPress.cancel();
 		final int normalized = SymbolCatalog.normalizeCategory(category);
-		SymbolHistoryStore.saveLastCategory(mPref, normalized);
 		loadCategory(normalized, true);
 		if (keepCategoryFocus) {
 			mNav.zone = SymbolPickerNavigation.ZONE_CATEGORY;
@@ -370,11 +426,10 @@ public class SymbolPickerView extends LinearLayout {
 	}
 
 	private void selectEmojiSubcategory(final int subcategory) {
+		mCenterKeyLongPress.cancel();
 		mCurrentEmojiSubcategory = SymbolCatalog.normalizeEmojiSubcategory(subcategory);
-		SymbolHistoryStore.saveLastEmojiSubcategory(mPref, mCurrentEmojiSubcategory);
 		if (mCurrentCategory != SymbolCatalog.CATEGORY_EMOJI) {
 			mCurrentCategory = SymbolCatalog.CATEGORY_EMOJI;
-			SymbolHistoryStore.saveLastCategory(mPref, mCurrentCategory);
 			loadCategory(SymbolCatalog.CATEGORY_EMOJI, false);
 		} else {
 			updateEmojiHeaderTexts();
@@ -545,6 +600,7 @@ public class SymbolPickerView extends LinearLayout {
 	private void rebuildHistoryViews() {
 		mHistoryContainer.removeAllViews();
 		mHistoryCells.clear();
+		updateHistoryClearButtonState();
 
 		if (mHistoryItems.isEmpty()) {
 			mHistoryContainer.addView(mHistoryEmptyView);
@@ -579,9 +635,55 @@ public class SymbolPickerView extends LinearLayout {
 					commitItem(item);
 				}
 			});
+			cell.setLongClickable(true);
+			cell.setOnLongClickListener(new OnLongClickListener() {
+				@Override
+				public boolean onLongClick(final View v) {
+					v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+					removeHistoryItem(item, idx);
+					return true;
+				}
+			});
 			mHistoryCells.add(cell);
 			mHistoryContainer.addView(cell);
 		}
+	}
+
+	private void updateHistoryClearButtonState() {
+		if (mHistoryClearButton == null) {
+			return;
+		}
+		final boolean hasHistory = !mHistoryItems.isEmpty();
+		mHistoryClearButton.setEnabled(hasHistory);
+		mHistoryClearButton.setClickable(hasHistory);
+		mHistoryClearButton.setAlpha(hasHistory ? 1.0f : 0.42f);
+		mHistoryClearButton.setTextColor(hasHistory ? mColorKeyText : mColorSubText);
+	}
+
+	private void clearAllHistory() {
+		mCenterKeyLongPress.cancel();
+		SymbolHistoryStore.clearHistory(mPref);
+		mHistoryItems = new ArrayList<String>();
+		rebuildHistoryViews();
+		if (mNav.zone == SymbolPickerNavigation.ZONE_HISTORY) {
+			mNav.resetForOpen(0, mCurrentGridItems.size());
+		}
+		updateFocusVisuals();
+		scrollFocusedIntoView();
+	}
+
+	private void removeHistoryItem(final String item, final int removedIndex) {
+		mHistoryItems = SymbolHistoryStore.removeItem(mPref, item);
+		rebuildHistoryViews();
+		if (mHistoryItems.isEmpty()) {
+			if (mNav.zone == SymbolPickerNavigation.ZONE_HISTORY) {
+				mNav.resetForOpen(0, mCurrentGridItems.size());
+			}
+		} else if (mNav.zone == SymbolPickerNavigation.ZONE_HISTORY) {
+			mNav.index = Math.max(0, Math.min(mNav.index, mHistoryItems.size() - 1));
+		}
+		updateFocusVisuals();
+		scrollFocusedIntoView();
 	}
 
 	private void rebuildGridViews() {
@@ -880,6 +982,21 @@ public class SymbolPickerView extends LinearLayout {
 	 * @return {@code true} if consumed by the symbol picker.
 	 */
 	public boolean handleKeyDown(final int keyCode) {
+		return handleKeyDown(keyCode, 0);
+	}
+
+	/**
+	 * Handles hardware key events with repeat count while the symbol picker is shown.
+	 * On {@link SymbolPickerNavigation#ZONE_HISTORY}, a short center-key press inserts the item
+	 * and a long press deletes it from history (matching touch long-press).
+	 *
+	 * @return {@code true} if consumed by the symbol picker.
+	 */
+	public boolean handleKeyDown(final int keyCode, final int repeatCount) {
+		if (mCenterKeyLongPress.consumeRepeatIfTracking(keyCode, repeatCount)) {
+			return true;
+		}
+
 		final int histCount = mHistoryItems.size();
 		final int gridCount = mCurrentGridItems.size();
 		final int cols = SymbolCatalog.getColumnCount(mCurrentCategory);
@@ -924,6 +1041,31 @@ public class SymbolPickerView extends LinearLayout {
 			case KeyEvent.KEYCODE_DPAD_CENTER:
 			case KeyEvent.KEYCODE_ENTER:
 			case KeyEvent.KEYCODE_NUMPAD_ENTER:
+				if (repeatCount > 0) {
+					return true;
+				}
+				if (mNav.zone == SymbolPickerNavigation.ZONE_HISTORY
+						&& mNav.index >= 0 && mNav.index < mHistoryItems.size()) {
+					final String targetItem = mHistoryItems.get(mNav.index);
+					final int targetIdx = mNav.index;
+					mCenterKeyLongPress.beginLongPress(
+							keyCode,
+							CenterKeyLongPressHelper.resolveTimeoutMs(mPref),
+							new Runnable() {
+								@Override
+								public void run() {
+									commitItem(targetItem);
+								}
+							},
+							new Runnable() {
+								@Override
+								public void run() {
+									performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+									removeHistoryItem(targetItem, targetIdx);
+								}
+							});
+					return true;
+				}
 				activateFocusedItem();
 				return true;
 
@@ -948,6 +1090,14 @@ public class SymbolPickerView extends LinearLayout {
 				}
 				return true;
 
+			case KeyEvent.KEYCODE_DEL:
+				if (mNav.zone == SymbolPickerNavigation.ZONE_HISTORY
+						&& mNav.index >= 0 && mNav.index < mHistoryItems.size()) {
+					removeHistoryItem(mHistoryItems.get(mNav.index), mNav.index);
+					return true;
+				}
+				return false;
+
 			case KeyEvent.KEYCODE_STAR:
 				// Consume toggle/star key safely without jumping across tabs to Emoji
 				return true;
@@ -959,6 +1109,15 @@ public class SymbolPickerView extends LinearLayout {
 				}
 				return false;
 		}
+	}
+
+	/**
+	 * Handles hardware key-up events while the symbol picker is shown.
+	 *
+	 * @return {@code true} if consumed by a pending center-key short/long press.
+	 */
+	public boolean handleKeyUp(final int keyCode) {
+		return mCenterKeyLongPress.onKeyUp(keyCode);
 	}
 
 	private void activateFocusedItem() {

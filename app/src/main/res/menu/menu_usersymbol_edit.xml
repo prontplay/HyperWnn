@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/menu_usersymbol_export"
+        android:title="@string/preference_hyperwnn_export_usersymbol_title"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_usersymbol_import"
+        android:title="@string/preference_hyperwnn_import_usersymbol_title"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/menu_usersymbol_initialize"
+        android:title="@string/preference_hyperwnn_initialize_usersymbol_title"
+        app:showAsAction="never" />
+</menu>

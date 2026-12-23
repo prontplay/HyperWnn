@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceCategory
+        app:key="pref_cat_detail_input_conv"
+        app:title="@string/pref_group_conversion">
+        <SwitchPreferenceCompat
+            app:key="opt_prediction_afterenter"
+            app:title="@string/preference_prediction_afterenter_title"
+            app:summary="@string/preference_prediction_afterenter_summary"
+            app:defaultValue="true" />
+        <SwitchPreferenceCompat
+            app:key="opt_spell_correction"
+            app:title="@string/preference_correct_spell_title"
+            app:summary="@string/preference_correct_spell_summary"
+            app:defaultValue="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:key="pref_cat_detail_input_toggle"
+        app:title="@string/pref_group_toggle_12key">
+        <SwitchPreferenceCompat
+            app:key="tsu_du_ltu"
+            app:title="@string/preference_hyperwnn_tsu_du_ltu"
+            app:summary="@string/preference_hyperwnn_tsu_du_ltu_summary_ja"
+            app:defaultValue="false" />
+        <SwitchPreferenceCompat
+            app:key="unified_space_zen"
+            app:title="@string/preference_unified_space_zen_title"
+            app:summary="@string/preference_unified_space_zen_summary"
+            app:defaultValue="true"
+            app:persistent="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:key="pref_cat_detail_input_en"
+        app:title="@string/pref_group_english_input">
+        <SwitchPreferenceCompat
+            app:key="unified_english_predict"
+            app:title="@string/preference_unified_english_predict_title"
+            app:summary="@string/preference_unified_english_predict_summary"
+            app:defaultValue="true"
+            app:persistent="false" />
+        <SwitchPreferenceCompat
+            app:key="auto_caps"
+            app:title="@string/preference_auto_caps_title"
+            app:summary="@string/preference_auto_caps_summary"
+            app:defaultValue="false" />
+        <SwitchPreferenceCompat
+            app:key="is_skip_space"
+            app:title="@string/preference_hyperwnn_is_skip_space"
+            app:summary="@string/preference_hyperwnn_is_skip_space_summary_ja"
+            app:defaultValue="false" />
+        <SwitchPreferenceCompat
+            app:key="use_email_kana"
+            app:title="@string/preference_use_email_kana_title"
+            app:summary="@string/preference_use_email_kana_summary"
+            app:defaultValue="true" />
+    </PreferenceCategory>
+</PreferenceScreen>

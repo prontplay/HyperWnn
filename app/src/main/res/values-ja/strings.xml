@@ -138,7 +138,7 @@
     <string name="preference_hyperwnn_is_skip_space">英語変換時スペース</string>
     <string name="preference_hyperwnn_is_skip_space_summary_ja">英語予測変換で入力された単語のあとにスペースを挿入します</string>
     <string name="preference_hyperwnn_is_flipscreen">第２キー非表示</string>
-    <string name="preference_hyperwnn_is_flipscreen_summary_ja">ニコタッチ入力・ベル入力・２タッチ入力で第１キーを入力したあと、表示を切り替えません ※ニコ２では常に切り替わります）</string>
+    <string name="preference_hyperwnn_is_flipscreen_summary_ja">ニコタッチ入力・ベル入力・２タッチ入力で第１キーを入力したあと、表示を切り替えません （ニコ２では常に切り替わります）</string>
     <string name="preference_hyperwnn_is_nospace">候補表示の下を空ける</string>
     <string name="preference_hyperwnn_is_nospace_summary_ja">変換候補表示部を操作しやすくするためにスペースをとります</string>
 	<string name="preference_hyperwnn_space_below_keyboard_title">キーボードの下を空ける</string>
@@ -156,26 +156,26 @@
     <string name="preference_hyperwnn_qwerty_english_predict_title">英語予測変換</string>
     <string name="preference_hyperwnn_qwerty_english_predict_summary">半角英字入力モードのとき、英語予測変換を行います</string>
 
-    <string name="preference_hyperwnn_import_usersymbol_title">[@!?]キー登録読み込み</string>
-    <string name="preference_hyperwnn_import_usersymbol_summary">外部へ書き出したユーザーシンボルファイル（[@!?]キーの登録内容）を読み込みます。</string>
-    <string name="dialog_hyperwnn_import_usersymbol_message">外部へ書き出したユーザーシンボルファイル（[@!?]キーの登録内容）を読み込んで復元します。\n次のダイアログで、読み出し先フォルダを指定してください。</string>
-    <string name="dialog_hyperwnn_import_usersymbol_message_api28">外部へ書き出したユーザーシンボルファイル（[@!?]キーの登録内容）を以下から読み込んで復元します。\nDocuments/HyperWnn</string>
-    <string name="preference_hyperwnn_import_usersymbol_success">[@!?]キー登録読み込みを行いました。</string>
-    <string name="preference_hyperwnn_import_usersymbol_failed">[@!?]キー登録読み込みに失敗しました。</string>
-    <string name="preference_hyperwnn_export_usersymbol_title">[@!?]キー登録書き出し</string>
-    <string name="preference_hyperwnn_export_usersymbol_summary">ユーザーシンボルファイル（[@!?]キーの登録内容）を外部へ書き出します。</string>
-    <string name="dialog_hyperwnn_export_usersymbol_message">ユーザーシンボルファイル（[@!?]キーの登録内容）を外部へ書き出します。次のダイアログで、保存先フォルダを指定してください。\nまだ保存先を作成していない場合は、ルートフォルダに「HyperWnn」を作成して、それを指定することをおすすめします。</string>
-    <string name="dialog_hyperwnn_export_usersymbol_message_api28">ユーザーシンボルファイル（[@!?]キーの登録内容）を以下へ書き出します。\nDocuments/HyperWnn</string>
-    <string name="preference_hyperwnn_export_usersymbol_success">[@!?]キー登録書き出しを行いました。</string>
-    <string name="preference_hyperwnn_export_usersymbol_failed">[@!?]キー登録書き出しに失敗しました。</string>
-    <string name="preference_hyperwnn_initialize_usersymbol_title">[@!?]キー登録内容初期化</string>
-    <string name="preference_hyperwnn_initialize_usersymbol_summary">[@!?]キーの登録内容を初期化します。</string>
-    <string name="dialog_hyperwnn_initialize_usersymbol_message">[@!?]キーの登録内容を初期化します。</string>
-    <string name="preference_hyperwnn_initialize_usersymbol_success">[@!?]キーの登録内容を初期化しました。</string>
-    <string name="preference_hyperwnn_initialize_usersymbol_failed">[@!?]キーの登録内容の初期化に失敗しました</string>
-    <string name="toast_setusersymboldictionary_waitload">ユーザーシンボルファイル（[@!?]キーの登録内容）の読み込みに時間がかかっています。しばらくお待ちください</string>
+    <string name="preference_hyperwnn_import_usersymbol_title">ユーザー記号の読み込み</string>
+    <string name="preference_hyperwnn_import_usersymbol_summary">外部へ書き出したユーザー記号ファイルを読み込みます。</string>
+    <string name="dialog_hyperwnn_import_usersymbol_message">外部へ書き出したユーザー記号ファイルを読み込んで復元します。\n次のダイアログで、読み出し先フォルダを指定してください。</string>
+    <string name="dialog_hyperwnn_import_usersymbol_message_api28">外部へ書き出したユーザー記号ファイルを以下から読み込んで復元します。\nDocuments/HyperWnn</string>
+    <string name="preference_hyperwnn_import_usersymbol_success">ユーザー記号の読み込みを行いました。</string>
+    <string name="preference_hyperwnn_import_usersymbol_failed">ユーザー記号の読み込みに失敗しました。</string>
+    <string name="preference_hyperwnn_export_usersymbol_title">ユーザー記号の書き出し</string>
+    <string name="preference_hyperwnn_export_usersymbol_summary">ユーザー記号ファイルを外部へ書き出します。</string>
+    <string name="dialog_hyperwnn_export_usersymbol_message">ユーザー記号ファイルを外部へ書き出します。次のダイアログで、保存先フォルダを指定してください。\nまだ保存先を作成していない場合は、ルートフォルダに「HyperWnn」を作成して、それを指定することをおすすめします。</string>
+    <string name="dialog_hyperwnn_export_usersymbol_message_api28">ユーザー記号ファイルを以下へ書き出します。\nDocuments/HyperWnn</string>
+    <string name="preference_hyperwnn_export_usersymbol_success">ユーザー記号の書き出しを行いました。</string>
+    <string name="preference_hyperwnn_export_usersymbol_failed">ユーザー記号の書き出しに失敗しました。</string>
+    <string name="preference_hyperwnn_initialize_usersymbol_title">ユーザー記号の初期化</string>
+    <string name="preference_hyperwnn_initialize_usersymbol_summary">ユーザー記号の内容を初期化します。</string>
+    <string name="dialog_hyperwnn_initialize_usersymbol_message">ユーザー記号の内容を初期化します。</string>
+    <string name="preference_hyperwnn_initialize_usersymbol_success">ユーザー記号の内容を初期化しました。</string>
+    <string name="preference_hyperwnn_initialize_usersymbol_failed">ユーザー記号の内容の初期化に失敗しました</string>
+    <string name="toast_setusersymboldictionary_waitload">ユーザー記号ファイルの読み込みに時間がかかっています。しばらくお待ちください</string>
     <string name="toast_setusersymboldictionary_nodata">このキーボードにはユーザーシンボルがありません</string>
-    <string name="toast_setusersymboldictionary_broken">[@!?]キーの登録内容が壊れている可能性があります。「[@!?]キー登録内容初期化」をしてください</string>
+    <string name="toast_setusersymboldictionary_broken">ユーザー記号の内容が壊れている可能性があります。「ユーザー記号の初期化」をしてください</string>
     <string name="toast_setusersymboldictionary_error_overpage">エラー：ユーザーシンボルのページ番号が範囲外です</string>
     <string name="toast_setusersymboldictionary_error_overmode">エラー：ユーザーシンボルの入力モードが範囲外です</string>
 
@@ -183,11 +183,11 @@
   <string name="preference_use_zenkaku_to_moji_summary">文字種（あＡ１）切り替えにハードキーの[全角]を使用します。</string>
 	<string name="preference_wait_mushroom_title">マッシュルーム入力待ち時間</string>
 	<string name="preference_wait_mushroom_summary">マッシュルームからの入力で取りこぼしが発生する機種の場合、大きくすることで解消できることがあります</string>
-    <string name="preference_wait_mushroom_1">1</string>
-    <string name="preference_wait_mushroom_2">2</string>
-    <string name="preference_wait_mushroom_3">3</string>
-    <string name="preference_wait_mushroom_4">4</string>
-    <string name="preference_wait_mushroom_5">5</string>
+    <string name="preference_wait_mushroom_1">200ms (1)</string>
+    <string name="preference_wait_mushroom_2">400ms (2)</string>
+    <string name="preference_wait_mushroom_3">600ms (3)</string>
+    <string name="preference_wait_mushroom_4">800ms (4)</string>
+    <string name="preference_wait_mushroom_5">1000ms (5)</string>
     <string name="preference_convert_keymap_type_title">キーマップの変換</string>
     <string name="preference_convert_keymap_type_summary">ハードキーの刻印通りに文字が入力できないときは、キーの変換を行うことができます</string>
     <string name="preference_convert_keymap_type_0">JISキー → JISマップ</string>
@@ -451,16 +451,7 @@
   <string name="user_dictionary_prev_button">&#160;&#160;≪&#160;&#160;</string>
   <string name="user_dictionary_next_button">&#160;&#160;≫&#160;&#160;</string>
 
-    <string name="preference_hyperwnn_fullscreen">フルスクリーンモード</string>
-    <string name="preference_hyperwnn_fullscreen_summary_ja">横画面でソフトキーボードを表示するとき、全画面を占有します</string>
 
-    <string name="preference_key_userkeysound_title">外部キー操作音を使う</string>
-    <string name="preference_key_userkeysound_summary">外部から読み込んだキー操作音を使うときONにします</string>
-    <string name="preference_hyperwnn_import_userkeysound_title">キー操作音読み込み</string>
-    <string name="preference_hyperwnn_import_userkeysound_summary">外部からキー操作音（oggファイル）を読み込みます。</string>
-    <string name="dialog_hyperwnn_import_userkeysound_message">外部からキー操作音（oggファイル）を読み込みます。\n次のダイアログで、読み込むoggファイルを指定してください。</string>
-    <string name="preference_hyperwnn_import_userkeysound_success">キー操作音読み込みを行いました。</string>
-    <string name="preference_hyperwnn_import_userkeysound_failed">キー操作音読み込みに失敗しました。</string>
 
   <!-- IME dependency -->
     <!-- OpenWnn English -->
@@ -938,8 +929,8 @@
     <string name="emoji_license">TypePad 絵文字アイコン画像 by Six Apart Ltd is licensed under a Creative Commons 表示 2.1 日本 License. Permissions beyond the scope of this license may be available at http://start.typepad.jp/typecast/.</string>
 
 	<string name="dialog_usersymbol_edit_title">ユーザーシンボルの編集</string>
-	<string name="preference_hyperwnn_edit_usersymbol_title">[@!?]キー登録内容編集</string>
-	<string name="preference_hyperwnn_edit_usersymbol_summary">[@!?]キーで入力できるユーザーシンボルを編集します</string>
+	<string name="preference_hyperwnn_edit_usersymbol_title">ユーザー記号の編集</string>
+	<string name="preference_hyperwnn_edit_usersymbol_summary">ユーザー記号の一覧を編集します（右上メニューから書き出し／読み込み／初期化）</string>
 	<string name="usersymbol_edit_inputmode">入力モード</string>
 	<string name="usersymbol_edit_additem">追加</string>
 	<string name="usersymbol_edit_delitem">削除</string>
@@ -992,7 +983,7 @@
 	<string name="pref_cat_other_title">その他・バックアップ</string>
 	<string name="pref_cat_other_summary">設定の保存と復元、高度な設定、バージョン情報</string>
 	<string name="pref_cat_advanced_title">高度な設定（互換・詳細）</string>
-	<string name="pref_cat_advanced_summary">絵文字形式、マッシュルーム、外部キー音、キーコードテストなど</string>
+	<string name="pref_cat_advanced_summary">12キー初期配列、モードスキップ、マッシュルーム、キーコードテスト</string>
 
 	<string name="pref_group_conversion">かな漢字変換・予測</string>
 	<string name="pref_group_toggle_12key">トグル・12キー入力</string>
@@ -1054,5 +1045,36 @@
 	<string name="preference_setup_wizard_title">初期設定ウィザード</string>
 	<string name="preference_setup_wizard_summary">有効化・キーボード選択・文字種別レイアウトをステップ形式で再設定します</string>
 
-</resources>
 
+    <!-- Modern 2-layer settings redesign strings -->
+    <string name="status_badge_selected">使用中</string>
+    <string name="status_badge_enabled">未選択</string>
+    <string name="status_badge_disabled">未有効</string>
+    <string name="pref_section_basic">基本設定</string>
+    <string name="pref_section_frequent">よく使う入力・物理キー設定</string>
+    <string name="pref_section_appearance_dict">外観・辞書</string>
+    <string name="pref_section_more">詳細・その他</string>
+    <string name="pref_section_custom_hooks">カスタムキー割り当て</string>
+    <string name="pref_section_cursor">カーソル操作</string>
+    <string name="pref_section_dict_symbol">辞書・ユーザー記号</string>
+    <string name="pref_section_backup_perm">バックアップ・権限</string>
+    <string name="pref_cat_detail_title">詳細設定</string>
+    <string name="pref_cat_detail_summary">変換・配列・候補バー・辞書バックアップ・互換診断</string>
+    <string name="pref_detail_input_title">入力・変換の詳細</string>
+    <string name="pref_detail_input_summary">確定後予測、誤入力補正、つ/づ/っ順、全角スペース、英数字入力</string>
+    <string name="pref_detail_keys_title">入力方式・配列・ハードキー</string>
+    <string name="pref_detail_keys_summary">フリック、12キー・QWERTY配列、ハードキー接続時設定</string>
+    <string name="pref_detail_appearance_title">外観・候補バー・フィードバック</string>
+    <string name="pref_detail_appearance_summary">ハード／ソフト候補バー、キーの高さ、操作音・バイブ</string>
+    <string name="pref_detail_dictionary_title">辞書・記号・バックアップ</string>
+    <string name="pref_detail_dictionary_summary">英語辞書、ユーザー記号、学習リセット、設定保存・権限</string>
+    <string name="pref_group_advanced_keyboard">キーボード詳細</string>
+    <string name="preference_unified_space_zen_title">全角モードで全角スペースを入力</string>
+    <string name="preference_unified_space_zen_summary">12キー・QWERTY共通で全角入力モード時に全角スペースを挿入します</string>
+    <string name="preference_unified_english_predict_title">英語予測変換</string>
+    <string name="preference_unified_english_predict_summary">12キー・QWERTY共通で半角英字入力時に英単語の予測候補を表示します</string>
+    <string name="preference_open_app_permissions_title">呼出機能の権限（連絡先・通話履歴）</string>
+    <string name="preference_open_app_permissions_summary_granted">許可済み（タップでアプリの権限設定を開きます）</string>
+    <string name="preference_open_app_permissions_summary_missing">未許可の権限があります（タップして許可します）</string>
+    <string name="preference_hyperwnn_edit_usersymbol_notice">書き出し／読み込み／初期化は画面右上のメニューから行えます</string>
+</resources>

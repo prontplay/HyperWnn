@@ -631,6 +631,7 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 
 	public boolean dismissSymbolPicker() {
 		if (mSymbolPickerView != null && mSymbolPickerView.getVisibility() == View.VISIBLE) {
+			mSymbolPickerView.cancelPendingLongPress();
 			mSymbolPickerView.setVisibility(View.GONE);
 			if (mKeyboardView != null) {
 				mKeyboardView.setVisibility(mKeyboardViewPrevVisibility);
@@ -641,8 +642,19 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 	}
 
 	public boolean onKeyDownSymbolPicker(final int keyCode) {
+		return onKeyDownSymbolPicker(keyCode, 0);
+	}
+
+	public boolean onKeyDownSymbolPicker(final int keyCode, final int repeatCount) {
 		if (isSymbolPickerShowing()) {
-			return mSymbolPickerView.handleKeyDown(keyCode);
+			return mSymbolPickerView.handleKeyDown(keyCode, repeatCount);
+		}
+		return false;
+	}
+
+	public boolean onKeyUpSymbolPicker(final int keyCode) {
+		if (isSymbolPickerShowing()) {
+			return mSymbolPickerView.handleKeyUp(keyCode);
 		}
 		return false;
 	}
@@ -665,6 +677,7 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 
 	public boolean dismissMiniBarMenu() {
 		if (mMiniBarMenuView != null && mMiniBarMenuView.getVisibility() == View.VISIBLE) {
+			mMiniBarMenuView.cancelPendingLongPress();
 			mMiniBarMenuView.setVisibility(View.GONE);
 			if (mKeyboardView != null) {
 				mKeyboardView.setVisibility(mKeyboardViewPrevVisibility);
@@ -675,8 +688,19 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 	}
 
 	public boolean onKeyDownMiniBarMenu(final int keyCode) {
+		return onKeyDownMiniBarMenu(keyCode, 0);
+	}
+
+	public boolean onKeyDownMiniBarMenu(final int keyCode, final int repeatCount) {
 		if (isMiniBarMenuShowing()) {
-			return mMiniBarMenuView.handleKeyDown(keyCode);
+			return mMiniBarMenuView.handleKeyDown(keyCode, repeatCount);
+		}
+		return false;
+	}
+
+	public boolean onKeyUpMiniBarMenu(final int keyCode) {
+		if (isMiniBarMenuShowing()) {
+			return mMiniBarMenuView.handleKeyUp(keyCode);
 		}
 		return false;
 	}
@@ -1993,27 +2017,7 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 			}
 			if (pref.getBoolean("key_sound", false)) {
 				mSoundPool = new SoundPool(1, AudioManager.STREAM_MUSIC, 0);
-				if (pref.getBoolean("key_userkeysound", false)) {
-					try {
-						String path = mWnn.getExternalFilesDir(null).toString();
-						path += "/HyperWnn/type.wav";
-						mSound = mSoundPool.load(path, 1);
-					} catch (final Exception e) {
-						//
-					}
-					if (mSound == 0) {
-						try {
-							String path = mWnn.getExternalFilesDir(null).toString();
-							path += "/HyperWnn/type.ogg";
-							mSound = mSoundPool.load(path, 1);
-						} catch (final Exception e) {
-							//
-						}
-					}
-				}
-				if (mSound == 0) {
-					mSound = mSoundPool.load(mWnn, R.raw.type, 1);
-				}
+				mSound = mSoundPool.load(mWnn, R.raw.type, 1);
 				final int vol = Integer.valueOf(pref.getString("key_sound_vol", "0"));
 				switch (vol) {
 					default:

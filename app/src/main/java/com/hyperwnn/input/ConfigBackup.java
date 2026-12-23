@@ -104,7 +104,6 @@ public class ConfigBackup {
 		copyElementBoolean("english_predict_qwerty", false, true);
 		copyElementBoolean("flick_guide", true, true);
 		copyElementString ("flick_sensitivity_mode", "2", true);
-		copyElementBoolean("fullscreen", false, false);
 		copyElementString ("hidden_softkeyboard4", "3", true);
 		copyElementString ("input_mode", "input_normal", true);
 		copyElementString ("input_mode_next", "0", true);

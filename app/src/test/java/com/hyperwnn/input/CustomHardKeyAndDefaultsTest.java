@@ -350,7 +350,7 @@ public class CustomHardKeyAndDefaultsTest {
 		assertTrue(prefs.getBoolean("autoforward_toggle_12key_portrait", false));
 		assertTrue(prefs.getBoolean("autoforward_toggle_12key_landscape", false));
 		assertEquals("2", prefs.getString("candidate_font_size", ""));
-		assertEquals("3", prefs.getString("candidate_font_size_landscape", ""));
+		assertEquals("2", prefs.getString("candidate_font_size_landscape", ""));
 		assertEquals("4", prefs.getString("emoji_type", ""));
 		assertEquals("4", prefs.getString("emoji_type_portrait", ""));
 		assertEquals("4", prefs.getString("emoji_type_landscape", ""));
@@ -359,11 +359,14 @@ public class CustomHardKeyAndDefaultsTest {
 		assertEquals("1", prefs.getString("key_sound_vol", ""));
 		assertEquals("keyboard_android_default", prefs.getString("keyboard_skin", ""));
 		assertEquals("2", prefs.getString("mainview_height_mode2_portrait", ""));
-		assertEquals("4", prefs.getString("mainview_height_mode2_landscape", ""));
-		assertEquals("3", prefs.getString("qwerty_kana_mode3_landscape", ""));
+		assertEquals("2", prefs.getString("mainview_height_mode2_landscape", ""));
+		assertEquals("0", prefs.getString("qwerty_kana_mode3_landscape", ""));
 		assertTrue(prefs.getBoolean("use_zenkaku_to_moji", false));
-		assertFalse(prefs.getBoolean("use_zenkaku_to_moji_landscape", true));
+		assertTrue(prefs.getBoolean("use_zenkaku_to_moji_landscape", false));
 		assertTrue(prefs.getBoolean("use_zenkaku_to_moji_portrait", false));
+
+		// Verify retired fullscreen key is no longer initialized
+		assertFalse(prefs.contains("fullscreen"));
 
 		// Verify new auto-cursor timeout defaults (1000ms)
 		assertEquals("1000", prefs.getString("autoforward_toggle_12key_timeout", ""));
@@ -404,8 +407,8 @@ public class CustomHardKeyAndDefaultsTest {
 		assertTrue(prefs.getBoolean(DefaultPreferencesInitializer.KEY_DEFAULTS_INITIALIZED_V5, false));
 		assertTrue(prefs.getBoolean(DefaultPreferencesInitializer.KEY_DEFAULTS_INITIALIZED_V6, false));
 
-		// Verify exact total key count: 191 XML keys + minimize_onhardkey + 3 timeout keys + 8 hardkey keys + 18 soft candidate bar keys + app_theme_mode + open_help_first + 6 init flags = 229
-		assertEquals(229, prefs.getAll().size());
+		// Verify exact total key count after removing fullscreen: 229 - 1 = 228
+		assertEquals(228, prefs.getAll().size());
 
 		// Simulate user changing values and running initializer again: must NOT overwrite
 		prefs.edit()

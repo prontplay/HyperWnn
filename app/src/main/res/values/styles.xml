@@ -2,18 +2,91 @@
 <resources>
     <style name="AppTheme" parent="Theme.HyperWnn.DayNight" />
 
-    <style name="Theme.HyperWnn.DayNight" parent="Theme.AppCompat.DayNight.DarkActionBar">
+    <style name="Theme.HyperWnn.DayNight" parent="Theme.Material3.DayNight">
         <item name="colorPrimary">@color/theme_primary</item>
         <item name="colorPrimaryDark">@color/theme_primary_dark</item>
         <item name="colorAccent">@color/theme_accent</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">@color/m3_status_selected_bg</item>
+        <item name="colorOnPrimaryContainer">@color/m3_status_selected_fg</item>
+        <item name="colorSecondary">@color/theme_primary</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSurface">@color/m3_settings_bg</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_settings_bg</item>
+        <item name="colorSurfaceContainer">@color/m3_card_surface</item>
+        <item name="colorOnSurface">@color/theme_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/theme_text_secondary</item>
+        <item name="colorOutlineVariant">@color/m3_divider_inset</item>
         <item name="android:windowBackground">@color/theme_window_bg</item>
     </style>
 
-    <style name="Theme.HyperWnn.DayNight.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+    <style name="Theme.HyperWnn.DayNight.NoActionBar" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/theme_primary</item>
         <item name="colorPrimaryDark">@color/theme_primary_dark</item>
         <item name="colorAccent">@color/theme_accent</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">@color/m3_status_selected_bg</item>
+        <item name="colorOnPrimaryContainer">@color/m3_status_selected_fg</item>
+        <item name="colorSecondary">@color/theme_primary</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorSurface">@color/m3_settings_bg</item>
+        <item name="colorSurfaceContainerLowest">@color/m3_settings_bg</item>
+        <item name="colorSurfaceContainer">@color/m3_card_surface</item>
+        <item name="colorOnSurface">@color/theme_text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/theme_text_secondary</item>
+        <item name="colorOutlineVariant">@color/m3_divider_inset</item>
         <item name="android:windowBackground">@color/theme_window_bg</item>
+    </style>
+
+    <style name="Theme.HyperWnn.Settings" parent="Theme.HyperWnn.DayNight.NoActionBar">
+        <item name="android:windowBackground">@color/m3_settings_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="preferenceTheme">@style/HyperWnnPreferenceThemeOverlay</item>
+    </style>
+
+    <style name="HyperWnnPreferenceThemeOverlay" parent="PreferenceThemeOverlay">
+        <item name="preferenceCategoryStyle">@style/HyperWnnPreferenceCategory</item>
+        <item name="preferenceStyle">@style/HyperWnnPreference</item>
+        <item name="switchPreferenceCompatStyle">@style/HyperWnnSwitchPreference</item>
+        <item name="dialogPreferenceStyle">@style/HyperWnnDialogPreference</item>
+        <item name="seekBarPreferenceStyle">@style/HyperWnnSeekBarPreference</item>
+    </style>
+
+    <style name="HyperWnnPreferenceCategory" parent="Preference.Category.Material">
+        <item name="android:layout">@layout/pref_material_category</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+    </style>
+
+    <style name="HyperWnnPreference" parent="Preference.Material">
+        <item name="android:layout">@layout/pref_material_item</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="HyperWnnSwitchPreference" parent="Preference.SwitchPreferenceCompat.Material">
+        <item name="android:layout">@layout/pref_material_item</item>
+        <item name="android:widgetLayout">@layout/pref_widget_material_switch</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="HyperWnnDialogPreference" parent="Preference.DialogPreference.Material">
+        <item name="android:layout">@layout/pref_material_item</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+        <item name="iconSpaceReserved">false</item>
+    </style>
+
+    <style name="HyperWnnSeekBarPreference" parent="Preference.SeekBarPreference.Material">
+        <item name="android:layout">@layout/pref_material_seekbar</item>
+        <item name="allowDividerAbove">false</item>
+        <item name="allowDividerBelow">false</item>
+        <item name="iconSpaceReserved">false</item>
     </style>
 
     <style name="Theme.Transparent" parent="android:Theme">

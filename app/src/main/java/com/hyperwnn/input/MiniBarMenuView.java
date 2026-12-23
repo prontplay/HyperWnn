@@ -19,9 +19,11 @@ import android.text.style.BackgroundColorSpan;
 import android.text.style.UnderlineSpan;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -89,12 +91,23 @@ public class MiniBarMenuView extends LinearLayout {
 		final String subtitle;
 		final String trailing;
 		final Runnable action;
+		final Runnable longPressAction;
 
 		MenuEntry(final String title, final String subtitle, final String trailing, final Runnable action) {
+			this(title, subtitle, trailing, action, null);
+		}
+
+		MenuEntry(
+				final String title,
+				final String subtitle,
+				final String trailing,
+				final Runnable action,
+				final Runnable longPressAction) {
 			this.title = title;
 			this.subtitle = subtitle;
 			this.trailing = trailing;
 			this.action = action;
+			this.longPressAction = longPressAction;
 		}
 	}
 
@@ -155,6 +168,18 @@ public class MiniBarMenuView extends LinearLayout {
 
 	private final Context mThemedContext;
 	private final SharedPreferences mPref;
+	private final CenterKeyLongPressHelper mCenterKeyLongPress = new CenterKeyLongPressHelper(
+			new CenterKeyLongPressHelper.Scheduler() {
+				@Override
+				public void schedule(final Runnable action, final long delayMs) {
+					postDelayed(action, delayMs);
+				}
+
+				@Override
+				public void cancel(final Runnable action) {
+					removeCallbacks(action);
+				}
+			});
 	private Listener mListener;
 
 	private int mCurrentPage = PAGE_MAIN;
@@ -211,6 +236,14 @@ public class MiniBarMenuView extends LinearLayout {
 	private LinearLayout mListContainer;
 	private LinearLayout mFooterContainer;
 
+	private FrameLayout mClipActionOverlay;
+	private TextView mClipActionTitle;
+	private TextView mClipActionPinBtn;
+	private TextView mClipActionDeleteBtn;
+	private String mClipActionTargetText = null;
+	private int mClipActionTargetIndex = 0;
+	private int mClipActionFocusIndex = 0;
+
 	private int mColorSurfaceBg;
 	private int mColorBarBg;
 	private int mColorKeyBg;
@@ -233,7 +266,12 @@ public class MiniBarMenuView extends LinearLayout {
 	@Override
 	protected void onDetachedFromWindow() {
 		cancelSearchAutoforward();
+		mCenterKeyLongPress.cancel();
 		super.onDetachedFromWindow();
+	}
+
+	public void cancelPendingLongPress() {
+		mCenterKeyLongPress.cancel();
 	}
 
 	public void setListener(final Listener listener) {
@@ -241,6 +279,8 @@ public class MiniBarMenuView extends LinearLayout {
 	}
 
 	public void openMenu() {
+		mCenterKeyLongPress.cancel();
+		hideClipActionMenu();
 		ClipboardHistoryStore.captureCurrentClipboard(mThemedContext.getApplicationContext(), mPref);
 		mCachedContacts = null;
 		resetContactSearchState();
@@ -355,7 +395,15 @@ public class MiniBarMenuView extends LinearLayout {
 		mContactSearchPanel.setVisibility(View.GONE);
 		addView(mContactSearchPanel);
 
-		// 2. Scrollable List Body (expanded vertically without close button)
+		// 2. Content host (List + Footer) layered beneath optional clipboard action overlay
+		final FrameLayout bodyHost = new FrameLayout(mThemedContext);
+		bodyHost.setLayoutParams(new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+		final LinearLayout contentColumn = new LinearLayout(mThemedContext);
+		contentColumn.setOrientation(VERTICAL);
+		contentColumn.setLayoutParams(new FrameLayout.LayoutParams(
+				ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
 		mListScroll = new ScrollView(mThemedContext);
 		mListScroll.setVerticalScrollBarEnabled(true);
 		mListScroll.setOverScrollMode(OVER_SCROLL_IF_CONTENT_SCROLLS);
@@ -368,7 +416,7 @@ public class MiniBarMenuView extends LinearLayout {
 		mListContainer.setLayoutParams(new LayoutParams(
 				ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 		mListScroll.addView(mListContainer);
-		addView(mListScroll);
+		contentColumn.addView(mListScroll);
 
 		// 3. Optional Context Footer (only shown when a page has utility actions like Clear / Edit)
 		mFooterContainer = new LinearLayout(mThemedContext);
@@ -379,7 +427,88 @@ public class MiniBarMenuView extends LinearLayout {
 		footLp.topMargin = dp(4);
 		mFooterContainer.setLayoutParams(footLp);
 		mFooterContainer.setVisibility(View.GONE);
-		addView(mFooterContainer);
+		contentColumn.addView(mFooterContainer);
+
+		bodyHost.addView(contentColumn);
+		mClipActionOverlay = buildClipActionOverlay();
+		bodyHost.addView(mClipActionOverlay);
+		addView(bodyHost);
+	}
+
+	private FrameLayout buildClipActionOverlay() {
+		final FrameLayout overlay = new FrameLayout(mThemedContext);
+		overlay.setLayoutParams(new FrameLayout.LayoutParams(
+				ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+		overlay.setBackgroundColor(0x66000000);
+		overlay.setClickable(true);
+		overlay.setFocusable(false);
+		overlay.setVisibility(View.GONE);
+		overlay.setOnClickListener(new OnClickListener() {
+			@Override
+			public void onClick(final View v) {
+				hideClipActionMenu();
+			}
+		});
+
+		final LinearLayout card = new LinearLayout(mThemedContext);
+		card.setOrientation(VERTICAL);
+		card.setPadding(dp(10), dp(10), dp(10), dp(10));
+		card.setBackground(makeRoundedRect(mColorSurfaceBg, mColorAccent, dp(12), Math.max(2, dp(1.5f))));
+		card.setClickable(true);
+		card.setOnClickListener(new OnClickListener() {
+			@Override
+			public void onClick(final View v) {
+				// Consume taps inside card so scrim does not dismiss
+			}
+		});
+		final FrameLayout.LayoutParams cardLp = new FrameLayout.LayoutParams(
+				dp(224), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+		card.setLayoutParams(cardLp);
+
+		mClipActionTitle = new TextView(mThemedContext);
+		mClipActionTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+		mClipActionTitle.setTextColor(mColorSubText);
+		mClipActionTitle.setSingleLine(true);
+		mClipActionTitle.setEllipsize(TextUtils.TruncateAt.END);
+		mClipActionTitle.setGravity(Gravity.CENTER_HORIZONTAL);
+		final LayoutParams titleLp = new LayoutParams(
+				ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+		titleLp.bottomMargin = dp(8);
+		mClipActionTitle.setLayoutParams(titleLp);
+		card.addView(mClipActionTitle);
+
+		mClipActionPinBtn = createClipActionButton(0);
+		final LayoutParams pinLp = new LayoutParams(
+				ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+		pinLp.bottomMargin = dp(6);
+		mClipActionPinBtn.setLayoutParams(pinLp);
+		card.addView(mClipActionPinBtn);
+
+		mClipActionDeleteBtn = createClipActionButton(1);
+		mClipActionDeleteBtn.setText("🗑 消去");
+		mClipActionDeleteBtn.setLayoutParams(new LayoutParams(
+				ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+		card.addView(mClipActionDeleteBtn);
+
+		overlay.addView(card);
+		return overlay;
+	}
+
+	private TextView createClipActionButton(final int actionIndex) {
+		final TextView btn = new TextView(mThemedContext);
+		btn.setGravity(Gravity.CENTER);
+		btn.setSingleLine(true);
+		btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
+		btn.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
+		btn.setPadding(dp(10), dp(9), dp(10), dp(9));
+		btn.setFocusable(false);
+		btn.setOnClickListener(new OnClickListener() {
+			@Override
+			public void onClick(final View v) {
+				executeClipAction(actionIndex);
+			}
+		});
+		return btn;
 	}
 
 	private LinearLayout buildContactSearchPanel() {
@@ -807,6 +936,8 @@ public class MiniBarMenuView extends LinearLayout {
 	}
 
 	private void showPage(final int page, final int initialFocusIndex) {
+		mCenterKeyLongPress.cancel();
+		hideClipActionMenu();
 		mCurrentPage = page;
 		mEntries.clear();
 		mFooterActions.clear();
@@ -906,23 +1037,37 @@ public class MiniBarMenuView extends LinearLayout {
 
 	private void populateClipboardPage() {
 		mHeaderTitle.setText("← クリップボード");
-		mHeaderHint.setText("[決定]貼り付け　[戻る]戻る");
+		mHeaderHint.setText("[決定]貼付　[長押し/右]操作　[戻る]戻る");
 
 		final List<String> clips = ClipboardHistoryStore.loadHistory(mPref);
+		final List<String> pinned = ClipboardHistoryStore.loadPinned(mPref);
 		for (int i = 0; i < clips.size(); i++) {
+			final int idx = i;
 			final String text = clips.get(i);
+			final boolean isPinned = pinned.contains(text);
 			final String preview = singleLinePreview(text, 44);
 			final String sub = (text.length() > 44 || text.indexOf('\n') >= 0)
 					? text.length() + "文字"
 					: null;
-			mEntries.add(new MenuEntry(preview, sub, null, new Runnable() {
-				@Override
-				public void run() {
-					if (mListener != null) {
-						mListener.onInsertTextRequested(text);
-					}
-				}
-			}));
+			final String trail = isPinned ? "📌 固定" : null;
+			mEntries.add(new MenuEntry(
+					preview,
+					sub,
+					trail,
+					new Runnable() {
+						@Override
+						public void run() {
+							if (mListener != null) {
+								mListener.onInsertTextRequested(text);
+							}
+						}
+					},
+					new Runnable() {
+						@Override
+						public void run() {
+							showClipActionMenu(text, idx);
+						}
+					}));
 		}
 
 		if (!clips.isEmpty()) {
@@ -933,6 +1078,75 @@ public class MiniBarMenuView extends LinearLayout {
 					showPage(PAGE_CLIPBOARD, 0);
 				}
 			}));
+		}
+	}
+
+	private boolean isClipActionMenuShowing() {
+		return mClipActionOverlay != null && mClipActionOverlay.getVisibility() == View.VISIBLE;
+	}
+
+	private void showClipActionMenu(final String text, final int listIndex) {
+		if (mClipActionOverlay == null || text == null) {
+			return;
+		}
+		mClipActionTargetText = text;
+		mClipActionTargetIndex = listIndex;
+		mClipActionFocusIndex = 0;
+		final boolean pinned = ClipboardHistoryStore.isPinned(mPref, text);
+		mClipActionTitle.setText("「" + singleLinePreview(text, 22) + "」");
+		mClipActionPinBtn.setText(pinned ? "📌 固定を解除" : "📌 固定");
+		updateClipActionFocusVisuals();
+		mClipActionOverlay.setVisibility(View.VISIBLE);
+	}
+
+	private void hideClipActionMenu() {
+		mClipActionTargetText = null;
+		if (mClipActionOverlay != null) {
+			mClipActionOverlay.setVisibility(View.GONE);
+		}
+	}
+
+	private void updateClipActionFocusVisuals() {
+		if (mClipActionPinBtn == null || mClipActionDeleteBtn == null) {
+			return;
+		}
+		final int radius = dp(8);
+		final int strokeNormal = Math.max(1, dp(1));
+		final int strokeFocus = Math.max(2, dp(1.5f));
+
+		final boolean pinFocused = (mClipActionFocusIndex == 0);
+		mClipActionPinBtn.setBackground(makeRoundedRect(
+				pinFocused ? mColorSelectedBg : mColorKeyBg,
+				pinFocused ? mColorAccent : mColorKeyStroke,
+				radius,
+				pinFocused ? strokeFocus : strokeNormal));
+		mClipActionPinBtn.setTextColor(pinFocused ? mColorSelectedText : mColorKeyText);
+
+		final boolean delFocused = (mClipActionFocusIndex == 1);
+		mClipActionDeleteBtn.setBackground(makeRoundedRect(
+				delFocused ? mColorSelectedBg : mColorKeyBg,
+				delFocused ? mColorAccent : mColorKeyStroke,
+				radius,
+				delFocused ? strokeFocus : strokeNormal));
+		mClipActionDeleteBtn.setTextColor(delFocused ? mColorSelectedText : mColorKeyText);
+	}
+
+	private void executeClipAction(final int actionIndex) {
+		final String target = mClipActionTargetText;
+		final int targetIdx = mClipActionTargetIndex;
+		hideClipActionMenu();
+		if (target == null) {
+			return;
+		}
+		if (actionIndex == 0) {
+			ClipboardHistoryStore.togglePin(mPref, target);
+			final List<String> updated = ClipboardHistoryStore.loadHistory(mPref);
+			final int nextFocus = Math.max(0, updated.indexOf(target));
+			showPage(PAGE_CLIPBOARD, nextFocus);
+		} else {
+			final List<String> updated = ClipboardHistoryStore.removeItem(mPref, target);
+			final int nextFocus = updated.isEmpty() ? 0 : Math.max(0, Math.min(targetIdx, updated.size() - 1));
+			showPage(PAGE_CLIPBOARD, nextFocus);
 		}
 	}
 
@@ -1511,6 +1725,20 @@ public class MiniBarMenuView extends LinearLayout {
 					}
 				}
 			});
+			if (entry.longPressAction != null) {
+				row.setLongClickable(true);
+				row.setOnLongClickListener(new OnLongClickListener() {
+					@Override
+					public boolean onLongClick(final View v) {
+						mFocusZone = ZONE_LIST;
+						mFocusListIndex = idx;
+						updateFocusVisuals();
+						v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+						entry.longPressAction.run();
+						return true;
+					}
+				});
+			}
 
 			mListContainer.addView(row);
 			mEntryViews.add(row);
@@ -1728,6 +1956,41 @@ public class MiniBarMenuView extends LinearLayout {
 	}
 
 	public boolean handleKeyDown(final int keyCode) {
+		return handleKeyDown(keyCode, 0);
+	}
+
+	public boolean handleKeyDown(final int keyCode, final int repeatCount) {
+		// Absorb key repeats for an active center-key press BEFORE checking the clip overlay,
+		// so trailing repeats emitted right after long-press opens the overlay do not auto-activate Pin.
+		if (mCenterKeyLongPress.consumeRepeatIfTracking(keyCode, repeatCount)) {
+			return true;
+		}
+
+		if (isClipActionMenuShowing()) {
+			switch (keyCode) {
+				case KeyEvent.KEYCODE_DPAD_UP:
+				case KeyEvent.KEYCODE_DPAD_DOWN:
+					mClipActionFocusIndex = (mClipActionFocusIndex == 0) ? 1 : 0;
+					updateClipActionFocusVisuals();
+					return true;
+				case KeyEvent.KEYCODE_DPAD_CENTER:
+				case KeyEvent.KEYCODE_ENTER:
+				case KeyEvent.KEYCODE_NUMPAD_ENTER:
+					if (repeatCount == 0) {
+						executeClipAction(mClipActionFocusIndex);
+					}
+					return true;
+				case KeyEvent.KEYCODE_BACK:
+				case KeyEvent.KEYCODE_DPAD_LEFT:
+				case KeyEvent.KEYCODE_MENU:
+				case KeyEvent.KEYCODE_ESCAPE:
+					hideClipActionMenu();
+					return true;
+				default:
+					return true;
+			}
+		}
+
 		if (handleContactSearchKeyDown(keyCode)) {
 			return true;
 		}
@@ -1792,6 +2055,8 @@ public class MiniBarMenuView extends LinearLayout {
 					final MenuEntry cur = mEntries.get(mFocusListIndex);
 					if ("›".equals(cur.trailing) && cur.action != null) {
 						cur.action.run();
+					} else if (cur.longPressAction != null) {
+						cur.longPressAction.run();
 					}
 				}
 				return true;
@@ -1799,9 +2064,31 @@ public class MiniBarMenuView extends LinearLayout {
 			case KeyEvent.KEYCODE_DPAD_CENTER:
 			case KeyEvent.KEYCODE_ENTER:
 			case KeyEvent.KEYCODE_NUMPAD_ENTER:
+				if (repeatCount > 0) {
+					return true;
+				}
 				if (mFocusZone == ZONE_LIST && mFocusListIndex >= 0 && mFocusListIndex < mEntries.size()) {
 					final MenuEntry cur = mEntries.get(mFocusListIndex);
-					if (cur.action != null) {
+					if (cur.longPressAction != null) {
+						mCenterKeyLongPress.beginLongPress(
+								keyCode,
+								CenterKeyLongPressHelper.resolveTimeoutMs(mPref),
+								new Runnable() {
+									@Override
+									public void run() {
+										if (cur.action != null) {
+											cur.action.run();
+										}
+									}
+								},
+								new Runnable() {
+									@Override
+									public void run() {
+										performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+										cur.longPressAction.run();
+									}
+								});
+					} else if (cur.action != null) {
 						cur.action.run();
 					}
 				} else if (mFocusZone == ZONE_FOOTER && mFocusFooterIndex >= 0 && mFocusFooterIndex < mFooterActions.size()) {
@@ -1839,6 +2126,10 @@ public class MiniBarMenuView extends LinearLayout {
 			default:
 				return false;
 		}
+	}
+
+	public boolean handleKeyUp(final int keyCode) {
+		return mCenterKeyLongPress.onKeyUp(keyCode);
 	}
 
 	private static String singleLinePreview(final String raw, final int maxChars) {

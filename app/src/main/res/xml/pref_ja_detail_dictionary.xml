@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceCategory
+        app:key="pref_cat_dict_edit"
+        app:title="@string/pref_section_dict_symbol">
+        <Preference
+            app:key="user_dictionary_edit_words_en"
+            app:title="@string/preference_dictionary_menu_en"
+            app:summary="@string/preference_user_dictionary_edit_words_summary_en">
+            <intent
+                android:action="android.intent.action.MAIN"
+                android:targetPackage="com.hyperwnn.input"
+                android:targetClass="com.hyperwnn.input.EN.UserDictionaryToolsListEN" />
+        </Preference>
+
+        <Preference
+            app:key="edit_usersymbol"
+            app:title="@string/preference_hyperwnn_edit_usersymbol_title"
+            app:summary="@string/preference_hyperwnn_edit_usersymbol_summary">
+            <intent
+                android:action="android.intent.action.MAIN"
+                android:targetPackage="com.hyperwnn.input"
+                android:targetClass="com.hyperwnn.input.UserSymbolEdit" />
+        </Preference>
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:key="pref_cat_dict_learn"
+        app:title="@string/pref_group_learning_data">
+        <com.hyperwnn.input.JAJP.ClearLearnDictionaryDialogPreferenceJAJP
+            android:key="clear_learn_dictionary"
+            android:title="@string/preference_user_dictionary_clear_learning_title"
+            android:summary="@string/preference_user_dictionary_clear_learning_summary"
+            android:dialogMessage="@string/dialog_clear_learning_dictionary_message"
+            android:positiveButtonText="@string/dialog_button_ok"
+            android:negativeButtonText="@string/dialog_button_cancel" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:key="pref_cat_dict_backup"
+        app:title="@string/pref_section_backup_perm">
+        <com.hyperwnn.input.ConfigBackupDialog
+            android:key="backup_config"
+            android:title="@string/preference_config_backup_title"
+            android:summary="@string/preference_config_backup_summary"
+            android:dialogMessage="@string/dialog_config_backup_message"
+            android:positiveButtonText="@string/dialog_button_ok"
+            android:negativeButtonText="@string/dialog_button_cancel" />
+        <com.hyperwnn.input.ConfigRestoreDialog
+            android:key="restore_config"
+            android:title="@string/preference_config_restore_title"
+            android:summary="@string/preference_config_restore_summary"
+            android:dialogMessage="@string/dialog_config_restore_message"
+            android:positiveButtonText="@string/dialog_button_ok"
+            android:negativeButtonText="@string/dialog_button_cancel" />
+        <Preference
+            app:key="open_app_permissions"
+            app:title="@string/preference_open_app_permissions_title"
+            app:summary="@string/preference_open_app_permissions_summary_missing"
+            app:persistent="false" />
+    </PreferenceCategory>
+</PreferenceScreen>

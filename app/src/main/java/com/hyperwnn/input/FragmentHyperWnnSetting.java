@@ -27,155 +27,119 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
-
 import androidx.fragment.app.DialogFragment;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
-import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceManager;
-import androidx.preference.PreferenceScreen;
-import androidx.preference.TwoStatePreference;
 
 import java.util.List;
 
 /**
- * The control panel preference class for Japanese IME.
- *
- * @author Copyright (C) 2009 OMRON SOFTWARE CO., LTD.  All Rights Reserved.
+ * Root (Layer 1) modernized Material 3 settings screen for HyperWnn.
  */
-public class FragmentHyperWnnSetting extends PreferenceFragmentCompat {
+public class FragmentHyperWnnSetting extends BaseModernPreferenceFragment {
 
 	private static final String DIALOG_FRAGMENT_TAG = "com.hyperwnn.input.FragmentHyperWnnSetting";
 
 	private Context me;
-
 	SharedPreferences mPref;
-	PreferenceScreen mpsHyperWnnMenu;
-	TwoStatePreference mcpDifferentPl;
-	TwoStatePreference mcpChangeHardkey;
-	ListPreference mlNicoFlickMode;
-	ListPreference mlInputMode12key;
 
-	private boolean mDifferent_pl = false;
-
-	private Preference mSelectInputMethod = null;
-	private Preference mKeycodeTest = null;
-
+	private StatusCardPreference mSelectInputMethodCard = null;
+	private Preference mLaunchSetupWizard = null;
+	private ListPreference mThemeModePref = null;
 	private boolean mIsLandscape;
 
-	public static FragmentHyperWnnSetting newInstance(String key) {
-
-		FragmentHyperWnnSetting fragment = new FragmentHyperWnnSetting();
-		Bundle b = new Bundle(1);
-		b.putString(PreferenceFragmentCompat.ARG_PREFERENCE_ROOT, key);
+	public static FragmentHyperWnnSetting newInstance(final String key) {
+		final FragmentHyperWnnSetting fragment = new FragmentHyperWnnSetting();
+		final Bundle b = new Bundle(1);
+		b.putString(ARG_PREFERENCE_ROOT, key);
 		fragment.setArguments(b);
 		return fragment;
-
 	}
 
 	public FragmentHyperWnnSetting() {
 	}
 
 	@Override
-	public void onAttach(Context context) {
+	public void onAttach(final Context context) {
 		super.onAttach(context);
-
 		me = context;
-
 	}
 
-/*
 	@Override
-	public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
-		super.onCreateView(inflater, container, savedInstanceState);
-
-		return inflater.inflate(R.layout.fragment_setting, container, false);
-	}
-*/
-
-	@Override
-	public void onDisplayPreferenceDialog(Preference preference) {
+	public void onDisplayPreferenceDialog(final Preference preference) {
 		if (getParentFragmentManager().findFragmentByTag(DIALOG_FRAGMENT_TAG) != null) {
-			 return;
+			return;
 		}
-
 		DialogFragment f = null;
-		if (false) {
-		} else if (preference instanceof ConfigBackupDialog) {
+		if (preference instanceof ConfigBackupDialog) {
 			f = ConfigBackupDialogFragment.newInstance(preference.getKey());
 		} else if (preference instanceof ConfigRestoreDialog) {
 			f = ConfigRestoreDialogFragment.newInstance(preference.getKey());
-		} else if (preference instanceof UserSymbolImportDialog) {
-			f = UserSymbolImportDialogFragment.newInstance(preference.getKey());
-		} else if (preference instanceof UserSymbolExportDialog) {
-			f = UserSymbolExportDialogFragment.newInstance(preference.getKey());
-		} else if (preference instanceof UserKeySoundImportDialog) {
-			f = UserKeySoundImportDialogFragment.newInstance(preference.getKey());
 		} else {
 			super.onDisplayPreferenceDialog(preference);
+			return;
 		}
 		if (f != null) {
 			f.setTargetFragment(this, 0);
-			//getFragmentManagerは非推奨。代わりにgetParentFragmentManagerを使用
 			f.show(getParentFragmentManager(), DIALOG_FRAGMENT_TAG);
 		}
 	}
 
-
 	@Override
-	public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
-
+	public void onCreatePreferences(@Nullable final Bundle savedInstanceState, @Nullable final String rootKey) {
 		DefaultPreferencesInitializer.ensureDefaultsInitialized(me);
 
 		if (HyperWnnEN.getInstance() == null) {
 			new HyperWnnEN(me);
 		}
-
 		if (HyperWnnJAJP.getInstance() == null) {
 			new HyperWnnJAJP(me);
 		}
 		HyperWnnJAJP.getInstance().initializeEasySetting();
 		HyperWnnJAJP.getInstance().convertOldPreferces();
-		int orientation = getResources().getConfiguration().orientation;
+
+		final int orientation = getResources().getConfiguration().orientation;
 		mIsLandscape = (orientation == Configuration.ORIENTATION_LANDSCAPE);
 
 		mPref = PreferenceManager.getDefaultSharedPreferences(me);
-		// Portrait & landscape settings are unified (different_pl = false) so user edits apply consistently.
-		mDifferent_pl = false;
-
 		copyInPreferences(mIsLandscape, mPref);
 
-		if (HyperWnnJAJP.getInstance() == null) {
-			new HyperWnnJAJP(me);
-		}
-
-		// 縦横メニューの設定
 		setPreferencesFromResource(R.xml.hyperwnn_pref_ja, rootKey);
 
-		// 使用するキーボードを選択（未有効時はOSのキーボード有効化画面へ誘導）
-		mSelectInputMethod = findPreference("select_input_method");
-		if (mSelectInputMethod != null) {
-			mSelectInputMethod.setEnabled(true);
-			mSelectInputMethod.setOnPreferenceClickListener(onPreferenceClickListener);
+		// 1. Emphasized status card for IME enable / select
+		mSelectInputMethodCard = findPreference("select_input_method");
+		if (mSelectInputMethodCard != null) {
+			mSelectInputMethodCard.setEnabled(true);
+			mSelectInputMethodCard.setOnPreferenceClickListener(onPreferenceClickListener);
 			updateSelectInputMethodPreference();
 		}
 
-		mpsHyperWnnMenu = (PreferenceScreen)findPreference("hyperwnn_menu");
-		if (mpsHyperWnnMenu != null) {
-			mpsHyperWnnMenu.setSummary("");
-		}
-		mcpDifferentPl = findPreference("different_pl");
-		if (mcpDifferentPl != null) {
-			mcpDifferentPl.setOnPreferenceChangeListener(onPreferenceChangeListener);
+		// 2. Setup Wizard launcher
+		mLaunchSetupWizard = findPreference("launch_setup_wizard");
+		if (mLaunchSetupWizard != null) {
+			mLaunchSetupWizard.setOnPreferenceClickListener(onPreferenceClickListener);
 		}
 
-		// キーコードテスト
-		mKeycodeTest = findPreference("keycode_test");
-		if (mKeycodeTest != null) {
-			mKeycodeTest.setEnabled(true);
-			mKeycodeTest.setOnPreferenceClickListener(onPreferenceClickListener);
+		// 3. Manual Light / Dark / System theme mode switch (immediate effect)
+		mThemeModePref = findPreference(ThemeHelper.PREF_THEME_MODE);
+		if (mThemeModePref != null) {
+			mThemeModePref.setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
+				@Override
+				public boolean onPreferenceChange(final Preference preference, final Object newValue) {
+					if (newValue instanceof String) {
+						final String mode = (String) newValue;
+						if (me != null) {
+							PreferenceManager.getDefaultSharedPreferences(me)
+									.edit().putString(ThemeHelper.PREF_THEME_MODE, mode).commit();
+						}
+						ThemeHelper.applyActivityThemeMode(mode);
+						saveAndReloadPreferences();
+					}
+					return true;
+				}
+			});
 		}
-
 	}
 
 	@Override
@@ -212,144 +176,51 @@ public class FragmentHyperWnnSetting extends PreferenceFragmentCompat {
 			final String current = Settings.Secure.getString(
 					context.getContentResolver(), Settings.Secure.DEFAULT_INPUT_METHOD);
 			return current != null && current.startsWith(context.getPackageName() + "/");
-		} catch (Exception ignored) {
+		} catch (final Exception ignored) {
 			return false;
 		}
 	}
 
 	public void updateSelectInputMethodPreference() {
-		if (mSelectInputMethod == null || me == null || !isAdded()) {
+		if (mSelectInputMethodCard == null || me == null || !isAdded()) {
 			return;
 		}
 		if (!isThisImeEnabled(me)) {
-			mSelectInputMethod.setTitle(R.string.preference_enable_input_method_title);
-			mSelectInputMethod.setSummary(R.string.preference_enable_input_method_summary);
+			mSelectInputMethodCard.setTitle(R.string.preference_enable_input_method_title);
+			mSelectInputMethodCard.setSummary(R.string.preference_enable_input_method_summary);
+			mSelectInputMethodCard.setStatusState(
+					StatusCardPreference.STATE_DISABLED,
+					getString(R.string.status_badge_disabled));
 		} else if (isThisImeSelected(me)) {
-			mSelectInputMethod.setTitle(R.string.preference_select_input_method_title);
-			mSelectInputMethod.setSummary(R.string.preference_select_input_method_summary_selected);
+			mSelectInputMethodCard.setTitle(R.string.preference_select_input_method_title);
+			mSelectInputMethodCard.setSummary(R.string.preference_select_input_method_summary_selected);
+			mSelectInputMethodCard.setStatusState(
+					StatusCardPreference.STATE_SELECTED,
+					getString(R.string.status_badge_selected));
 		} else {
-			mSelectInputMethod.setTitle(R.string.preference_select_input_method_title);
-			mSelectInputMethod.setSummary(R.string.preference_select_input_method_summary_enabled);
+			mSelectInputMethodCard.setTitle(R.string.preference_select_input_method_title);
+			mSelectInputMethodCard.setSummary(R.string.preference_select_input_method_summary_enabled);
+			mSelectInputMethodCard.setStatusState(
+					StatusCardPreference.STATE_ENABLED_UNSELECTED,
+					getString(R.string.status_badge_enabled));
 		}
 	}
-
-	public void onCreatePreferences_Keyboard_12key(PreferenceScreen prefScreen) {
-		// 12キーのフリックモードの制限
-		// 自前でprefScreenを取ったり、FragmentからのfindPreference()だと失敗する
-		mlNicoFlickMode = (ListPreference)prefScreen.findPreference("nicoflick_mode");
-		if (mlNicoFlickMode != null) {
-			mlNicoFlickMode.setOnPreferenceChangeListener(onPreferenceChangeListener);
-		}
-		mlInputMode12key = (ListPreference)prefScreen.findPreference("input_mode");
-		if (mlInputMode12key != null) {
-			mlInputMode12key.setOnPreferenceChangeListener(onPreferenceChangeListener);
-		}
-	}
-
-	public void onCreatePreferences_Keyboard_OnHardKey(PreferenceScreen prefScreen) {
-		// onhardkey
-		// 自前でprefScreenを取ったり、FragmentからのfindPreference()だと失敗する
-		mcpChangeHardkey = prefScreen.findPreference("change_onhardkey");
-		if (mcpChangeHardkey != null) {
-			setPreferenceEnabled_onhardkey(prefScreen);
-			mcpChangeHardkey.setOnPreferenceChangeListener(onPreferenceChangeListener);
-		}
-	}
-
-
-	private void setPreferenceEnabled_onhardkey(PreferenceScreen prefScreen) {
-		if (prefScreen == null || mcpChangeHardkey == null) {
-			return;
-		}
-		final boolean sw = mcpChangeHardkey.isChecked();
-		final String[] keys = {
-			SetupWizardConfig.PREF_MINIMIZE_ONHARDKEY,
-			"change_kana_12key_onhardkey",
-			"change_noalpha_qwerty_onhardkey",
-			"change_alphanum_12key_onhardkey",
-			"change_nonumber_qwerty_onhardkey",
-			"change_num_12key_onhardkey",
-			"input_mode_start_onhardkey",
-			"input_mode_next_onhardkey"
-		};
-		for (final String key : keys) {
-			final Preference p = prefScreen.findPreference(key);
-			if (p != null) {
-				p.setEnabled(sw);
-			}
-		}
-	}
-
-	public Preference.OnPreferenceChangeListener onPreferenceChangeListener = new Preference.OnPreferenceChangeListener() {
-		@Override
-		public boolean onPreferenceChange(final Preference p, final Object value) {
-			if (p == mcpDifferentPl) {
-				mDifferent_pl = false;
-				if (mpsHyperWnnMenu != null) {
-					mpsHyperWnnMenu.setSummary("");
-				}
-			}
-			else if (p == mcpChangeHardkey) {
-				final boolean enabled = Boolean.TRUE.equals(value);
-				mcpChangeHardkey.setChecked(enabled);
-				if (mPref != null) {
-					mPref.edit()
-							.putBoolean("change_onhardkey", enabled)
-							.putBoolean(SetupWizardConfig.PREF_CHANGE_ONHARDKEY_USER_CONFIGURED, true)
-							.apply();
-				}
-				PreferenceScreen prefScreen = (PreferenceScreen) p.getParent();
-				setPreferenceEnabled_onhardkey(prefScreen);
-			}
-			else if (p == mlNicoFlickMode) {
-				ListPreference lp = mlInputMode12key;
-				String v = (lp != null) ? lp.getValue() : "";
-				if (HyperWnn.INPUTMODE_2TOUCH.equals(v)) {
-					ListPreference lp2 = mlNicoFlickMode; 
-					String v2 = (String)value;
-					if (!("0".equals(v2))) {
-						SharedPreferences.Editor editor = mPref.edit();
-						editor.putString("nicoflick_mode", "0");
-						editor.commit();
-						Toast.makeText(me, getString(R.string.toast_2touch_is_not_flickable), Toast.LENGTH_SHORT).show();
-						return false;
-					}
-				}
-			}
-			else if (p == mlInputMode12key) {
-				ListPreference lp = mlInputMode12key;
-				String v = (String)value;
-				if (HyperWnn.INPUTMODE_2TOUCH.equals(v)) {
-					ListPreference lp2 = mlNicoFlickMode; 
-					String v2 = lp2.getValue();
-					if (!("0".equals(v2))) {
-						SharedPreferences.Editor editor = mPref.edit();
-						editor.putString("nicoflick_mode", "0");
-						editor.commit();
-						lp2.setValueIndex(lp2.findIndexOfValue("0"));
-						Toast.makeText(me, getString(R.string.toast_2touch_is_not_flickable), Toast.LENGTH_SHORT).show();
-					}
-				}
-			}
-			return true;
-		}
-	};
 
 	public Preference.OnPreferenceClickListener onPreferenceClickListener = new Preference.OnPreferenceClickListener() {
 		@Override
 		public boolean onPreferenceClick(final Preference p) {
-			if (p == mSelectInputMethod) {
+			if (p == mSelectInputMethodCard) {
 				if (me != null) {
 					if (!isThisImeEnabled(me)) {
 						try {
 							final Intent intent = new Intent(Settings.ACTION_INPUT_METHOD_SETTINGS);
 							startActivity(intent);
 							Toast.makeText(me, R.string.toast_enable_input_method_guide, Toast.LENGTH_LONG).show();
-						} catch (Exception e) {
+						} catch (final Exception e) {
 							try {
 								startActivity(new Intent(Settings.ACTION_SETTINGS));
-							} catch (Exception ignored) {
-								// Ignore if settings cannot be opened
+							} catch (final Exception ignored) {
+								// Ignore
 							}
 						}
 					} else {
@@ -359,20 +230,19 @@ public class FragmentHyperWnnSetting extends PreferenceFragmentCompat {
 						}
 					}
 				}
-			}
-			else if (p == mKeycodeTest) {
+			} else if (p == mLaunchSetupWizard) {
 				if (me != null) {
-					me.startActivity(new Intent(me, KeyCodeTest.class));
+					final Intent intent = new Intent(me, SetupWizardActivity.class);
+					intent.putExtra(SetupWizardActivity.EXTRA_OPEN_SETTINGS_ON_FINISH, false);
+					startActivity(intent);
 				}
 			}
 			return true;
 		}
 	};
 
-	/*
-	 *
-	 */
-	@Override public void onPause() {
+	@Override
+	public void onPause() {
 		super.onPause();
 		saveAndReloadPreferences();
 	}
@@ -384,7 +254,6 @@ public class FragmentHyperWnnSetting extends PreferenceFragmentCompat {
 			}
 			mPref = PreferenceManager.getDefaultSharedPreferences(me);
 		}
-		mDifferent_pl = false;
 		copyOutPreferences(true, mPref);
 		copyOutPreferences(false, mPref);
 
@@ -396,52 +265,10 @@ public class FragmentHyperWnnSetting extends PreferenceFragmentCompat {
 		if (HyperWnnJAJP.getInstance() == null && me != null) {
 			new HyperWnnJAJP(me);
 		}
-		// 一度もキーボードを表示させずに以下を呼ぶとエラーになる
-		// HyperWnnJAJP.getInstance().mInputViewManager.closing();
-		// HyperWnnJAJP.getInstance().requestHideSelf(0);
-
 		if (HyperWnnJAJP.getInstance() != null) {
 			HyperWnnJAJP.getInstance().reloadFlags();
 		}
 	}
-
-	/*
-	 *
-	 */
-	/*
-	@Override
-	public boolean onCreateOptionsMenu(final Menu menu) {
-		// initialize the menu
-		menu.clear();
-		// [menu] add a word
-		menu.add(0, MENU_RESET_SYMBOL, 0, R.string.preference_hyperwnn_menu_reset_symbol);
-		mMenu = menu;
-		return super.onCreateOptionsMenu(menu);
-	}
-	*/
-	/*
-	 *
-	 */
-	/*
-	@Override
-	public boolean onOptionsItemSelected(final MenuItem item) {
-		boolean ret;
-		switch (item.getItemId()) {
-			case MENU_RESET_SYMBOL:
-				if (HyperWnnJAJP.getInstance() == null) {
-					new HyperWnnJAJP(this);
-				}
-				HyperWnnJAJP.getInstance().resetSymbol();
-				Toast.makeText(getApplicationContext(), R.string.preference_hyperwnn_menu_reset_symbol_success, Toast.LENGTH_LONG).show();
-
-				ret = true;
-				break;
-			default:
-				ret = false;
-		}
-		return ret;
-	}
-	*/
 
 	public void copyInPreferences(final boolean sw, final SharedPreferences pref) {
 		final SharedPreferences.Editor editor = pref.edit();
@@ -585,58 +412,35 @@ public class FragmentHyperWnnSetting extends PreferenceFragmentCompat {
 		editor.commit();
 	}
 
-	private void copyInPreferenceString(final boolean sw, final SharedPreferences pref, final SharedPreferences.Editor editor, final String key ) {
+	private void copyInPreferenceString(final boolean sw, final SharedPreferences pref, final SharedPreferences.Editor editor, final String key) {
 		final String inKey = key + (sw ? "_landscape" : "_portrait");
 		if (pref.contains(inKey)) {
-			final String value = pref.getString(inKey, "");
-			editor.putString(key, value);
+			editor.putString(key, pref.getString(inKey, ""));
 		} else {
 			editor.remove(key);
 		}
 	}
 
-	private void copyInPreferenceInteger(final boolean sw, final SharedPreferences pref, final SharedPreferences.Editor editor, final String key ) {
+	private void copyInPreferenceBoolean(final boolean sw, final SharedPreferences pref, final SharedPreferences.Editor editor, final String key) {
 		final String inKey = key + (sw ? "_landscape" : "_portrait");
 		if (pref.contains(inKey)) {
-			final int value = pref.getInt(inKey, 0);
-			editor.putInt(key, value);
+			editor.putBoolean(key, pref.getBoolean(inKey, false));
 		} else {
 			editor.remove(key);
 		}
 	}
 
-	private void copyInPreferenceBoolean(final boolean sw, final SharedPreferences pref, final SharedPreferences.Editor editor, final String key ) {
-		final String inKey = key + (sw ? "_landscape" : "_portrait");
-		if (pref.contains(inKey)) {
-			final Boolean value = pref.getBoolean(inKey, false);
-			editor.putBoolean(key, value);
-		} else {
-			editor.remove(key);
+	private void copyOutPreferenceString(final boolean sw, final SharedPreferences pref, final SharedPreferences.Editor editor, final String key) {
+		final String outKey = key + (sw ? "_landscape" : "_portrait");
+		if (pref.contains(key)) {
+			editor.putString(outKey, pref.getString(key, ""));
 		}
 	}
 
-
-	private void copyOutPreferenceString(final boolean sw, final SharedPreferences pref, final SharedPreferences.Editor editor, final String key ) {
+	private void copyOutPreferenceBoolean(final boolean sw, final SharedPreferences pref, final SharedPreferences.Editor editor, final String key) {
 		final String outKey = key + (sw ? "_landscape" : "_portrait");
 		if (pref.contains(key)) {
-			final String value = pref.getString(key, "");
-			editor.putString(outKey, value);
-		}
-	}
-
-	private void copyOutPreferenceInteger(final boolean sw, final SharedPreferences pref, final SharedPreferences.Editor editor, final String key ) {
-		final String outKey = key + (sw ? "_landscape" : "_portrait");
-		if (pref.contains(key)) {
-			final int value = pref.getInt(key, 0);
-			editor.putInt(outKey, value);
-		}
-	}
-
-	private void copyOutPreferenceBoolean(final boolean sw, final SharedPreferences pref, final SharedPreferences.Editor editor, final String key ) {
-		final String outKey = key + (sw ? "_landscape" : "_portrait");
-		if (pref.contains(key)) {
-			final boolean value = pref.getBoolean(key, false);
-			editor.putBoolean(outKey, value);
+			editor.putBoolean(outKey, pref.getBoolean(key, false));
 		}
 	}
 }
