@@ -107,14 +107,16 @@
 
               <!-- LCD Screen -->
               <div class="device-lcd" id="device-lcd" data-lcd-theme="light">
-                <!-- Authentic Android Status Bar with HyperWnn 1-char icon -->
+                <!-- Authentic Android Status Bar with HyperWnn 1-char icon + lower rounded Shift badge -->
                 <div class="lcd-statusbar">
                   <div class="lcd-status-left">
                     <span>12:53</span>
-                    <span class="lcd-shift-tag" id="lcd-shift-tag">SHIFT</span>
                   </div>
                   <div class="lcd-status-right">
-                    <span class="lcd-mode-glyph" id="lcd-status-mode" title="現在の入力モード">あ</span>
+                    <span class="lcd-mode-stack" id="lcd-status-stack" title="現在の入力モード（Shift時は下段バッジ表示）">
+                      <span class="lcd-mode-glyph" id="lcd-status-mode">あ</span>
+                      <span class="lcd-shift-pill" id="lcd-shift-pill">Shift</span>
+                    </span>
                     <span class="lcd-hd-tag">HD</span>
                     <span>100%</span>
                   </div>
@@ -147,10 +149,39 @@
                     </div>
                   </div>
 
-                  <!-- Real Candidate Bar -->
+                  <!-- Authentic HyperWnn Candidate Bar (1-2 rows horizontal / 3-5 rows or expanded vertical grid) -->
                   <div class="lcd-cand-bar" id="lcd-cand-bar" aria-label="変換候補バー">
-                    <div class="lcd-cand-scroll" id="lcd-cand-list"></div>
-                    <button type="button" class="lcd-cand-more" id="lcd-cand-more" title="次候補へ">∧</button>
+                    <div class="lcd-cand-top">
+                      <div class="lcd-cand-scroll" id="lcd-cand-list"></div>
+                      <button type="button" class="lcd-cand-more" id="lcd-cand-more" title="候補を展開 / 格納">∧</button>
+                    </div>
+                    <div class="lcd-cand-grid" id="lcd-cand-grid" aria-label="展開中の変換候補グリッド"></div>
+                  </div>
+
+                  <!-- Authentic Categorized Symbol / Kaomoji / Emoji Picker (mirrors SymbolPickerView.java) -->
+                  <div class="lcd-sym-picker" id="lcd-sym-picker" aria-label="記号・顔文字・絵文字ピッカー">
+                    <div class="lcd-sym-tabs" id="lcd-sym-tabs">
+                      <button type="button" class="lcd-sym-tab is-active" data-sym-cat="0" id="sym-tab-0">記号(全角)</button>
+                      <button type="button" class="lcd-sym-tab" data-sym-cat="1" id="sym-tab-1">顔文字</button>
+                      <button type="button" class="lcd-sym-tab" data-sym-cat="2" id="sym-tab-2">絵文字</button>
+                    </div>
+                    <div class="lcd-sym-subcats" id="lcd-sym-subcats" aria-label="絵文字8カテゴリ"></div>
+                    <div class="lcd-sym-history">
+                      <span class="lcd-sym-hist-lbl">履歴</span>
+                      <div class="lcd-sym-hist-strip" id="lcd-sym-hist-strip"></div>
+                    </div>
+                    <div class="lcd-sym-head">
+                      <span id="lcd-sym-head-title">記号（全角）</span>
+                      <span id="lcd-sym-head-hint">[逆トグル]分類切替 [メニュー]タブ切替</span>
+                    </div>
+                    <div class="lcd-sym-grid-scroll" id="lcd-sym-grid-scroll">
+                      <div class="lcd-sym-grid-body" id="lcd-sym-grid-body"></div>
+                    </div>
+                    <div class="lcd-sym-footer">
+                      <button type="button" class="lcd-sym-fbtn" id="sym-btn-cont">連続入力: OFF</button>
+                      <button type="button" class="lcd-sym-fbtn" id="sym-btn-close">閉じる</button>
+                      <button type="button" class="lcd-sym-fbtn" id="sym-btn-next">→顔文字</button>
+                    </div>
                   </div>
 
                   <!-- Real 1-Row Mini-Key Bar (あA1 / @!? / 記号🍄) -->
@@ -162,7 +193,7 @@
                         <span data-trio="num">1</span>
                       </span>
                     </button>
-                    <button type="button" class="lcd-mkey" id="soft-punct-key" title="記号候補を表示">@!?</button>
+                    <button type="button" class="lcd-mkey" id="soft-punct-key" title="記号タブを開く">@!?</button>
                     <button type="button" class="lcd-mkey" id="soft-symbol-key" title="記号・顔文字・絵文字ピッカーを表示">
                       <span>記号</span>
                       <svg class="lcd-mushroom-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -171,7 +202,39 @@
                     </button>
                   </div>
 
-                  <!-- Real Compact QWERTY Soft Keyboard -->
+                  <!-- Real Software 10-Key (5x4 grid matching keyboard_12key_flick_full_hiragana_0.xml) -->
+                  <div class="lcd-soft12" id="lcd-soft12" aria-label="ソフトウェア10キー">
+                    <div class="lcd-s12-row">
+                      <button type="button" class="lcd-s12-key is-func" data-s12act="reverse">戻す</button>
+                      <button type="button" class="lcd-s12-key" data-s12hw="1">あ</button>
+                      <button type="button" class="lcd-s12-key" data-s12hw="2">か</button>
+                      <button type="button" class="lcd-s12-key" data-s12hw="3">さ</button>
+                      <button type="button" class="lcd-s12-key is-func" data-s12act="del">⌫</button>
+                    </div>
+                    <div class="lcd-s12-row">
+                      <button type="button" class="lcd-s12-key is-func" data-s12act="left">←</button>
+                      <button type="button" class="lcd-s12-key" data-s12hw="4">た</button>
+                      <button type="button" class="lcd-s12-key" data-s12hw="5">な</button>
+                      <button type="button" class="lcd-s12-key" data-s12hw="6">は</button>
+                      <button type="button" class="lcd-s12-key is-func" data-s12act="right">→</button>
+                    </div>
+                    <div class="lcd-s12-row">
+                      <button type="button" class="lcd-s12-key is-func" data-s12act="symbol">記号</button>
+                      <button type="button" class="lcd-s12-key" data-s12hw="7">ま</button>
+                      <button type="button" class="lcd-s12-key" data-s12hw="8">や</button>
+                      <button type="button" class="lcd-s12-key" data-s12hw="9">ら</button>
+                      <button type="button" class="lcd-s12-key is-func" data-s12act="space" id="s12-space-key">空白</button>
+                    </div>
+                    <div class="lcd-s12-row">
+                      <button type="button" class="lcd-s12-key is-func" data-s12act="mode" id="s12-mode-key">あA1</button>
+                      <button type="button" class="lcd-s12-key" data-s12hw="STAR">゛゜小</button>
+                      <button type="button" class="lcd-s12-key" data-s12hw="0">わ</button>
+                      <button type="button" class="lcd-s12-key" data-s12hw="HASH">、。?!</button>
+                      <button type="button" class="lcd-s12-key is-accent" data-s12act="enter" id="s12-enter-key">↵</button>
+                    </div>
+                  </div>
+
+                  <!-- Real Compact 10-Column QWERTY Soft Keyboard (matching keyboard_qwerty_jp_0.xml) -->
                   <div class="lcd-qwerty" id="lcd-qwerty" aria-label="QWERTYキーボード">
                     <div class="lcd-qrow">
                       <button type="button" class="lcd-qkey" data-qchar="1">1</button>
@@ -223,13 +286,13 @@
                       <button type="button" class="lcd-qkey w-wide" data-qact="symbol">記号</button>
                     </div>
                     <div class="lcd-qrow">
-                      <button type="button" class="lcd-qkey w-wide" data-qact="mode">あA1</button>
-                      <button type="button" class="lcd-qkey w-space" data-qact="space">スペース</button>
-                      <button type="button" class="lcd-qkey w-wide" data-qact="enter">↵</button>
+                      <button type="button" class="lcd-qkey w-wide" data-qact="mode" id="qwerty-mode-key">あA1</button>
+                      <button type="button" class="lcd-qkey w-space" data-qact="space" id="qwerty-space-key">スペース</button>
+                      <button type="button" class="lcd-qkey w-wide" data-qact="enter" id="qwerty-enter-key">↵</button>
                     </div>
                   </div>
 
-                  <!-- Authentic Input Mode Popup Menu (5x2 + × on right, exact match to Screenshot_20261219-125316.png) -->
+                  <!-- Authentic Input Mode Popup Menu (5x2 + × on right) -->
                   <div class="lcd-popup-backdrop" id="lcd-popup-backdrop">
                     <div class="lcd-popup-card" role="dialog" aria-label="入力モード簡易メニュー">
                       <div class="lcd-popup-grid" id="lcd-popup-grid">
@@ -244,7 +307,7 @@
                             <path d="M10 11h2M14 11h2M18 11h2M10 15h10" stroke-linecap="round"/>
                           </svg>
                         </button>
-                        <button type="button" class="lcd-pkey" data-pidx="5" data-pact="toggle_kbd" title="12キー / QWERTY 切替">
+                        <button type="button" class="lcd-pkey" data-pidx="5" data-pact="toggle_kbd" title="ミニキー / ソフト10キー / QWERTY 切替">
                           <svg viewBox="0 0 28 22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
                             <rect x="3" y="4" width="22" height="14" rx="2"/>
                             <path d="M7 9h2M11 9h2M15 9h2M19 9h2M8 13h12" stroke-linecap="round"/>
@@ -260,37 +323,26 @@
                   </div>
                 </div>
 
-                <!-- View 2: Authentic HyperWnn Settings Screen -->
+                <!-- View 2: Authentic HyperWnn Settings Screen (with drill-down subpages) -->
                 <div class="lcd-view" id="lcd-view-settings">
                   <div class="lcd-appbar">
-                    <button type="button" class="lcd-appbar-back" id="lcd-settings-back" aria-label="入力画面へ戻る">←</button>
-                    <span>HyperWnn</span>
+                    <button type="button" class="lcd-appbar-back" id="lcd-settings-back" aria-label="戻る">←</button>
+                    <span id="lcd-settings-title">HyperWnn</span>
                   </div>
-                  <div class="lcd-settings-scroll" id="lcd-settings-list">
-                    <button type="button" class="lcd-pref-row is-focused" data-sidx="0" data-sact="ime_picker">
-                      <div class="lcd-pref-title">使用するキーボードを選択</div>
-                      <div class="lcd-pref-sum">現在このキーボードが選択されています（タップして切替）</div>
-                    </button>
-                    <button type="button" class="lcd-pref-row" data-sidx="1" data-sact="info:入力・変換（予測変換・学習・自動カーソル移動 1.0秒）">
-                      <div class="lcd-pref-title">入力・変換</div>
-                      <div class="lcd-pref-sum">予測変換、学習、自動カーソル移動、英数字入力</div>
-                    </button>
-                    <button type="button" class="lcd-pref-row" data-sidx="2" data-sact="info:キー操作・物理テンキー（カスタムハードキー7項目・スライド式ハードキー接続設定）">
-                      <div class="lcd-pref-title">キー操作・物理テンキー</div>
-                      <div class="lcd-pref-sum">12キー・QWERTY、ハードキー接続時設定、カスタムハードキー割り当て</div>
-                    </button>
-                    <button type="button" class="lcd-pref-row" data-sidx="3" data-sact="toggle_lcd_theme">
-                      <div class="lcd-pref-title">外観・テーマ</div>
-                      <div class="lcd-pref-sum">ライト／ダーク切替（タップで試せます）、ハード／ソフト別候補バー</div>
-                    </button>
-                    <button type="button" class="lcd-pref-row" data-sidx="4" data-sact="info:辞書・学習（日本語/英語ユーザー辞書・学習リセット）">
-                      <div class="lcd-pref-title">辞書・学習</div>
-                      <div class="lcd-pref-sum">日本語／英語ユーザー辞書、ユーザー記号、学習リセット</div>
-                    </button>
-                    <button type="button" class="lcd-pref-row" data-sidx="5" data-sact="info:その他・バックアップ（初期設定ウィザード再実行・バックアップ・ライセンス）">
-                      <div class="lcd-pref-title">その他・バックアップ</div>
-                      <div class="lcd-pref-sum">初期設定ウィザード、設定の保存と復元、HyperWnnについて</div>
-                    </button>
+                  <div class="lcd-settings-scroll" id="lcd-settings-list"></div>
+                </div>
+
+                <!-- View 3: Authentic HyperWnn Setup Wizard (mirrors SetupWizardActivity.java) -->
+                <div class="lcd-view" id="lcd-view-wizard">
+                  <div class="lcd-wiz-header">
+                    <span class="lcd-wiz-step-badge" id="lcd-wiz-badge">ステップ 3 / 6</span>
+                    <button type="button" class="lcd-wiz-skip" id="lcd-wiz-skip">スキップ</button>
+                  </div>
+                  <div class="lcd-wiz-progress"><div class="lcd-wiz-progress-fill" id="lcd-wiz-progress-fill"></div></div>
+                  <div class="lcd-wiz-scroll" id="lcd-wiz-body"></div>
+                  <div class="lcd-wiz-footer">
+                    <button type="button" class="lcd-wiz-btn is-ghost" id="lcd-wiz-prev">戻る</button>
+                    <button type="button" class="lcd-wiz-btn is-primary" id="lcd-wiz-next">次へ</button>
                   </div>
                 </div>
 
@@ -314,15 +366,15 @@
               </div>
 
               <!-- Clickable Physical Hardware Keys Calibrated to Device Photo -->
-              <button type="button" class="hw-key hw-menu" data-hw="MENU" title="メニュー（短押し：文字種切替 / 長押し：簡易メニュー）" aria-label="メニューキー（左上ハート）"></button>
+              <button type="button" class="hw-key hw-menu" data-hw="MENU" title="メニュー（短押し：文字種切替・記号タブ切替 / 長押し：簡易メニュー）" aria-label="メニューキー（左上ハート）"></button>
               <button type="button" class="hw-key hw-back" data-hw="BACK" title="戻る（短押し：クリア・1文字削除 / 長押し：通常の戻る）" aria-label="戻るキー（右上）"></button>
-              <button type="button" class="hw-key hw-call" data-hw="CALL" title="発話（短押し：逆トグル / 長押し：Shift）" aria-label="発話キー（左中）"></button>
+              <button type="button" class="hw-key hw-call" data-hw="CALL" title="発話（短押し：逆トグル・絵文字分類切替 / 長押し：Shift・片手ロック）" aria-label="発話キー（左中）"></button>
               <button type="button" class="hw-key hw-end"  data-hw="END"  title="終話（入力クリア）" aria-label="終話キー（右中）"></button>
 
               <button type="button" class="hw-key hw-dpad-up"     data-hw="UP"     title="十字キー 上" aria-label="十字キー 上"></button>
               <button type="button" class="hw-key hw-dpad-down"   data-hw="DOWN"   title="十字キー 下" aria-label="十字キー 下"></button>
-              <button type="button" class="hw-key hw-dpad-left"   data-hw="LEFT"   title="十字キー 左（カーソル移動・メニュー移動）" aria-label="十字キー 左"></button>
-              <button type="button" class="hw-key hw-dpad-right"  data-hw="RIGHT"  title="十字キー 右（カーソル移動・メニュー移動）" aria-label="十字キー 右"></button>
+              <button type="button" class="hw-key hw-dpad-left"   data-hw="LEFT"   title="十字キー 左（カーソル移動・候補移動・メニュー移動）" aria-label="十字キー 左"></button>
+              <button type="button" class="hw-key hw-dpad-right"  data-hw="RIGHT"  title="十字キー 右（カーソル移動・候補移動・メニュー移動）" aria-label="十字キー 右"></button>
               <button type="button" class="hw-key hw-dpad-center" data-hw="CENTER" title="決定（確定・候補決定・メニュー実行）" aria-label="十字キー 中央決定"></button>
 
               <button type="button" class="hw-key hw-1"    data-hw="1"    title="1（あ行 / .@-）" aria-label="1キー"></button>
@@ -352,21 +404,24 @@
               </div>
 
               <div class="sim-live-log" aria-live="polite">
-                <span id="sim-status-text">左の端末テンキーを押して入力してみてください（例：2→3で「かさ」）</span>
+                <span id="sim-status-text">左の端末テンキーやソフトキーを押して操作できます（例：2→3で「かさ」、記号🍄でピッカー起動）</span>
                 <span class="sim-live-key" id="sim-last-key">待機中</span>
               </div>
 
               <div class="sim-btn-row" style="margin-bottom: 0.7rem;">
-                <button type="button" class="sim-action-btn is-active" data-sim-scene="minikey" id="scene-minikey">ミニキー入力</button>
-                <button type="button" class="sim-action-btn" data-sim-scene="popup" id="scene-popup">簡易メニュー表示</button>
-                <button type="button" class="sim-action-btn" data-sim-scene="qwerty" id="scene-qwerty">QWERTY表示</button>
+                <button type="button" class="sim-action-btn is-active" data-sim-scene="minikey" id="scene-minikey">ミニキー</button>
+                <button type="button" class="sim-action-btn" data-sim-scene="soft12" id="scene-soft12">ソフト10キー</button>
+                <button type="button" class="sim-action-btn" data-sim-scene="qwerty" id="scene-qwerty">QWERTY</button>
+                <button type="button" class="sim-action-btn" data-sim-scene="symbol" id="scene-symbol">記号ピッカー</button>
+                <button type="button" class="sim-action-btn" data-sim-scene="popup" id="scene-popup">簡易メニュー</button>
                 <button type="button" class="sim-action-btn" data-sim-scene="settings" id="scene-settings">設定画面</button>
+                <button type="button" class="sim-action-btn" data-sim-scene="wizard" id="scene-wizard">初期設定</button>
               </div>
 
               <div class="sim-btn-row">
-                <button type="button" class="sim-action-btn" id="demo-cursor-reverse-btn">カーソル移動→逆トグルを試す</button>
-                <button type="button" class="sim-action-btn" id="demo-menu-long-btn">[メニュー] 長押し</button>
-                <button type="button" class="sim-action-btn" id="demo-zero-long-btn">[0] 長押しスペース</button>
+                <button type="button" class="sim-action-btn" id="demo-cursor-reverse-btn">カーソル移動→逆トグル</button>
+                <button type="button" class="sim-action-btn" id="demo-shift-lock-btn">[発話] 長押しShiftロック</button>
+                <button type="button" class="sim-action-btn" id="demo-cand-expand-btn">候補グリッド展開</button>
                 <button type="button" class="sim-action-btn" id="demo-reset-btn">リセット</button>
               </div>
             </div>
@@ -378,7 +433,7 @@
               <ul class="sim-legend">
                 <li>
                   <strong>左上（ハート）＝ メニューキー</strong>
-                  <span>短押し：あ→A→1 切替 ／ 長押し：簡易メニュー</span>
+                  <span>短押し：あ→A→1 切替（記号時はタブ切替） ／ 長押し：簡易メニュー</span>
                 </li>
                 <li>
                   <strong>右上 ＝ 戻るキー</strong>
@@ -386,15 +441,15 @@
                 </li>
                 <li>
                   <strong>左中 ＝ 発話キー</strong>
-                  <span>短押し：逆トグル（か→こ） ／ 長押し：Shift</span>
+                  <span>短押し：逆トグル（記号時は絵文字分類切替） ／ 長押し：Shift・片手ロック</span>
                 </li>
                 <li>
                   <strong>中央の丸 ＝ 十字キー＆決定</strong>
-                  <span>上下左右でカーソル・候補・簡易メニュー移動</span>
+                  <span>カーソル・候補グリッド・記号ピッカー・簡易メニュー・設定を全操作</span>
                 </li>
                 <li>
                   <strong>1〜9 / * / 0 / #</strong>
-                  <span>12キーカナ・英数字入力、<code>*</code>で濁点・小文字、<code>0</code>長押しでスペース</span>
+                  <span>12キー入力、<code>*</code>で濁点・小文字、<code>0</code>長押しでスペース</span>
                 </li>
                 <li>
                   <strong>自動カーソル移動（1.0秒）</strong>
@@ -402,7 +457,7 @@
                 </li>
               </ul>
               <p class="sim-tip-note">
-                長押し（約 0.5 秒押し続け）もマウス・タッチ操作でそのまま再現されます。端末エリアをクリックすると PC キーボードの数字キー・矢印キー・Enter・Backspace でも操作できます。
+                長押し（約 0.5 秒押し続け）もマウス・タッチ操作でそのまま再現されます。QWERTY ではローマ字入力（例：<code>k</code>→<code>a</code> で「か」）、初期設定ウィザードで選んだキーボード構成もそのままシミュレーターに反映されます。
               </p>
             </div>
 

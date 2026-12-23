@@ -539,11 +539,41 @@ code {
   gap: 4px;
 }
 
+.lcd-mode-stack {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
 .lcd-mode-glyph {
   font-size: 10.5px;
   font-weight: 800;
   color: var(--lcd-text);
   line-height: 1;
+}
+
+.lcd-shift-pill {
+  display: none;
+  font-size: 5.5px;
+  font-weight: 800;
+  line-height: 1.05;
+  padding: 0 2px;
+  margin-top: 0.5px;
+  border-radius: 2px;
+  border: 0.8px solid var(--lcd-text);
+  color: var(--lcd-text);
+  letter-spacing: -0.02em;
+}
+
+.lcd-mode-stack.is-shift .lcd-mode-glyph {
+  font-size: 6.8px;
+  line-height: 0.95;
+}
+
+.lcd-mode-stack.is-shift .lcd-shift-pill {
+  display: inline-block;
 }
 
 .lcd-hd-tag {
@@ -554,20 +584,6 @@ code {
   background: var(--lcd-text-sub);
   color: var(--lcd-win-bg);
   line-height: 1.3;
-}
-
-.lcd-shift-tag {
-  display: none;
-  font-size: 7.5px;
-  font-weight: 700;
-  padding: 0 3px;
-  border-radius: 2px;
-  background: var(--lcd-mode-on);
-  color: #ffffff;
-}
-
-.lcd-shift-tag.is-on {
-  display: inline-block;
 }
 
 /* LCD Screen Views */
@@ -708,12 +724,11 @@ code {
   font-size: 10px;
 }
 
-/* Authentic HyperWnn Candidate Bar (exact match to Screenshot_20261219-085303.png + colors.xml) */
+/* Authentic HyperWnn Candidate Bar (horizontal 1-2 rows / expanded vertical grid) */
 .lcd-cand-bar {
   flex: 0 0 auto;
   display: none;
-  align-items: center;
-  gap: 3px;
+  flex-direction: column;
   padding: 3px 4px;
   background: var(--lcd-cand-bar);
   border-top: 1px solid var(--lcd-divider);
@@ -721,6 +736,21 @@ code {
 
 .lcd-cand-bar.is-visible {
   display: flex;
+}
+
+.lcd-cand-top {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.lcd-cand-bar.is-expanded .lcd-cand-scroll {
+  display: none;
+}
+
+.lcd-cand-bar.is-expanded .lcd-cand-top {
+  justify-content: flex-end;
+  margin-bottom: 2px;
 }
 
 .lcd-cand-scroll {
@@ -737,17 +767,33 @@ code {
   display: none;
 }
 
+.lcd-cand-grid {
+  display: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  max-height: 112px;
+  overflow-y: auto;
+  padding-bottom: 2px;
+}
+
+.lcd-cand-bar.is-expanded .lcd-cand-grid {
+  display: grid;
+}
+
 .lcd-cand-item {
   flex: 0 0 auto;
-  padding: 4px 8px;
+  padding: 4px 7px;
   border-radius: 5px;
   border: 1px solid var(--lcd-cand-stroke);
   background: var(--lcd-cand-bg);
   color: var(--lcd-text);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 500;
   line-height: 1.15;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
 }
 
 .lcd-cand-item.is-selected {
@@ -759,17 +805,318 @@ code {
 
 .lcd-cand-more {
   flex: 0 0 auto;
-  width: 22px;
-  height: 24px;
-  border: 0;
-  background: transparent;
-  color: var(--lcd-text-sub);
-  font-size: 12px;
+  width: 24px;
+  height: 22px;
+  border-radius: 5px;
+  border: 1px solid var(--lcd-cand-stroke);
+  background: var(--lcd-cand-bg);
+  color: var(--lcd-text);
+  font-size: 11px;
+  font-weight: 700;
   display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+/* Authentic Categorized Symbol / Kaomoji / Emoji Picker */
+.lcd-sym-picker {
+  flex: 0 0 auto;
+  display: none;
+  flex-direction: column;
+  height: 204px;
+  padding: 3px 4px 4px;
+  gap: 3px;
+  background: var(--lcd-ime-bg);
+  border-top: 1px solid var(--lcd-divider);
+}
+
+.lcd-sym-picker.is-open {
+  display: flex;
+}
+
+.lcd-sym-tabs {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.lcd-sym-tab {
+  height: 21px;
+  border-radius: 5px;
+  border: 1px solid var(--lcd-key-stroke);
+  background: var(--lcd-key-bg);
+  color: var(--lcd-key-text);
+  font-size: 9px;
+  font-weight: 700;
+  padding: 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lcd-sym-tab.is-active {
+  background: var(--lcd-cand-sel-bg);
+  border-color: var(--lcd-cand-sel-stroke);
+  color: var(--lcd-cand-sel-text);
+}
+
+.lcd-sym-subcats {
+  flex: 0 0 auto;
+  display: none;
+  align-items: center;
+  gap: 3px;
+  min-height: 20px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 1px 0;
+}
+
+.lcd-sym-subcats::-webkit-scrollbar {
+  display: none;
+}
+
+.lcd-sym-subcats.is-visible {
+  display: flex;
+}
+
+.lcd-sym-subchip {
+  flex: 0 0 auto;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  border: 1px solid var(--lcd-key-stroke);
+  background: var(--lcd-key-bg);
+  color: var(--lcd-key-text);
+  font-size: 8px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.lcd-sym-subchip.is-active {
+  background: var(--lcd-cand-sel-bg);
+  border-color: var(--lcd-cand-sel-stroke);
+  color: var(--lcd-cand-sel-text);
+}
+
+.lcd-sym-history {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 21px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--lcd-cand-bar);
+}
+
+.lcd-sym-hist-lbl {
+  flex: 0 0 auto;
+  font-size: 8px;
+  font-weight: 700;
+  color: var(--lcd-text-sub);
+}
+
+.lcd-sym-hist-strip {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.lcd-sym-hist-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.lcd-sym-hist-empty {
+  font-size: 7.5px;
+  color: var(--lcd-text-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lcd-sym-hist-item {
+  flex: 0 0 auto;
+  min-width: 18px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 4px;
+  border: 1px solid var(--lcd-cand-stroke);
+  background: var(--lcd-cand-bg);
+  color: var(--lcd-text);
+  font-size: 9.5px;
+  display: inline-grid;
   place-items: center;
 }
 
-/* Authentic HyperWnn 1-Row Mini-Key (exact match to Screenshot_20261219-085303.png!) */
+.lcd-sym-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 0 2px;
+  font-size: 7.5px;
+  color: var(--lcd-text-sub);
+}
+
+.lcd-sym-head span:first-child {
+  font-weight: 700;
+  color: var(--lcd-text);
+  white-space: nowrap;
+}
+
+.lcd-sym-head span:last-child {
+  font-size: 7px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lcd-sym-grid-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  border-radius: 5px;
+  background: var(--lcd-cand-bar);
+  padding: 2px;
+}
+
+.lcd-sym-grid-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.lcd-sym-sec-title {
+  font-size: 8px;
+  font-weight: 700;
+  color: var(--lcd-text-sub);
+  padding: 2px 3px 0;
+}
+
+.lcd-sym-grid {
+  display: grid;
+  gap: 2px;
+}
+
+.lcd-sym-grid.cols-6 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.lcd-sym-grid.cols-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.lcd-sym-cell {
+  height: 22px;
+  border-radius: 4px;
+  border: 1px solid var(--lcd-cand-stroke);
+  background: var(--lcd-cand-bg);
+  color: var(--lcd-text);
+  font-size: 11px;
+  display: grid;
+  place-items: center;
+  padding: 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lcd-sym-grid.cols-3 .lcd-sym-cell {
+  font-size: 8px;
+}
+
+.lcd-sym-cell.is-focused {
+  background: var(--lcd-cand-sel-bg);
+  border-color: var(--lcd-cand-sel-stroke);
+  color: var(--lcd-cand-sel-text);
+  font-weight: 700;
+}
+
+.lcd-sym-footer {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.lcd-sym-fbtn {
+  height: 21px;
+  border-radius: 5px;
+  border: 1px solid var(--lcd-key-stroke);
+  background: var(--lcd-key-bg);
+  color: var(--lcd-key-text);
+  font-size: 8.5px;
+  font-weight: 700;
+  padding: 0 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lcd-sym-fbtn.is-on {
+  background: var(--lcd-cand-sel-bg);
+  border-color: var(--lcd-cand-sel-stroke);
+  color: var(--lcd-cand-sel-text);
+}
+
+/* Authentic Software 10-Key (5x4 grid) */
+.lcd-soft12 {
+  flex: 0 0 auto;
+  display: none;
+  flex-direction: column;
+  gap: 2.5px;
+  padding: 3px 3px 4px;
+  background: var(--lcd-ime-bg);
+  border-top: 1px solid var(--lcd-divider);
+}
+
+.lcd-soft12.is-visible {
+  display: flex;
+}
+
+.lcd-s12-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2.5px;
+}
+
+.lcd-s12-key {
+  height: 28px;
+  border-radius: 5px;
+  border: 1px solid var(--lcd-key-stroke);
+  background: var(--lcd-key-bg);
+  color: var(--lcd-key-text);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 0 1px;
+  display: grid;
+  place-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.lcd-s12-key.is-func {
+  background: var(--lcd-cand-bar);
+  font-size: 8.5px;
+}
+
+.lcd-s12-key.is-accent {
+  background: var(--lcd-mode-on);
+  border-color: var(--lcd-mode-on);
+  color: #ffffff;
+}
+
+.lcd-s12-key:active {
+  background: var(--lcd-key-press);
+}
+
+/* Authentic HyperWnn 1-Row Mini-Key */
 .lcd-minikey {
   flex: 0 0 auto;
   display: grid;
@@ -1083,6 +1430,237 @@ code {
   color: var(--lcd-text-sub);
   line-height: 1.3;
   margin-top: 1px;
+}
+
+/* View 3: Authentic Setup Wizard inside LCD */
+.lcd-wiz-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px 4px;
+  background: var(--lcd-surface);
+}
+
+.lcd-wiz-step-badge {
+  font-size: 8.5px;
+  font-weight: 700;
+  color: var(--lcd-mode-on);
+  background: var(--lcd-popup-focus-bg);
+  padding: 2px 6px;
+  border-radius: 9px;
+}
+
+.lcd-wiz-skip {
+  border: 0;
+  background: transparent;
+  color: var(--lcd-text-sub);
+  font-size: 8.5px;
+  font-weight: 600;
+  padding: 1px 4px;
+}
+
+.lcd-wiz-progress {
+  flex: 0 0 auto;
+  height: 2.5px;
+  background: var(--lcd-divider);
+}
+
+.lcd-wiz-progress-fill {
+  height: 100%;
+  width: 50%;
+  background: var(--lcd-mode-on);
+  transition: width 0.2s ease;
+}
+
+.lcd-wiz-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px 7px;
+  background: var(--lcd-win-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.lcd-wiz-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--lcd-text);
+  line-height: 1.3;
+}
+
+.lcd-wiz-sub {
+  font-size: 8.5px;
+  color: var(--lcd-text-sub);
+  line-height: 1.35;
+}
+
+.lcd-wiz-card {
+  border-radius: 7px;
+  border: 1px solid var(--lcd-divider);
+  background: var(--lcd-surface);
+  padding: 6px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+}
+
+.lcd-wiz-card.is-selected {
+  border: 1.5px solid var(--lcd-mode-on);
+  background: var(--lcd-popup-focus-bg);
+}
+
+.lcd-wiz-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--lcd-text);
+}
+
+.lcd-wiz-check {
+  color: var(--lcd-mode-on);
+  font-size: 10px;
+}
+
+.lcd-wiz-card-desc {
+  font-size: 8px;
+  color: var(--lcd-text-sub);
+  line-height: 1.25;
+}
+
+.lcd-wiz-mini-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5px;
+  padding: 3px;
+  border-radius: 4px;
+  background: var(--lcd-ime-bg);
+  border: 1px solid var(--lcd-divider);
+}
+
+.lcd-wiz-mp-row {
+  display: flex;
+  gap: 1.5px;
+}
+
+.lcd-wiz-mp-key {
+  flex: 1 1 0;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--lcd-key-bg);
+  border: 0.5px solid var(--lcd-key-stroke);
+  font-size: 5.5px;
+  color: var(--lcd-key-text);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+
+.lcd-wiz-mp-key.is-wide {
+  flex: 2.2 1 0;
+}
+
+.lcd-wiz-mp-key.is-accent {
+  background: var(--lcd-mode-on);
+  border-color: var(--lcd-mode-on);
+  color: #ffffff;
+}
+
+.lcd-wiz-pills {
+  display: flex;
+  gap: 3px;
+}
+
+.lcd-wiz-pill {
+  flex: 1 1 0;
+  height: 20px;
+  border-radius: 5px;
+  border: 1px solid var(--lcd-divider);
+  background: var(--lcd-win-bg);
+  color: var(--lcd-text);
+  font-size: 8.5px;
+  font-weight: 700;
+  padding: 0;
+}
+
+.lcd-wiz-pill.is-active {
+  background: var(--lcd-mode-on);
+  border-color: var(--lcd-mode-on);
+  color: #ffffff;
+}
+
+.lcd-wiz-select {
+  width: 100%;
+  height: 24px;
+  border-radius: 5px;
+  border: 1px solid var(--lcd-divider);
+  background: var(--lcd-win-bg);
+  color: var(--lcd-text);
+  font-size: 9px;
+  font-weight: 600;
+  padding: 0 4px;
+}
+
+.lcd-wiz-chk-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 8.5px;
+  font-weight: 700;
+  color: var(--lcd-text);
+}
+
+.lcd-wiz-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 8.5px;
+  color: var(--lcd-text);
+  padding: 3px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--lcd-divider) 60%, transparent);
+}
+
+.lcd-wiz-switch-row:last-child {
+  border-bottom: 0;
+}
+
+.lcd-wiz-footer {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 5px;
+  padding: 5px 7px;
+  background: var(--lcd-surface);
+  border-top: 1px solid var(--lcd-divider);
+}
+
+.lcd-wiz-btn {
+  flex: 1 1 0;
+  height: 24px;
+  border-radius: 6px;
+  font-size: 9px;
+  font-weight: 700;
+  border: 1px solid var(--lcd-divider);
+}
+
+.lcd-wiz-btn.is-ghost {
+  background: var(--lcd-win-bg);
+  color: var(--lcd-text);
+}
+
+.lcd-wiz-btn.is-primary {
+  background: var(--lcd-mode-on);
+  border-color: var(--lcd-mode-on);
+  color: #ffffff;
+}
+
+.lcd-wiz-btn:disabled {
+  opacity: 0.4;
 }
 
 /* Physical Keypad Interactive Hotspots Overlaid on Real Qin Photo */
