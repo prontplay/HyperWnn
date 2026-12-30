@@ -823,7 +823,7 @@
         { title: "日本語ユーザー辞書", sum: "単語の登録・編集・削除（オフライン保存）", act: "info:オフラインで端末内に保存されます" },
         { type: "cat", title: "詳細・その他" },
         { title: "詳細設定", sum: "入力・配列・外観・辞書・高度な設定（5カテゴリ）", act: "sub:detail" },
-        { title: "HyperWnnについて", sum: "バージョン 1.0.0-beta.6・オープンソースライセンス", act: "info:HyperWnn v1.0.0-beta.6 / Apache 2.0 / Mozc BSD-3-Clause / IPAdic / ICOT 準拠" }
+        { title: "HyperWnnについて", sum: "バージョン 1.0.0-beta.7・オープンソースライセンス", act: "info:HyperWnn v1.0.0-beta.7 / Apache 2.0 / Mozc BSD-3-Clause / IPAdic / ICOT 準拠" }
       ];
     }
     if (state.settingsSub === "detail") {
