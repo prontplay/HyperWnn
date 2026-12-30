@@ -174,6 +174,34 @@ public class CustomHardKeyAndDefaultsTest {
 	}
 
 	@Test
+	public void testBackLongPressDisabledSendsDelImmediatelyWithoutLongPressBack() {
+		final RecordingCallback cb = new RecordingCallback();
+		final CustomHardKeyHook hook = new CustomHardKeyHook(cb);
+		hook.updateConfig(true, false, true, true, true, true, true, true, 500);
+		assertFalse(hook.isBackLongBackEnabled());
+
+		// Short press BACK with long-press disabled -> immediate DEL on down, no timer scheduled
+		assertTrue(hook.onKeyDown(KeyEvent.KEYCODE_BACK, null, true));
+		assertNull(cb.scheduledRunnable);
+		assertEquals(1, cb.events.size());
+		assertEquals("VIRTUAL:" + KeyEvent.KEYCODE_DEL, cb.events.get(0));
+
+		// Releasing BACK must not double-fire DEL or dispatch normal BACK
+		assertTrue(hook.onKeyUp(KeyEvent.KEYCODE_BACK, null, true));
+		assertEquals(1, cb.events.size());
+
+		// Auto-repeat while holding BACK repeats DEL and never fires ORIG_BACK_LONG
+		cb.events.clear();
+		assertTrue(hook.onKeyDown(KeyEvent.KEYCODE_BACK, null, true, 0));
+		assertTrue(hook.onKeyDown(KeyEvent.KEYCODE_BACK, null, true, 1));
+		assertTrue(hook.onKeyUp(KeyEvent.KEYCODE_BACK, null, true));
+		assertFalse(cb.events.contains("ORIG_BACK_LONG"));
+		assertEquals(2, cb.events.size());
+		assertEquals("VIRTUAL:" + KeyEvent.KEYCODE_DEL, cb.events.get(0));
+		assertEquals("VIRTUAL:" + KeyEvent.KEYCODE_DEL, cb.events.get(1));
+	}
+
+	@Test
 	public void testMenuShortModeAndLongModeMenuDefault() {
 		final RecordingCallback cb = new RecordingCallback();
 		final CustomHardKeyHook hook = new CustomHardKeyHook(cb);
@@ -373,8 +401,9 @@ public class CustomHardKeyAndDefaultsTest {
 		assertEquals("1000", prefs.getString("autoforward_toggle_12key_timeout_portrait", ""));
 		assertEquals("1000", prefs.getString("autoforward_toggle_12key_timeout_landscape", ""));
 
-		// Verify custom hard-key defaults (all 7 ON, 500ms)
+		// Verify custom hard-key defaults (all 8 ON, 500ms)
 		assertTrue(prefs.getBoolean(CustomHardKeyHook.PREF_BACK_SHORT_DEL, false));
+		assertTrue(prefs.getBoolean(CustomHardKeyHook.PREF_BACK_LONG_BACK, false));
 		assertTrue(prefs.getBoolean(CustomHardKeyHook.PREF_MENU_SHORT_MODE, false));
 		assertTrue(prefs.getBoolean(CustomHardKeyHook.PREF_MENU_LONG_MODE_MENU, false));
 		assertTrue(prefs.getBoolean(CustomHardKeyHook.PREF_ZERO_LONG_SPACE, false));
@@ -406,15 +435,17 @@ public class CustomHardKeyAndDefaultsTest {
 		assertTrue(prefs.getBoolean(DefaultPreferencesInitializer.KEY_DEFAULTS_INITIALIZED_V4, false));
 		assertTrue(prefs.getBoolean(DefaultPreferencesInitializer.KEY_DEFAULTS_INITIALIZED_V5, false));
 		assertTrue(prefs.getBoolean(DefaultPreferencesInitializer.KEY_DEFAULTS_INITIALIZED_V6, false));
+		assertTrue(prefs.getBoolean(DefaultPreferencesInitializer.KEY_DEFAULTS_INITIALIZED_V7, false));
 
-		// Verify exact total key count after removing fullscreen: 229 - 1 = 228
-		assertEquals(228, prefs.getAll().size());
+		// Verify exact total key count after adding PREF_BACK_LONG_BACK & V7 flag: 228 + 2 = 230
+		assertEquals(230, prefs.getAll().size());
 
 		// Simulate user changing values and running initializer again: must NOT overwrite
 		prefs.edit()
 				.putBoolean("autoforward_toggle_12key", false)
 				.putString("autoforward_toggle_12key_timeout", "500")
 				.putString("soft_nico_candidate_lines", "2")
+				.putBoolean(CustomHardKeyHook.PREF_BACK_LONG_BACK, false)
 				.putBoolean(CustomHardKeyHook.PREF_MENU_LONG_MODE_MENU, false)
 				.putBoolean(CustomHardKeyHook.PREF_CALL_SHORT_REVERSE, false)
 				.putBoolean(CustomHardKeyHook.PREF_CALL_LONG_SHIFT, false)
@@ -427,12 +458,43 @@ public class CustomHardKeyAndDefaultsTest {
 		assertFalse(prefs.getBoolean("autoforward_toggle_12key", true));
 		assertEquals("500", prefs.getString("autoforward_toggle_12key_timeout", ""));
 		assertEquals("2", prefs.getString("soft_nico_candidate_lines", ""));
+		assertFalse(prefs.getBoolean(CustomHardKeyHook.PREF_BACK_LONG_BACK, true));
 		assertFalse(prefs.getBoolean(CustomHardKeyHook.PREF_MENU_LONG_MODE_MENU, true));
 		assertFalse(prefs.getBoolean(CustomHardKeyHook.PREF_CALL_SHORT_REVERSE, true));
 		assertFalse(prefs.getBoolean(CustomHardKeyHook.PREF_CALL_LONG_SHIFT, true));
 		assertFalse(prefs.getBoolean(CustomHardKeyHook.PREF_CALL_LONG_SHIFT_LATCH, true));
 		assertEquals(300, prefs.getInt(CustomHardKeyHook.PREF_LONGPRESS_TIMEOUT, -1));
 		assertEquals(ThemeHelper.MODE_DARK, prefs.getString(ThemeHelper.PREF_THEME_MODE, ""));
+	}
+
+	@Test
+	public void testV7MigrationSetsBackLongBackWithoutOverwritingUserChoice() {
+		final InMemorySharedPreferences prefs = new InMemorySharedPreferences();
+		prefs.edit()
+				.putBoolean(DefaultPreferencesInitializer.KEY_DEFAULTS_INITIALIZED, true)
+				.putBoolean(DefaultPreferencesInitializer.KEY_DEFAULTS_INITIALIZED_V2, true)
+				.putBoolean(DefaultPreferencesInitializer.KEY_DEFAULTS_INITIALIZED_V3, true)
+				.putBoolean(DefaultPreferencesInitializer.KEY_DEFAULTS_INITIALIZED_V4, true)
+				.putBoolean(DefaultPreferencesInitializer.KEY_DEFAULTS_INITIALIZED_V5, true)
+				.putBoolean(DefaultPreferencesInitializer.KEY_DEFAULTS_INITIALIZED_V6, true)
+				.commit();
+		assertFalse(DefaultPreferencesInitializer.ensureDefaultsInitialized(prefs));
+		assertTrue(prefs.getBoolean(CustomHardKeyHook.PREF_BACK_LONG_BACK, false));
+		assertTrue(prefs.getBoolean(DefaultPreferencesInitializer.KEY_DEFAULTS_INITIALIZED_V7, false));
+
+		final InMemorySharedPreferences existingFalse = new InMemorySharedPreferences();
+		existingFalse.edit()
+				.putBoolean(DefaultPreferencesInitializer.KEY_DEFAULTS_INITIALIZED, true)
+				.putBoolean(DefaultPreferencesInitializer.KEY_DEFAULTS_INITIALIZED_V2, true)
+				.putBoolean(DefaultPreferencesInitializer.KEY_DEFAULTS_INITIALIZED_V3, true)
+				.putBoolean(DefaultPreferencesInitializer.KEY_DEFAULTS_INITIALIZED_V4, true)
+				.putBoolean(DefaultPreferencesInitializer.KEY_DEFAULTS_INITIALIZED_V5, true)
+				.putBoolean(DefaultPreferencesInitializer.KEY_DEFAULTS_INITIALIZED_V6, true)
+				.putBoolean(CustomHardKeyHook.PREF_BACK_LONG_BACK, false)
+				.commit();
+		assertFalse(DefaultPreferencesInitializer.ensureDefaultsInitialized(existingFalse));
+		assertFalse(existingFalse.getBoolean(CustomHardKeyHook.PREF_BACK_LONG_BACK, true));
+		assertTrue(existingFalse.getBoolean(DefaultPreferencesInitializer.KEY_DEFAULTS_INITIALIZED_V7, false));
 	}
 
 	@Test

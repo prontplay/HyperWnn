@@ -22,7 +22,7 @@ import android.view.KeyEvent;
  * State machine for custom physical hard-key hooks while the IME input view is shown.
  *
  * Supported mappings:
- * - KEYCODE_BACK short press -> KEYCODE_DEL (long press -> normal KEYCODE_BACK)
+ * - KEYCODE_BACK short press -> KEYCODE_DEL (optional long press -> normal KEYCODE_BACK)
  * - KEYCODE_MENU short press -> cycle input mode (hiragana / alphabet / number)
  * - KEYCODE_MENU long press -> show input mode popup menu (same as long-pressing あA1)
  * - KEYCODE_0 long press -> KEYCODE_SPACE
@@ -31,6 +31,7 @@ import android.view.KeyEvent;
  */
 public class CustomHardKeyHook {
 	public static final String PREF_BACK_SHORT_DEL = "custom_hardkey_back_short_del";
+	public static final String PREF_BACK_LONG_BACK = "custom_hardkey_back_long_back";
 	public static final String PREF_MENU_SHORT_MODE = "custom_hardkey_menu_short_mode";
 	public static final String PREF_MENU_LONG_MODE_MENU = "custom_hardkey_menu_long_mode_menu";
 	public static final String PREF_ZERO_LONG_SPACE = "custom_hardkey_zero_long_space";
@@ -59,6 +60,7 @@ public class CustomHardKeyHook {
 	private final Callback mCallback;
 
 	private boolean mBackShortDelEnabled = true;
+	private boolean mBackLongBackEnabled = true;
 	private boolean mMenuShortModeEnabled = true;
 	private boolean mMenuLongModeMenuEnabled = true;
 	private boolean mZeroLongSpaceEnabled = true;
@@ -127,6 +129,7 @@ public class CustomHardKeyHook {
 			final int longPressTimeoutMs) {
 		updateConfig(
 				backShortDel,
+				true,
 				menuShortMode,
 				menuLongModeMenu,
 				zeroLongSpace,
@@ -145,7 +148,30 @@ public class CustomHardKeyHook {
 			final boolean callLongShift,
 			final boolean callLongShiftLatch,
 			final int longPressTimeoutMs) {
+		updateConfig(
+				backShortDel,
+				true,
+				menuShortMode,
+				menuLongModeMenu,
+				zeroLongSpace,
+				callShortReverse,
+				callLongShift,
+				callLongShiftLatch,
+				longPressTimeoutMs);
+	}
+
+	public void updateConfig(
+			final boolean backShortDel,
+			final boolean backLongBack,
+			final boolean menuShortMode,
+			final boolean menuLongModeMenu,
+			final boolean zeroLongSpace,
+			final boolean callShortReverse,
+			final boolean callLongShift,
+			final boolean callLongShiftLatch,
+			final int longPressTimeoutMs) {
 		mBackShortDelEnabled = backShortDel;
+		mBackLongBackEnabled = backLongBack;
 		mMenuShortModeEnabled = menuShortMode;
 		mMenuLongModeMenuEnabled = menuLongModeMenu;
 		mZeroLongSpaceEnabled = zeroLongSpace;
@@ -156,6 +182,10 @@ public class CustomHardKeyHook {
 		if (!mCallLongShiftEnabled || !mCallLongShiftLatchEnabled) {
 			clearLatchedShift();
 		}
+	}
+
+	public boolean isBackLongBackEnabled() {
+		return mBackLongBackEnabled;
 	}
 
 	public int getLongPressTimeoutMs() {
@@ -183,6 +213,11 @@ public class CustomHardKeyHook {
 	 * @return {@code true} if the event was consumed by this hook.
 	 */
 	public boolean onKeyDown(final int keyCode, final KeyEvent event, final boolean isInputViewShown) {
+		final int repeatCount = (event != null) ? event.getRepeatCount() : 0;
+		return onKeyDown(keyCode, event, isInputViewShown, repeatCount);
+	}
+
+	boolean onKeyDown(final int keyCode, final KeyEvent event, final boolean isInputViewShown, final int repeatCount) {
 		if (!isInputViewShown) {
 			reset();
 			return false;
@@ -200,7 +235,6 @@ public class CustomHardKeyHook {
 		// - pressing ENTER / DPAD_CENTER / MENU releases latched Shift before normal handling
 		if (mShiftLatchedByCall) {
 			if (keyCode == KeyEvent.KEYCODE_CALL) {
-				final int repeatCount = (event != null) ? event.getRepeatCount() : 0;
 				if (repeatCount == 0) {
 					mShiftLatchedByCall = false;
 					mActiveKeyCode = keyCode;
@@ -229,10 +263,27 @@ public class CustomHardKeyHook {
 			return false;
 		}
 
-		final int repeatCount = (event != null) ? event.getRepeatCount() : 0;
 		if (repeatCount > 0) {
+			// When BACK long-press normal Back is disabled, holding BACK repeats DEL.
+			if (keyCode == KeyEvent.KEYCODE_BACK && mActiveKeyCode == keyCode
+					&& mBackShortDelEnabled && !mBackLongBackEnabled) {
+				mCallback.onSendVirtualKey(KeyEvent.KEYCODE_DEL);
+				return true;
+			}
 			// Consume auto-repeat for currently tracked hooked key.
 			return (mActiveKeyCode == keyCode);
+		}
+
+		// If BACK is configured for short-press DEL ONLY (long-press normal Back disabled),
+		// trigger DEL immediately on key down with zero latency.
+		if (keyCode == KeyEvent.KEYCODE_BACK && mBackShortDelEnabled && !mBackLongBackEnabled) {
+			cancelTimerOnly();
+			mActiveKeyCode = keyCode;
+			mActiveDownEvent = event;
+			mLongPressFired = false;
+			mShortPressFlushed = true;
+			mCallback.onSendVirtualKey(KeyEvent.KEYCODE_DEL);
+			return true;
 		}
 
 		// If CALL is configured for short-press reverse toggle ONLY (no long-press Shift),
@@ -378,7 +429,7 @@ public class CustomHardKeyHook {
 				}
 				break;
 			case KeyEvent.KEYCODE_BACK:
-				if (mBackShortDelEnabled) {
+				if (mBackShortDelEnabled && mBackLongBackEnabled) {
 					mCallback.onDispatchOriginalBackLongPress(downEvent);
 				}
 				break;

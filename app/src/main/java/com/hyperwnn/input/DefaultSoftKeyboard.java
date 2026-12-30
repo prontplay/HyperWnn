@@ -797,6 +797,7 @@ public class DefaultSoftKeyboard implements InputViewManager, KeyboardView.OnKey
 						initX = 0; initY = 0;
 						break;
 				}
+				dlg.setActivePosition(initX, initY);
 				dlg.setSelectedPosition(initX, initY);
 				dlg.setOnMyPopupInputListener(mMyPopupInputListener);
 				dlg.setLongClickEnable(false);

@@ -192,6 +192,12 @@ public class SettingsRedesignTest {
 		assertTrue("Must contain unified_english_predict", seenKeys.contains("unified_english_predict"));
 		assertTrue("Must contain open_app_permissions", seenKeys.contains("open_app_permissions"));
 		assertTrue("Must contain cutpasteaction_byime", seenKeys.contains("cutpasteaction_byime"));
+		assertTrue("Must contain custom_hardkey_back_long_back", seenKeys.contains("custom_hardkey_back_long_back"));
+		assertTrue("Must contain pref_cat_hk_back", seenKeys.contains("pref_cat_hk_back"));
+		assertTrue("Must contain pref_cat_hk_menu", seenKeys.contains("pref_cat_hk_menu"));
+		assertTrue("Must contain pref_cat_hk_call", seenKeys.contains("pref_cat_hk_call"));
+		assertTrue("Must contain pref_cat_hk_zero", seenKeys.contains("pref_cat_hk_zero"));
+		assertTrue("Must contain pref_cat_hk_common", seenKeys.contains("pref_cat_hk_common"));
 		assertFalse("Duplicate raw key kana12_space_zen must not appear in XML", seenKeys.contains("kana12_space_zen"));
 		assertFalse("Duplicate raw key qwerty_space_zen must not appear in XML", seenKeys.contains("qwerty_space_zen"));
 		assertFalse("Duplicate raw key english_predict_12key must not appear in XML", seenKeys.contains("english_predict_12key"));
@@ -205,6 +211,13 @@ public class SettingsRedesignTest {
 		assertFalse("User-facing [@!?]キー must be replaced with ユーザー記号", jaStrings.contains("[@!?]キー"));
 		assertFalse("Retired fullscreen string must be removed", jaStrings.contains("preference_hyperwnn_fullscreen"));
 		assertFalse("Retired key_userkeysound string must be removed", jaStrings.contains("preference_key_userkeysound_title"));
+
+		// Verify updated D-pad hint text in candidates.xml
+		final String candidatesXml = new String(
+				Files.readAllBytes(resolveResFile("layout/candidates.xml").toPath()),
+				StandardCharsets.UTF_8);
+		assertTrue("candidates.xml must use [十字キー]選択", candidatesXml.contains("[十字キー]選択"));
+		assertFalse("candidates.xml must not use old [十字]選択", candidatesXml.contains("[十字]選択"));
 	}
 
 	private void inspectXml(

@@ -963,14 +963,16 @@
 
 	<!-- Custom hard-key assignments -->
 	<string name="preference_custom_hardkey_category">Custom hard-key assignments</string>
-	<string name="preference_custom_hardkey_back_short_del_title">[Back] Short press -> Clear / Delete</string>
-	<string name="preference_custom_hardkey_back_short_del_summary">Delete character on short press of [Back] (long press for normal Back)</string>
-	<string name="preference_custom_hardkey_menu_short_mode_title">[Menu] Short press -> Cycle input mode</string>
-	<string name="preference_custom_hardkey_menu_short_mode_summary">Cycle Hiragana / Alphabet / Number on short press of [Menu]</string>
-	<string name="preference_custom_hardkey_menu_long_shift_title">[Menu] Long press -> Shift</string>
-	<string name="preference_custom_hardkey_menu_long_shift_summary">Send Left Shift when holding the [Menu] physical key</string>
-	<string name="preference_custom_hardkey_zero_long_space_title">[0] Long press -> Space / Convert</string>
-	<string name="preference_custom_hardkey_zero_long_space_summary">Send Space / Convert when holding the [0] physical key</string>
+	<string name="preference_custom_hardkey_back_short_del_title">Short press: Clear / Delete (Del)</string>
+	<string name="preference_custom_hardkey_back_short_del_summary">Delete one character on short press while the keyboard is shown</string>
+	<string name="preference_custom_hardkey_back_long_back_title">Long press: Normal Back</string>
+	<string name="preference_custom_hardkey_back_long_back_summary">Perform normal Back on long press (when OFF, holding repeats Delete)</string>
+	<string name="preference_custom_hardkey_menu_short_mode_title">Short press: Switch input mode</string>
+	<string name="preference_custom_hardkey_menu_short_mode_summary">Cycle Hiragana / Alphabet / Number on short press</string>
+	<string name="preference_custom_hardkey_menu_long_shift_title">Long press: Shift</string>
+	<string name="preference_custom_hardkey_menu_long_shift_summary">Send Left Shift when holding the key</string>
+	<string name="preference_custom_hardkey_zero_long_space_title">Long press: Space / Convert</string>
+	<string name="preference_custom_hardkey_zero_long_space_summary">Send Space / Convert when holding the key</string>
 	<string name="preference_custom_hardkey_longpress_timeout_title">Long-press threshold (ms)</string>
 	<string name="preference_custom_hardkey_longpress_timeout_summary">Current: %1$dms (150-1000ms)</string>
 
@@ -1037,14 +1039,15 @@
 	<string name="pref_group_advanced_diagnostics_summary">External key sounds, Mushroom, fullscreen mode, keycode test</string>
 
 	<!-- Additional custom hardkey mappings -->
-	<string name="preference_custom_hardkey_menu_long_mode_menu_title">[Menu] Long press -&gt; Input mode menu</string>
-	<string name="preference_custom_hardkey_menu_long_mode_menu_summary">Show the quick input mode menu (same as long-pressing あA1) when holding the [Menu] physical key</string>
-	<string name="preference_custom_hardkey_call_short_reverse_title">[Call] Short press -&gt; Reverse toggle</string>
-	<string name="preference_custom_hardkey_call_short_reverse_summary">Reverse-cycle toggle characters (e.g. か-&gt;こ-&gt;け) when tapping the physical [Call] key</string>
-	<string name="preference_custom_hardkey_call_long_shift_title">[Call] Long press -&gt; Shift</string>
-	<string name="preference_custom_hardkey_call_long_shift_summary">Send Left Shift when holding the [Call] physical key</string>
-	<string name="preference_custom_hardkey_call_long_shift_latch_title">Shift long-press lock</string>
-	<string name="preference_custom_hardkey_call_long_shift_latch_summary">Keep Shift latched after releasing a solo [Call] long press (turn off for hold-only Shift)</string>
+	<string name="preference_custom_hardkey_menu_long_mode_menu_title">Long press: Input mode quick menu</string>
+	<string name="preference_custom_hardkey_menu_long_mode_menu_summary">Show the quick input mode menu (same as long-pressing あA1) on long press</string>
+	<string name="preference_custom_hardkey_call_short_reverse_title">Short press: Reverse toggle</string>
+	<string name="preference_custom_hardkey_call_short_reverse_summary">Reverse-cycle toggle characters (e.g. か-&gt;こ-&gt;け) on short press</string>
+	<string name="preference_custom_hardkey_call_long_shift_title">Long press: Shift key</string>
+	<string name="preference_custom_hardkey_call_long_shift_summary">Act as Left Shift on long press (combine with D-pad to select text)</string>
+	<string name="preference_custom_hardkey_call_long_shift_latch_title">Long-press latch: Lock Shift when released alone</string>
+	<string name="preference_custom_hardkey_call_long_shift_latch_summary">Keep Shift latched after releasing a solo long press (press Call again to release)</string>
+	<string name="preference_about_version_format">Version %1$s</string>
 	<string name="preference_setup_wizard_title">Setup Wizard</string>
 	<string name="preference_setup_wizard_summary">Re-run step-by-step setup for enabling, selecting, and configuring keyboards</string>
 
@@ -1059,6 +1062,11 @@
     <string name="pref_section_more">More</string>
     <string name="pref_section_custom_hooks">Custom Key Assignments</string>
     <string name="pref_section_cursor">Cursor Control</string>
+    <string name="pref_section_hk_back">Back key</string>
+    <string name="pref_section_hk_menu">Menu key</string>
+    <string name="pref_section_hk_call">Call key</string>
+    <string name="pref_section_hk_zero">0 key</string>
+    <string name="pref_section_hk_common">Long-press &amp; Cursor</string>
     <string name="pref_section_dict_symbol">Dictionary &amp; Symbols</string>
     <string name="pref_section_backup_perm">Backup &amp; Permissions</string>
     <string name="pref_cat_detail_title">Detailed settings</string>

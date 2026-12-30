@@ -91,7 +91,9 @@ public class ConfigBackup {
 		copyElementBoolean("change_onhardkey", false, false);
 		copyElementString ("convert_keymap_type", "0", true);
 		copyElementBoolean(CustomHardKeyHook.PREF_BACK_SHORT_DEL, true, false);
+		copyElementBoolean(CustomHardKeyHook.PREF_BACK_LONG_BACK, true, false);
 		copyElementBoolean(CustomHardKeyHook.PREF_CALL_LONG_SHIFT, true, false);
+		copyElementBoolean(CustomHardKeyHook.PREF_CALL_LONG_SHIFT_LATCH, true, false);
 		copyElementBoolean(CustomHardKeyHook.PREF_CALL_SHORT_REVERSE, true, false);
 		copyElementInt    (CustomHardKeyHook.PREF_LONGPRESS_TIMEOUT, CustomHardKeyHook.DEFAULT_LONGPRESS_TIMEOUT_MS, false);
 		copyElementBoolean(CustomHardKeyHook.PREF_MENU_LONG_MODE_MENU, true, false);

@@ -53,6 +53,7 @@ public final class SetupWizardConfig {
 
 	// Step 6 individual custom hard-key settings (all ON by default, 500ms threshold)
 	public boolean backShortDel = true;
+	public boolean backLongBack = true;
 	public boolean menuShortMode = true;
 	public boolean menuLongModeMenu = true;
 	public boolean zeroLongSpace = true;
@@ -213,6 +214,7 @@ public final class SetupWizardConfig {
 		}
 
 		cfg.backShortDel = pref.getBoolean(CustomHardKeyHook.PREF_BACK_SHORT_DEL, true);
+		cfg.backLongBack = pref.getBoolean(CustomHardKeyHook.PREF_BACK_LONG_BACK, true);
 		cfg.menuShortMode = pref.getBoolean(CustomHardKeyHook.PREF_MENU_SHORT_MODE, true);
 		cfg.menuLongModeMenu = pref.getBoolean(CustomHardKeyHook.PREF_MENU_LONG_MODE_MENU, true);
 		cfg.zeroLongSpace = pref.getBoolean(CustomHardKeyHook.PREF_ZERO_LONG_SPACE, true);
@@ -337,6 +339,7 @@ public final class SetupWizardConfig {
 		// 4. Custom hard-key assignments
 		if (shouldShowCustomHardKeyStep()) {
 			editor.putBoolean(CustomHardKeyHook.PREF_BACK_SHORT_DEL, backShortDel);
+			editor.putBoolean(CustomHardKeyHook.PREF_BACK_LONG_BACK, backShortDel && backLongBack);
 			editor.putBoolean(CustomHardKeyHook.PREF_MENU_SHORT_MODE, menuShortMode);
 			editor.putBoolean(CustomHardKeyHook.PREF_MENU_LONG_MODE_MENU, menuLongModeMenu);
 			editor.putBoolean(CustomHardKeyHook.PREF_ZERO_LONG_SPACE, zeroLongSpace);
@@ -346,6 +349,7 @@ public final class SetupWizardConfig {
 			editor.putInt(CustomHardKeyHook.PREF_LONGPRESS_TIMEOUT, CustomHardKeyHook.clampTimeout(longPressTimeoutMs));
 		} else {
 			editor.putBoolean(CustomHardKeyHook.PREF_BACK_SHORT_DEL, false);
+			editor.putBoolean(CustomHardKeyHook.PREF_BACK_LONG_BACK, false);
 			editor.putBoolean(CustomHardKeyHook.PREF_MENU_SHORT_MODE, false);
 			editor.putBoolean(CustomHardKeyHook.PREF_MENU_LONG_MODE_MENU, false);
 			editor.putBoolean(CustomHardKeyHook.PREF_ZERO_LONG_SPACE, false);

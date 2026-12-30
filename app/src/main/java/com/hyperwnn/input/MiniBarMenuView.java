@@ -999,7 +999,7 @@ public class MiniBarMenuView extends LinearLayout {
 
 	private void populateMainPage() {
 		mHeaderTitle.setText("メニュー");
-		mHeaderHint.setText("[決定]実行　[戻る]閉じる");
+		mHeaderHint.setText("[十字キー]選択　[戻る]閉じる");
 
 		final List<String> clips = ClipboardHistoryStore.loadHistory(mPref);
 		final String clipSub = clips.isEmpty()

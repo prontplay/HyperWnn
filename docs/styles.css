@@ -1580,12 +1580,39 @@ code {
   background: var(--lcd-popup-bg);
   border: 1px solid var(--lcd-popup-stroke);
   border-radius: 10px;
-  padding: 5px;
+  padding: 6px;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 26px;
-  gap: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+}
+
+.lcd-popup-head {
+  display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--lcd-key-stroke);
+  background: var(--lcd-bar-bg, var(--lcd-popup-bg));
+}
+
+.lcd-popup-title {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--lcd-key-text);
+  white-space: nowrap;
+}
+
+.lcd-popup-hint {
+  font-size: 8.5px;
+  color: var(--lcd-muted, var(--lcd-key-text));
+  opacity: 0.78;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .lcd-popup-grid {

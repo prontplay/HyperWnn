@@ -14,8 +14,8 @@ import android.graphics.drawable.Drawable;
 import android.util.DisplayMetrics;
 
 /**
- * Resolution-independent vector drawable for the symbol / mushroom key (記号🍄).
- * Renders crisp native-DPI text alongside a geometric vector mushroom icon so the button
+ * Resolution-independent vector drawable for the symbol key (記号・☺).
+ * Renders crisp native-DPI text alongside a geometric vector smiley icon so the button
  * stays razor-sharp at every screen density (including hdpi/tvdpi compact keypad devices).
  */
 public class SymbolMushroomKeyDrawable extends Drawable {
@@ -53,7 +53,7 @@ public class SymbolMushroomKeyDrawable extends Drawable {
 		final int defaultW;
 		final int defaultH;
 		if (style == STYLE_HORIZONTAL_SYM_MUSHROOM) {
-			defaultW = Math.round(54f * mDensity);
+			defaultW = Math.round(62f * mDensity);
 			defaultH = Math.round(28f * mDensity);
 		} else if (style == STYLE_SYMBOL_ONLY || style == STYLE_MUSHROOM_ONLY) {
 			defaultW = Math.round(34f * mDensity);
@@ -128,37 +128,38 @@ public class SymbolMushroomKeyDrawable extends Drawable {
 		}
 
 		if (mStyle == STYLE_HORIZONTAL_SYM_MUSHROOM) {
-			float textSize = Math.min(h * 0.60f, w * 0.30f);
+			final String label = "記号・";
+			float textSize = Math.min(h * 0.60f, w * 0.28f);
 			mTextPaint.setTextSize(textSize);
-			float textW = mTextPaint.measureText("記号");
-			float mushR = Math.min(h * 0.34f, textSize * 0.50f);
-			float gap = Math.max(1.5f * mDensity, mushR * 0.32f);
-			float totalW = textW + gap + mushR * 2.0f;
+			float textW = mTextPaint.measureText(label);
+			float smileR = Math.min(h * 0.31f, textSize * 0.46f);
+			float gap = Math.max(1.0f * mDensity, smileR * 0.18f);
+			float totalW = textW + gap + smileR * 2.0f;
 			final float maxTotalW = w * 0.94f;
 			if (totalW > maxTotalW && totalW > 0f) {
 				final float scale = maxTotalW / totalW;
 				textSize *= scale;
-				mushR *= scale;
+				smileR *= scale;
 				gap *= scale;
 				mTextPaint.setTextSize(textSize);
-				textW = mTextPaint.measureText("記号");
-				totalW = textW + gap + mushR * 2.0f;
+				textW = mTextPaint.measureText(label);
+				totalW = textW + gap + smileR * 2.0f;
 			}
 			final float startX = bounds.centerX() - totalW * 0.5f;
 
 			final Paint.FontMetrics fm = mTextPaint.getFontMetrics();
 			final float baseline = bounds.centerY() - (fm.ascent + fm.descent) * 0.5f;
-			canvas.drawText("記号", startX + textW * 0.5f, baseline, mTextPaint);
+			canvas.drawText(label, startX + textW * 0.5f, baseline, mTextPaint);
 
-			final float mushCx = startX + textW + gap + mushR;
-			final float mushCy = bounds.centerY();
-			drawMushroom(canvas, mushCx, mushCy, mushR);
+			final float smileCx = startX + textW + gap + smileR;
+			final float smileCy = bounds.centerY();
+			drawSmiley(canvas, smileCx, smileCy, smileR);
 			return;
 		}
 
-		// Stacked (narrow QWERTY or 12-key): mushroom above "記号"
-		final float mushR = Math.min(h * 0.21f, w * 0.24f);
-		drawMushroom(canvas, bounds.centerX(), bounds.top + h * 0.28f, mushR);
+		// Stacked (narrow QWERTY or 12-key): smiley above "記号"
+		final float smileR = Math.min(h * 0.20f, w * 0.22f);
+		drawSmiley(canvas, bounds.centerX(), bounds.top + h * 0.28f, smileR);
 
 		float textSize = Math.min(h * 0.38f, w * 0.44f);
 		mTextPaint.setTextSize(textSize);
@@ -171,6 +172,22 @@ public class SymbolMushroomKeyDrawable extends Drawable {
 		final float textCy = bounds.top + h * 0.74f;
 		final float baseline = textCy - (fm.ascent + fm.descent) * 0.5f;
 		canvas.drawText("記号", bounds.centerX(), baseline, mTextPaint);
+	}
+
+	private void drawSmiley(final Canvas canvas, final float cx, final float cy, final float r) {
+		if (r <= 1f) {
+			return;
+		}
+		final float sw = Math.max(1.25f * mDensity, r * 0.16f);
+		mStrokePaint.setStrokeWidth(sw);
+		canvas.drawCircle(cx, cy, r, mStrokePaint);
+
+		final float eyeR = Math.max(1.0f * mDensity, r * 0.13f);
+		canvas.drawCircle(cx - r * 0.34f, cy - r * 0.22f, eyeR, mFillPaint);
+		canvas.drawCircle(cx + r * 0.34f, cy - r * 0.22f, eyeR, mFillPaint);
+
+		mRect.set(cx - r * 0.50f, cy - r * 0.42f, cx + r * 0.50f, cy + r * 0.52f);
+		canvas.drawArc(mRect, 20f, 140f, false, mStrokePaint);
 	}
 
 	private void drawMushroom(final Canvas canvas, final float cx, final float cy, final float r) {

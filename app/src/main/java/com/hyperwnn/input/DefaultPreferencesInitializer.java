@@ -34,6 +34,7 @@ public final class DefaultPreferencesInitializer {
 	public static final String KEY_DEFAULTS_INITIALIZED_V4 = "custom_defaults_initialized_v4";
 	public static final String KEY_DEFAULTS_INITIALIZED_V5 = "custom_defaults_initialized_v5";
 	public static final String KEY_DEFAULTS_INITIALIZED_V6 = "custom_defaults_initialized_v6";
+	public static final String KEY_DEFAULTS_INITIALIZED_V7 = "custom_defaults_initialized_v7";
 	public static final String KEY_AUTOFORWARD_TIMEOUT = "autoforward_toggle_12key_timeout";
 	public static final String DEFAULT_AUTOFORWARD_TIMEOUT_MS = "1000";
 	public static final String DEFAULT_EMOJI_TYPE_UNICODE = "4";
@@ -134,6 +135,14 @@ public final class DefaultPreferencesInitializer {
 				}
 				mig6.putBoolean(KEY_DEFAULTS_INITIALIZED_V6, true);
 				mig6.commit();
+			}
+			if (!pref.getBoolean(KEY_DEFAULTS_INITIALIZED_V7, false)) {
+				final SharedPreferences.Editor mig7 = pref.edit();
+				if (!pref.contains(CustomHardKeyHook.PREF_BACK_LONG_BACK)) {
+					mig7.putBoolean(CustomHardKeyHook.PREF_BACK_LONG_BACK, true);
+				}
+				mig7.putBoolean(KEY_DEFAULTS_INITIALIZED_V7, true);
+				mig7.commit();
 			}
 			return false;
 		}
@@ -338,8 +347,9 @@ public final class DefaultPreferencesInitializer {
 		editor.putString(KEY_AUTOFORWARD_TIMEOUT + "_landscape", DEFAULT_AUTOFORWARD_TIMEOUT_MS);
 		editor.putString(KEY_AUTOFORWARD_TIMEOUT + "_portrait", DEFAULT_AUTOFORWARD_TIMEOUT_MS);
 
-		// --- New custom hard-key hook defaults (all 6 ON, 500ms long press) ---
+		// --- New custom hard-key hook defaults (all ON, 500ms long press) ---
 		editor.putBoolean(CustomHardKeyHook.PREF_BACK_SHORT_DEL, true);
+		editor.putBoolean(CustomHardKeyHook.PREF_BACK_LONG_BACK, true);
 		editor.putBoolean(CustomHardKeyHook.PREF_MENU_SHORT_MODE, true);
 		editor.putBoolean(CustomHardKeyHook.PREF_MENU_LONG_MODE_MENU, true);
 		editor.putBoolean(CustomHardKeyHook.PREF_ZERO_LONG_SPACE, true);
@@ -364,6 +374,7 @@ public final class DefaultPreferencesInitializer {
 		editor.putBoolean(KEY_DEFAULTS_INITIALIZED_V4, true);
 		editor.putBoolean(KEY_DEFAULTS_INITIALIZED_V5, true);
 		editor.putBoolean(KEY_DEFAULTS_INITIALIZED_V6, true);
+		editor.putBoolean(KEY_DEFAULTS_INITIALIZED_V7, true);
 		editor.commit();
 		return true;
 	}

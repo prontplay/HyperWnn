@@ -14,13 +14,16 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.PorterDuff;
+import android.graphics.Typeface;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.provider.Settings;
 import android.text.SpannableString;
 import android.text.Spanned;
+import android.text.TextUtils;
 import android.text.style.DynamicDrawableSpan;
 import android.text.style.ImageSpan;
 import android.util.Log;
@@ -36,10 +39,9 @@ import android.view.WindowManager.LayoutParams;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputConnection;
 import android.widget.Button;
-import android.widget.ImageButton;
-import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupWindow;
+import android.widget.TextView;
 
 import androidx.appcompat.widget.AppCompatButton;
 
@@ -57,6 +59,7 @@ public class MyPopupInputImeMode {
 	private static final boolean I = false;
 
 	private static final int WC = ViewGroup.LayoutParams.WRAP_CONTENT;
+	private static final int MP = ViewGroup.LayoutParams.MATCH_PARENT;
 	@SuppressWarnings("unused")
 	private static final int FP = ViewGroup.LayoutParams.FILL_PARENT;
 
@@ -72,19 +75,49 @@ public class MyPopupInputImeMode {
 	private int mButtonNumY;
 	private Button[] mButton = null;
 	private Drawable[] mButtonIcon = null;
-	private ImageButton mCloseButton = null;
 	private int mClickResult = -1;
 	private boolean mEnableLongClick = true;
 	private boolean mOutsideTouchable = false;
 	private OnMyPopupInputListener mOnMyPopupInputListener = null;
 	private int mSelectedX = 0;
 	private int mSelectedY = 0;
+	private int mActiveX = -1;
+	private int mActiveY = -1;
+
+	private int mSurfaceBgColor;
+	private int mHeaderBgColor;
+	private int mKeyBgColor;
+	private int mKeyBgCheckedColor;
+	private int mKeyStrokeColor;
 	private int mKeyTextColor;
 	private int mKeyIconColor;
+	private int mActiveTextColor;
+	private int mSelectedBgColor;
 	private int mSelectedTextColor;
+	private int mAccentColor;
+	private int mSecondaryTextColor;
 
 	private int dpToPx(final float dp) {
 		return Math.round(dp * me.getResources().getDisplayMetrics().density);
+	}
+
+	private GradientDrawable makeCardBackground(final int fillColor, final int strokeColor, final float strokeDp, final float radiusDp) {
+		final GradientDrawable gd = new GradientDrawable();
+		gd.setShape(GradientDrawable.RECTANGLE);
+		gd.setCornerRadius(dpToPx(radiusDp));
+		gd.setColor(fillColor);
+		gd.setStroke(Math.max(1, dpToPx(strokeDp)), strokeColor);
+		return gd;
+	}
+
+	private GradientDrawable makeTileBackground(final boolean focused, final boolean active) {
+		if (focused) {
+			return makeCardBackground(mSelectedBgColor, mAccentColor, 1.5f, 8f);
+		}
+		if (active) {
+			return makeCardBackground(mKeyBgCheckedColor, mAccentColor, 1.5f, 8f);
+		}
+		return makeCardBackground(mKeyBgColor, mKeyStrokeColor, 1f, 8f);
 	}
 
 	/**
@@ -97,42 +130,103 @@ public class MyPopupInputImeMode {
 		me = context;
 		final Resources res = me.getResources();
 		final int screenW = res.getDisplayMetrics().widthPixels;
-		final int closeW = dpToPx(36);
-		final int closeMargin = dpToPx(4);
-		final int popupPad = dpToPx(12);
-		final int outerMargin = dpToPx(12);
-		final int maxBtnW = Math.max(dpToPx(36), (screenW - outerMargin - popupPad - closeW - closeMargin) / Math.max(1, w));
-		mButtonWidth = (btnw > 0) ? Math.min(btnw, maxBtnW) : maxBtnW;
-		mButtonHeight = Math.min(dpToPx(46), Math.max(btnh, dpToPx(42)));
+		final int outerMargin = dpToPx(16);
+		final int cardPad = dpToPx(6);
+		final int tileGap = dpToPx(3);
+		final int targetTotalW = Math.min(screenW - outerMargin, dpToPx(360));
+		final int innerW = Math.max(dpToPx(180), targetTotalW - cardPad * 2);
+		final int maxBtnW = Math.max(dpToPx(34), (innerW - tileGap * Math.max(0, w - 1)) / Math.max(1, w));
+		mButtonWidth = maxBtnW;
+		mButtonHeight = Math.min(dpToPx(42), Math.max(dpToPx(38), btnh > 0 ? btnh : dpToPx(40)));
 		mButtonNumX = w;
 		mButtonNumY = h;
-		mButton = new Button[w*h];
-		mButtonIcon = new Drawable[w*h];
+		mButton = new Button[w * h];
+		mButtonIcon = new Drawable[w * h];
 		mButtonLayoutH = new LinearLayout[h];
 
+		mSurfaceBgColor = res.getColor(R.color.ime_surface_bg);
+		mHeaderBgColor = res.getColor(R.color.candidate_back);
+		mKeyBgColor = res.getColor(R.color.ime_key_bg);
+		mKeyBgCheckedColor = res.getColor(R.color.ime_key_bg_checked);
+		mKeyStrokeColor = res.getColor(R.color.ime_key_stroke);
 		mKeyTextColor = res.getColor(R.color.ime_key_text);
 		mKeyIconColor = res.getColor(R.color.ime_key_icon);
-		mSelectedTextColor = res.getColor(R.color.ime_mode_active);
+		mActiveTextColor = res.getColor(R.color.ime_mode_active);
+		mSelectedBgColor = res.getColor(R.color.ime_cand_selected_bg);
+		mSelectedTextColor = res.getColor(R.color.ime_cand_selected_text);
+		mAccentColor = res.getColor(R.color.theme_accent);
+		mSecondaryTextColor = res.getColor(R.color.theme_text_secondary);
 
+		// Outer rounded card matching MiniBarMenuView / SymbolPickerView
+		mLayout = new LinearLayout(me);
+		mLayout.setOrientation(LinearLayout.VERTICAL);
+		mLayout.setLayoutParams(new LinearLayout.LayoutParams(WC, WC));
+		mLayout.setPadding(cardPad, cardPad, cardPad, cardPad);
+		mLayout.setBackground(makeCardBackground(mSurfaceBgColor, mKeyStrokeColor, 1f, 12f));
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+			mLayout.setElevation(dpToPx(8));
+		}
+
+		// Top header bar (title + D-pad hint)
+		final LinearLayout header = new LinearLayout(me);
+		header.setOrientation(LinearLayout.HORIZONTAL);
+		header.setGravity(Gravity.CENTER_VERTICAL);
+		header.setBackground(makeCardBackground(mHeaderBgColor, mKeyStrokeColor, 1f, 6f));
+		header.setPadding(dpToPx(8), dpToPx(5), dpToPx(8), dpToPx(5));
+		final int gridTotalW = mButtonWidth * w + tileGap * Math.max(0, w - 1);
+		final LinearLayout.LayoutParams headerLp = new LinearLayout.LayoutParams(gridTotalW, WC);
+		headerLp.bottomMargin = dpToPx(6);
+		mLayout.addView(header, headerLp);
+
+		final TextView titleView = new TextView(me);
+		titleView.setText("入力モード");
+		titleView.setTextColor(mKeyTextColor);
+		titleView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11.5f);
+		titleView.setTypeface(Typeface.DEFAULT_BOLD);
+		titleView.setSingleLine(true);
+		titleView.setIncludeFontPadding(false);
+		header.addView(titleView, new LinearLayout.LayoutParams(WC, WC));
+
+		final TextView hintView = new TextView(me);
+		hintView.setText("[十字キー]選択　[戻る]閉じる");
+		hintView.setTextColor(mSecondaryTextColor);
+		hintView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 9f);
+		hintView.setSingleLine(true);
+		hintView.setEllipsize(TextUtils.TruncateAt.END);
+		hintView.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+		hintView.setIncludeFontPadding(false);
+		final LinearLayout.LayoutParams hintLp = new LinearLayout.LayoutParams(0, WC, 1f);
+		hintLp.leftMargin = dpToPx(6);
+		header.addView(hintView, hintLp);
+
+		// 5x2 tile grid
 		mButtonLayout = new LinearLayout(me);
 		mButtonLayout.setOrientation(LinearLayout.VERTICAL);
-		mButtonLayout.setLayoutParams(new LinearLayout.LayoutParams(WC, WC));
+		mButtonLayout.setLayoutParams(new LinearLayout.LayoutParams(gridTotalW, WC));
+		mLayout.addView(mButtonLayout);
 
-		final int textsize = Math.min(16, Math.max(13, HyperWnnJAJP.getInstance().candidatesViewTextSize()));
+		final int textsize = Math.min(14, Math.max(12, HyperWnnJAJP.getInstance().candidatesViewTextSize()));
 		final int padH = dpToPx(2);
 		final int padV = dpToPx(2);
 
-		for (int y=0; y<h; y++) {
+		for (int y = 0; y < h; y++) {
 			mButtonLayoutH[y] = new LinearLayout(me);
 			mButtonLayoutH[y].setOrientation(LinearLayout.HORIZONTAL);
-			mButtonLayoutH[y].setLayoutParams(new LinearLayout.LayoutParams(WC, WC));
-			mButtonLayoutH[y].setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL|Gravity.CLIP_VERTICAL);
+			final LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(MP, WC);
+			if (y > 0) {
+				rowLp.topMargin = tileGap;
+			}
+			mButtonLayoutH[y].setLayoutParams(rowLp);
+			mButtonLayoutH[y].setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL | Gravity.CLIP_VERTICAL);
 			mButtonLayout.addView(mButtonLayoutH[y]);
 
-			for (int x=0; x<w; x++) {
-				int i = y*w+x;
+			for (int x = 0; x < w; x++) {
+				int i = y * w + x;
 				mButton[i] = new AppCompatButton(me);
 				final LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(mButtonWidth, mButtonHeight);
+				if (x > 0) {
+					lp.leftMargin = tileGap;
+				}
 				mButton[i].setLayoutParams(lp);
 				mButton[i].setMinWidth(0);
 				mButton[i].setMinimumWidth(0);
@@ -140,13 +234,13 @@ public class MyPopupInputImeMode {
 				mButton[i].setMinimumHeight(0);
 				mButton[i].setAllCaps(false);
 				mButton[i].setIncludeFontPadding(false);
-				mButton[i].setBackgroundResource(R.drawable.bg_popup_key);
+				mButton[i].setBackground(makeTileBackground(false, false));
 				mButton[i].setTextColor(mKeyTextColor);
 				mButton[i].setTextSize(TypedValue.COMPLEX_UNIT_SP, textsize);
 				mButton[i].setOnClickListener(mMyButtonClickListener);
 				mButton[i].setOnLongClickListener(mMyButtonLongClickListener);
 				mButton[i].setVisibility(View.GONE);
-				mButton[i].setGravity(Gravity.CENTER|Gravity.CLIP_VERTICAL);
+				mButton[i].setGravity(Gravity.CENTER | Gravity.CLIP_VERTICAL);
 				mButton[i].setSingleLine(true);
 				mButton[i].setEllipsize(null);
 				mButton[i].setPadding(padH, padV, padH, padV);
@@ -155,29 +249,6 @@ public class MyPopupInputImeMode {
 			}
 		}
 
-		mLayout = new LinearLayout(me);
-		mLayout.setOrientation(LinearLayout.HORIZONTAL);
-		mLayout.setLayoutParams(new LinearLayout.LayoutParams(WC, WC));
-		mLayout.setGravity(Gravity.LEFT|Gravity.CENTER_VERTICAL|Gravity.CLIP_VERTICAL);
-		mLayout.setBackgroundResource(R.drawable.bg_keyboard_popup);
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-			mLayout.setElevation(dpToPx(6));
-		}
-		mLayout.addView(mButtonLayout);
-
-		mCloseButton = new ImageButton(me);
-		final LinearLayout.LayoutParams closeLp = new LinearLayout.LayoutParams(closeW, closeW);
-		closeLp.leftMargin = closeMargin;
-		mCloseButton.setLayoutParams(closeLp);
-		mCloseButton.setBackgroundResource(R.drawable.bg_popup_key);
-		mCloseButton.setImageResource(R.drawable.ic_popup_close);
-		mCloseButton.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-		final int closePad = dpToPx(8);
-		mCloseButton.setPadding(closePad, closePad, closePad, closePad);
-		mCloseButton.setOnClickListener(mCancelButtonClickListener);
-		mCloseButton.setFocusable(false);
-		mLayout.addView(mCloseButton);
-
 		mPopupWindow = new PopupWindow(me);
 		mPopupWindow.setWindowLayoutMode(WC, WC);
 		mPopupWindow.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
@@ -185,11 +256,20 @@ public class MyPopupInputImeMode {
 	}
 
 	/**
+	 * Marks the currently active input mode tile so it remains subtly highlighted
+	 * even when the D-pad selection cursor moves to another item.
+	 */
+	public void setActivePosition(final int x, final int y) {
+		mActiveX = x;
+		mActiveY = y;
+		updateSelectionVisuals();
+	}
+
+	/**
 	 * Set the currently highlighted item for hardware D-pad navigation.
-	 * {@code x == mButtonNumX} represents the close (×) button.
 	 */
 	public void setSelectedPosition(final int x, final int y) {
-		mSelectedX = Math.max(0, Math.min(mButtonNumX, x));
+		mSelectedX = Math.max(0, Math.min(mButtonNumX - 1, x));
 		mSelectedY = Math.max(0, Math.min(mButtonNumY - 1, y));
 		updateSelectionVisuals();
 	}
@@ -205,17 +285,23 @@ public class MyPopupInputImeMode {
 				if (btn == null) {
 					continue;
 				}
-				final boolean selected = (mSelectedX == x && mSelectedY == y);
-				btn.setSelected(selected);
-				btn.setTextColor(selected ? mSelectedTextColor : mKeyTextColor);
+				final boolean focused = (mSelectedX == x && mSelectedY == y);
+				final boolean active = (mActiveX == x && mActiveY == y);
+				btn.setSelected(focused);
+				btn.setBackground(makeTileBackground(focused, active));
+				final int textColor = focused
+						? mSelectedTextColor
+						: (active ? mActiveTextColor : mKeyTextColor);
+				final int iconColor = focused
+						? mSelectedTextColor
+						: (active ? mActiveTextColor : mKeyIconColor);
+				btn.setTextColor(textColor);
+				btn.setTypeface((focused || active) ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
 				if (mButtonIcon != null && mButtonIcon[pos] != null) {
-					mButtonIcon[pos].setColorFilter(selected ? mSelectedTextColor : mKeyIconColor, PorterDuff.Mode.SRC_IN);
+					mButtonIcon[pos].setColorFilter(iconColor, PorterDuff.Mode.SRC_IN);
 					btn.invalidate();
 				}
 			}
-		}
-		if (mCloseButton != null) {
-			mCloseButton.setSelected(mSelectedX == mButtonNumX);
 		}
 	}
 
@@ -228,7 +314,7 @@ public class MyPopupInputImeMode {
 		if (!isShowing()) {
 			return false;
 		}
-		final int totalCols = mButtonNumX + 1; // 0..mButtonNumX-1 = grid buttons, mButtonNumX = close button
+		final int totalCols = mButtonNumX;
 		switch (keyCode) {
 			case KeyEvent.KEYCODE_DPAD_LEFT:
 				mSelectedX = (mSelectedX - 1 + totalCols) % totalCols;
@@ -239,13 +325,13 @@ public class MyPopupInputImeMode {
 				updateSelectionVisuals();
 				return true;
 			case KeyEvent.KEYCODE_DPAD_UP:
-				if (mSelectedX < mButtonNumX && mButtonNumY > 1) {
+				if (mButtonNumY > 1) {
 					mSelectedY = (mSelectedY - 1 + mButtonNumY) % mButtonNumY;
 					updateSelectionVisuals();
 				}
 				return true;
 			case KeyEvent.KEYCODE_DPAD_DOWN:
-				if (mSelectedX < mButtonNumX && mButtonNumY > 1) {
+				if (mButtonNumY > 1) {
 					mSelectedY = (mSelectedY + 1) % mButtonNumY;
 					updateSelectionVisuals();
 				}
@@ -268,10 +354,6 @@ public class MyPopupInputImeMode {
 	}
 
 	private void activateSelectedItem() {
-		if (mSelectedX >= mButtonNumX) {
-			cancel();
-			return;
-		}
 		final int pos = mSelectedY * mButtonNumX + mSelectedX;
 		if (mButton != null && pos >= 0 && pos < mButton.length && mButton[pos] != null) {
 			mClickResult = pos + OnMyPopupInputListener.CLICKED;
@@ -362,16 +444,6 @@ public class MyPopupInputImeMode {
 		safeDismiss();
 	}
 	
-	/**
-	 * Cancelボタンクリック時の応答
-	 */
-	private final OnClickListener mCancelButtonClickListener = new OnClickListener() {
-		@Override
-		public void onClick(final View v) {
-			cancel();
-		}
-	};
-
 	/**
 	 * ボタンクリック時の応答
 	 */

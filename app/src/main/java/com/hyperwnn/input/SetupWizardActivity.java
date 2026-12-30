@@ -948,11 +948,13 @@ public class SetupWizardActivity extends AppCompatActivity {
 
 	private void renderStepCustomHardKey() {
 		mTitleView.setText("カスタムハードキー割り当て");
-		mSubtitleView.setText("物理テンキー端末で使うショートカットを個別にON/OFFできます。あとから設定画面でも変更できます。");
+		mSubtitleView.setText("物理テンキー端末で使うショートカットをキーごとに個別にON/OFFできます。あとから設定画面でも変更できます。");
 
-		final LinearLayout listCard = makeCardContainer(false);
-
-		addSwitchRow(listCard,
+		// 戻るキー
+		final LinearLayout backCard = makeCardContainer(false);
+		addGroupHeader(backCard, getString(R.string.pref_section_hk_back));
+		final SwitchCompat[] backLongRef = new SwitchCompat[1];
+		addSwitchRow(backCard,
 				getString(R.string.preference_custom_hardkey_back_short_del_title),
 				getString(R.string.preference_custom_hardkey_back_short_del_summary),
 				mConfig.backShortDel, true,
@@ -960,10 +962,27 @@ public class SetupWizardActivity extends AppCompatActivity {
 					@Override
 					public void onCheckedChanged(final CompoundButton b, final boolean isChecked) {
 						mConfig.backShortDel = isChecked;
+						if (backLongRef[0] != null) {
+							backLongRef[0].setEnabled(isChecked);
+						}
 					}
 				});
+		backLongRef[0] = addSwitchRow(backCard,
+				getString(R.string.preference_custom_hardkey_back_long_back_title),
+				getString(R.string.preference_custom_hardkey_back_long_back_summary),
+				mConfig.backLongBack, mConfig.backShortDel,
+				new CompoundButton.OnCheckedChangeListener() {
+					@Override
+					public void onCheckedChanged(final CompoundButton b, final boolean isChecked) {
+						mConfig.backLongBack = isChecked;
+					}
+				});
+		mContentContainer.addView(backCard);
 
-		addSwitchRow(listCard,
+		// メニューキー
+		final LinearLayout menuCard = makeCardContainer(false);
+		addGroupHeader(menuCard, getString(R.string.pref_section_hk_menu));
+		addSwitchRow(menuCard,
 				getString(R.string.preference_custom_hardkey_menu_short_mode_title),
 				getString(R.string.preference_custom_hardkey_menu_short_mode_summary),
 				mConfig.menuShortMode, true,
@@ -973,8 +992,7 @@ public class SetupWizardActivity extends AppCompatActivity {
 						mConfig.menuShortMode = isChecked;
 					}
 				});
-
-		addSwitchRow(listCard,
+		addSwitchRow(menuCard,
 				getString(R.string.preference_custom_hardkey_menu_long_mode_menu_title),
 				getString(R.string.preference_custom_hardkey_menu_long_mode_menu_summary),
 				mConfig.menuLongModeMenu, true,
@@ -984,19 +1002,12 @@ public class SetupWizardActivity extends AppCompatActivity {
 						mConfig.menuLongModeMenu = isChecked;
 					}
 				});
+		mContentContainer.addView(menuCard);
 
-		addSwitchRow(listCard,
-				getString(R.string.preference_custom_hardkey_zero_long_space_title),
-				getString(R.string.preference_custom_hardkey_zero_long_space_summary),
-				mConfig.zeroLongSpace, true,
-				new CompoundButton.OnCheckedChangeListener() {
-					@Override
-					public void onCheckedChanged(final CompoundButton b, final boolean isChecked) {
-						mConfig.zeroLongSpace = isChecked;
-					}
-				});
-
-		addSwitchRow(listCard,
+		// 発話キー
+		final LinearLayout callCard = makeCardContainer(false);
+		addGroupHeader(callCard, getString(R.string.pref_section_hk_call));
+		addSwitchRow(callCard,
 				getString(R.string.preference_custom_hardkey_call_short_reverse_title),
 				getString(R.string.preference_custom_hardkey_call_short_reverse_summary),
 				mConfig.callShortReverse, true,
@@ -1006,9 +1017,8 @@ public class SetupWizardActivity extends AppCompatActivity {
 						mConfig.callShortReverse = isChecked;
 					}
 				});
-
 		final SwitchCompat[] latchSwitchRef = new SwitchCompat[1];
-		addSwitchRow(listCard,
+		addSwitchRow(callCard,
 				getString(R.string.preference_custom_hardkey_call_long_shift_title),
 				getString(R.string.preference_custom_hardkey_call_long_shift_summary),
 				mConfig.callLongShift, true,
@@ -1021,8 +1031,7 @@ public class SetupWizardActivity extends AppCompatActivity {
 						}
 					}
 				});
-
-		latchSwitchRef[0] = addSwitchRow(listCard,
+		latchSwitchRef[0] = addSwitchRow(callCard,
 				getString(R.string.preference_custom_hardkey_call_long_shift_latch_title),
 				getString(R.string.preference_custom_hardkey_call_long_shift_latch_summary),
 				mConfig.callLongShiftLatch, mConfig.callLongShift,
@@ -1032,8 +1041,22 @@ public class SetupWizardActivity extends AppCompatActivity {
 						mConfig.callLongShiftLatch = isChecked;
 					}
 				});
+		mContentContainer.addView(callCard);
 
-		mContentContainer.addView(listCard);
+		// 0キー
+		final LinearLayout zeroCard = makeCardContainer(false);
+		addGroupHeader(zeroCard, getString(R.string.pref_section_hk_zero));
+		addSwitchRow(zeroCard,
+				getString(R.string.preference_custom_hardkey_zero_long_space_title),
+				getString(R.string.preference_custom_hardkey_zero_long_space_summary),
+				mConfig.zeroLongSpace, true,
+				new CompoundButton.OnCheckedChangeListener() {
+					@Override
+					public void onCheckedChanged(final CompoundButton b, final boolean isChecked) {
+						mConfig.zeroLongSpace = isChecked;
+					}
+				});
+		mContentContainer.addView(zeroCard);
 
 		// Long-press timeout card (150..1000ms, step 50ms)
 		final LinearLayout timeoutCard = makeCardContainer(false);
@@ -1083,6 +1106,18 @@ public class SetupWizardActivity extends AppCompatActivity {
 		timeoutCard.addView(seekBar, sbLp);
 
 		mContentContainer.addView(timeoutCard);
+	}
+
+	private void addGroupHeader(final LinearLayout parent, final String title) {
+		final TextView tv = new TextView(this);
+		tv.setText(title);
+		tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+		tv.setTypeface(Typeface.DEFAULT_BOLD);
+		tv.setTextColor(mColorPrimary);
+		final LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+				ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+		lp.bottomMargin = dp(6);
+		parent.addView(tv, lp);
 	}
 
 	private SwitchCompat addSwitchRow(

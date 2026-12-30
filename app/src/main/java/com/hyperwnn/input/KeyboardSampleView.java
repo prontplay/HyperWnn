@@ -314,9 +314,9 @@ public class KeyboardSampleView extends View {
 			drawCenteredText(canvas, "画面を広く使えるスリム表示", mRect.centerX(), mRect.centerY(), mMutedTextPaint);
 		}
 
-		// Bottom: Slim 1-row Mini-Key bar (メニュー / あA1 / 記号)
+		// Bottom: Slim 1-row Mini-Key bar (メニュー / あA1 / 記号・☺)
 		final float barY = y + h - miniBarH;
-		final String[] miniLabels = {"≡ メニュー", "あA1", "記号"};
+		final String[] miniLabels = {"≡ メニュー", "あA1", "記号・☺"};
 		final float[] miniWeights = {33.3f, 33.4f, 33.3f};
 		drawWeightedRow(canvas, x, barY, w, miniBarH, gap, r, miniLabels, miniWeights, 1);
 	}

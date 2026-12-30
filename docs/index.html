@@ -34,7 +34,7 @@
         <button id="site-theme-toggle" class="theme-toggle" type="button" aria-pressed="false" title="サイトの表示テーマを切替">
           <span id="site-theme-label">ダーク</span>
         </button>
-        <a id="header-download-btn" class="btn btn-primary btn-sm" href="https://github.com/prontplay/HyperWnn/releases/tag/v1.0.0-beta.5" target="_blank" rel="noopener">ダウンロード</a>
+        <a id="header-download-btn" class="btn btn-primary btn-sm" href="https://github.com/prontplay/HyperWnn/releases/tag/v1.0.0-beta.6" target="_blank" rel="noopener">ダウンロード</a>
       </div>
     </div>
   </header>
@@ -50,8 +50,8 @@
             <strong>HyperWnn</strong> は、物理テンキー搭載 Android 端末や小型ディスプレイでの快適な日本語入力を目指して開発された、完全オフライン動作のオープンソース IME です。nicoWnnG / OpenWnn をベースに、Mozc OSS 由来の圧縮辞書、Material 3 モダン設定画面、初回セットアップウィザード、1行ミニキーメニュー（クリップボード固定・消去・連絡先検索呼出・定型文・辞書登録）、モダン10列ソフトキーボード、記号・顔文字・絵文字ピッカー（履歴クリア・長押し削除）へ全面モダナイズしました。
           </p>
           <div class="hero-actions">
-            <a id="hero-download-btn" class="btn btn-primary" href="https://github.com/prontplay/HyperWnn/releases/tag/v1.0.0-beta.5" target="_blank" rel="noopener">
-              <span id="hero-release-label">v1.0.0-beta.5 APK をダウンロード</span>
+            <a id="hero-download-btn" class="btn btn-primary" href="https://github.com/prontplay/HyperWnn/releases/tag/v1.0.0-beta.6" target="_blank" rel="noopener">
+              <span id="hero-release-label">v1.0.0-beta.6 APK をダウンロード</span>
             </a>
             <a class="btn btn-secondary" href="#preview">実機シミュレーターを試す</a>
           </div>
@@ -153,7 +153,7 @@
                   <div class="lcd-cand-bar" id="lcd-cand-bar" aria-label="変換候補バー">
                     <div class="lcd-cand-head" id="lcd-cand-head">
                       <span id="lcd-cand-title">変換候補</span>
-                      <span id="lcd-cand-hint">[十字]選択　[決定]確定</span>
+                      <span id="lcd-cand-hint">[十字キー]選択　[決定]確定</span>
                     </div>
                     <div class="lcd-cand-top">
                       <div class="lcd-cand-scroll" id="lcd-cand-list"></div>
@@ -193,7 +193,7 @@
                   <div class="lcd-mini-menu" id="lcd-mini-menu" aria-label="ミニキーメニュー">
                     <div class="lcd-mm-head">
                       <span id="lcd-mm-title">メニュー</span>
-                      <span id="lcd-mm-hint">[決定]実行　[戻る]閉じる</span>
+                      <span id="lcd-mm-hint">[十字キー]選択　[戻る]閉じる</span>
                     </div>
                     <div class="lcd-mm-search" id="lcd-mm-search"></div>
                     <div class="lcd-mm-list" id="lcd-mm-list"></div>
@@ -207,7 +207,7 @@
                     </div>
                   </div>
 
-                  <!-- Real 1-Row Mini-Key Bar (メニュー / あA1 / 記号🍄) -->
+                  <!-- Real 1-Row Mini-Key Bar (メニュー / あA1 / 記号・☺) -->
                   <div class="lcd-minikey" id="lcd-minikey">
                     <button type="button" class="lcd-mkey" id="soft-menu-key" title="コピー・クリップボード・呼出・辞書登録メニュー">≡ メニュー</button>
                     <button type="button" class="lcd-mkey" id="soft-mode-key" title="短押し：文字種切替 / 長押し：簡易メニュー">
@@ -218,9 +218,12 @@
                       </span>
                     </button>
                     <button type="button" class="lcd-mkey" id="soft-symbol-key" title="記号・顔文字・絵文字ピッカーを表示">
-                      <span>記号</span>
-                      <svg class="lcd-mushroom-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <path d="M12 3C6.8 3 3 6.8 3 11.4c0 1.4 1 2.4 2.4 2.4h3.1v4.4c0 1.6 1.2 2.8 3.5 2.8s3.5-1.2 3.5-2.8v-4.4h3.1c1.4 0 2.4-1 2.4-2.4C21 6.8 17.2 3 12 3zm-3.2 6.8a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8zm4.8-1.8a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2zm2.6 2.8a1.2 1.2 0 1 1 0-2.4 1.2 1.2 0 0 1 0 2.4z"/>
+                      <span>記号・</span>
+                      <svg class="lcd-mushroom-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"/>
+                        <circle cx="9" cy="9.8" r="1" fill="currentColor" stroke="none"/>
+                        <circle cx="15" cy="9.8" r="1" fill="currentColor" stroke="none"/>
+                        <path d="M8.5 14.3c.9 1.6 2.1 2.4 3.5 2.4s2.6-.8 3.5-2.4"/>
                       </svg>
                     </button>
                   </div>
@@ -315,9 +318,13 @@
                     </div>
                   </div>
 
-                  <!-- Authentic Input Mode Popup Menu (5x2 + × on right) -->
+                  <!-- Authentic Input Mode Popup Menu (5x2 grid with header) -->
                   <div class="lcd-popup-backdrop" id="lcd-popup-backdrop">
                     <div class="lcd-popup-card" role="dialog" aria-label="入力モード簡易メニュー">
+                      <div class="lcd-popup-head">
+                        <span class="lcd-popup-title">入力モード</span>
+                        <span class="lcd-popup-hint">[十字キー]選択　[戻る]閉じる</span>
+                      </div>
                       <div class="lcd-popup-grid" id="lcd-popup-grid">
                         <button type="button" class="lcd-pkey is-focused" data-pidx="0" data-pact="mode:hiragana">あ</button>
                         <button type="button" class="lcd-pkey" data-pidx="1" data-pact="mode:katakana">カ</button>
@@ -341,7 +348,6 @@
                         <button type="button" class="lcd-pkey" data-pidx="8" data-pact="mode:full_num">12</button>
                         <button type="button" class="lcd-pkey" data-pidx="9" data-pact="open_settings">設定</button>
                       </div>
-                      <button type="button" class="lcd-pclose" id="lcd-popup-close" aria-label="簡易メニューを閉じる">×</button>
                     </div>
                   </div>
                 </div>
@@ -517,7 +523,7 @@
           <article class="feature-card">
             <div class="feature-num">02 / MINI-KEY MENU &amp; CLIPBOARD</div>
             <h3>1行ミニキーメニュー＆クリップボード固定・消去</h3>
-            <p>1行ミニキーを「メニュー」「あA1」「記号🍄」に整理。クリップボード履歴は長押し／センターキー長押し／右キーで「固定・消去」小メニューが開き、固定項目は全クリアや上限押し出しから保護されます。連絡先は最大2,000件対応で五十音＆トグル検索可能です。</p>
+            <p>1行ミニキーを「メニュー」「あA1」「記号・☺」に整理。クリップボード履歴は長押し／センターキー長押し／右キーで「固定・消去」小メニューが開き、固定項目は全クリアや上限押し出しから保護されます。連絡先は最大2,000件対応で五十音＆トグル検索可能です。</p>
           </article>
 
           <article class="feature-card">
@@ -584,7 +590,7 @@
                 <tr data-key-row="back" class="is-highlighted">
                   <td><span class="kbd-tag">[戻る]</span></td>
                   <td>クリア / 1文字削除（<code>DEL</code>）</td>
-                  <td>通常の「戻る」操作</td>
+                  <td>通常の「戻る」操作（個別 ON/OFF 可・OFF 時は連続削除）</td>
                 </tr>
                 <tr data-key-row="menu">
                   <td><span class="kbd-tag">[メニュー]</span></td>
@@ -652,25 +658,25 @@
               <div class="step-num">4</div>
               <div>
                 <h3>カスタムハードキーを確認して完了</h3>
-                <p>ミニキーでカスタムハードキー割り当てを ON にしている場合は、最後のステップで全 7 項目と長押し時間をまとめて調整し「設定を完了する」を押すだけで最適な設定が反映されます。スライド式端末は「ハードキー接続時のみの設定」で展開時専用設定も併用できます。</p>
+                <p>ミニキーでカスタムハードキー割り当てを ON にしている場合は、最後のステップで全 8 項目（物理キー別にグループ化）と長押し時間をまとめて調整し「設定を完了する」を押すだけで最適な設定が反映されます。スライド式端末は「ハードキー接続時のみの設定」で展開時専用設定も併用できます。</p>
               </div>
             </li>
           </ol>
 
           <aside class="release-panel" aria-label="最新リリース情報">
             <div class="release-meta">
-              <span class="release-version" id="release-tag">v1.0.0-beta.5</span>
+              <span class="release-version" id="release-tag">v1.0.0-beta.6</span>
               <span class="release-kind" id="release-kind">プレリリース</span>
             </div>
-            <p>単体テスト（全 66 件）を通過した最新のビルド済み APK を公開しています。</p>
+            <p>単体テスト（全 68 件）を通過した最新のビルド済み APK を公開しています。</p>
             <ul class="release-notes-list">
-              <li>設定画面を 2 層構造＋Material 3 カード UI へ全面刷新（ステータスカード・MaterialSwitch・1〜10 段階スライダー・重複統合・依存グレーアウト）</li>
-              <li>記号ピッカーの履歴右端に「クリア」ボタン＆タッチ長押し・センターキー長押し・DEL 個別削除を追加（起動時は常に「記号」タブ開始）</li>
-              <li>クリップボードに「固定（ピン留め）」「消去」小メニューを追加（長押し／センターキー長押し／右キー対応・固定項目は全クリア保護）</li>
-              <li>記号履歴・クリップボード操作後のトースト非表示化＆長押し発火後のキーリピート誤確定を防止する <code>CenterKeyLongPressHelper</code> を導入</li>
+              <li>入力モード簡易メニューをモダンカード UI へ刷新（ニュートラル枠線・ヘッダーバー付き・<code>×</code> ボタンと <code>[決定]切替</code> を省きすっきり整理・アクティブモード強調対応）</li>
+              <li>ミニキーの記号ボタンをベクタースマイル付きの「記号・☺」へ刷新＆メニュー／予測変換のヒントを「<code>[十字キー]選択</code>」に統一</li>
+              <li>カスタムハードキー割り当てを物理キー別（戻る／メニュー／発話／0キー）にグループ化し、「戻るキー長押し：通常の『戻る』」を個別 ON/OFF 設定として外出し</li>
+              <li>「HyperWnnについて」に現在のバージョン表記（<code>バージョン 1.0.0-beta.6</code>）を追加</li>
             </ul>
             <div class="release-actions">
-              <a id="release-download-btn" class="btn btn-primary" href="https://github.com/prontplay/HyperWnn/releases/tag/v1.0.0-beta.5" target="_blank" rel="noopener">リリースページを開く</a>
+              <a id="release-download-btn" class="btn btn-primary" href="https://github.com/prontplay/HyperWnn/releases/tag/v1.0.0-beta.6" target="_blank" rel="noopener">リリースページを開く</a>
               <a class="btn btn-secondary" href="https://github.com/prontplay/HyperWnn/releases" target="_blank" rel="noopener">すべてのリリース一覧</a>
             </div>
             <div class="release-sublinks">

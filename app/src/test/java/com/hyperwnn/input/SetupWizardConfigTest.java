@@ -155,6 +155,7 @@ public class SetupWizardConfigTest {
 		assertEquals("", pref.getString(SetupWizardConfig.PREF_CAND_LINES_ALPHA, "nonempty"));
 
 		assertTrue(pref.getBoolean(CustomHardKeyHook.PREF_BACK_SHORT_DEL, false));
+		assertTrue(pref.getBoolean(CustomHardKeyHook.PREF_BACK_LONG_BACK, false));
 		assertFalse(pref.getBoolean(CustomHardKeyHook.PREF_ZERO_LONG_SPACE, true));
 		assertEquals(450, pref.getInt(CustomHardKeyHook.PREF_LONGPRESS_TIMEOUT, -1));
 
@@ -164,6 +165,7 @@ public class SetupWizardConfigTest {
 		assertEquals(SetupWizardConfig.STYLE_QWERTY, reloaded.alphaStyle);
 		assertEquals(2, reloaded.alphaCandLines);
 		assertEquals(SetupWizardConfig.STYLE_12KEY, reloaded.numStyle);
+		assertTrue(reloaded.backLongBack);
 		assertFalse(reloaded.zeroLongSpace);
 		assertEquals(450, reloaded.longPressTimeoutMs);
 	}
@@ -184,6 +186,7 @@ public class SetupWizardConfigTest {
 		assertFalse(pref.getBoolean("change_onhardkey", true));
 		assertFalse(pref.getBoolean("different_pl", true));
 		assertFalse(pref.getBoolean(CustomHardKeyHook.PREF_BACK_SHORT_DEL, true));
+		assertFalse(pref.getBoolean(CustomHardKeyHook.PREF_BACK_LONG_BACK, true));
 		assertFalse(pref.getBoolean(CustomHardKeyHook.PREF_MENU_SHORT_MODE, true));
 		assertFalse(pref.getBoolean(CustomHardKeyHook.PREF_CALL_LONG_SHIFT, true));
 		assertEquals("1", pref.getString("soft_nico_candidate_lines", ""));

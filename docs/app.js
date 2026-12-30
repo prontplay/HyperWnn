@@ -433,6 +433,7 @@
       numHardKey: true,
       hooks: {
         backDel: true,
+        backLongBack: true,
         menuMode: true,
         menuPopup: true,
         zeroSpace: true,
@@ -822,7 +823,7 @@
         { title: "日本語ユーザー辞書", sum: "単語の登録・編集・削除（オフライン保存）", act: "info:オフラインで端末内に保存されます" },
         { type: "cat", title: "詳細・その他" },
         { title: "詳細設定", sum: "入力・配列・外観・辞書・高度な設定（5カテゴリ）", act: "sub:detail" },
-        { title: "HyperWnnについて", sum: "バージョン情報・オープンソースライセンス", act: "info:Apache 2.0 / Mozc BSD-3-Clause / IPAdic / ICOT 準拠" }
+        { title: "HyperWnnについて", sum: "バージョン 1.0.0-beta.6・オープンソースライセンス", act: "info:HyperWnn v1.0.0-beta.6 / Apache 2.0 / Mozc BSD-3-Clause / IPAdic / ICOT 準拠" }
       ];
     }
     if (state.settingsSub === "detail") {
@@ -992,7 +993,7 @@
         + "</div>";
     }
     return '<div class="lcd-wiz-mini-preview">'
-      + '<div class="lcd-wiz-mp-row"><span class="lcd-wiz-mp-key">≡ メニュー</span><span class="lcd-wiz-mp-key is-accent">あ A 1</span><span class="lcd-wiz-mp-key">記号🍄</span></div>'
+      + '<div class="lcd-wiz-mp-row"><span class="lcd-wiz-mp-key">≡ メニュー</span><span class="lcd-wiz-mp-key is-accent">あ A 1</span><span class="lcd-wiz-mp-key">記号・☺</span></div>'
       + "</div>";
   }
 
@@ -1182,13 +1183,14 @@
     var s6Card = document.createElement("div");
     s6Card.className = "lcd-wiz-card";
     [
-      { k: "backDel",        l: "[戻る] 短押し → 1文字削除" },
-      { k: "menuMode",       l: "[メニュー] 短押し → 文字種切替" },
-      { k: "menuPopup",      l: "[メニュー] 長押し → 簡易メニュー" },
-      { k: "zeroSpace",      l: "[0] 長押し → スペース" },
-      { k: "callReverse",    l: "[発話] 短押し → 逆トグル" },
-      { k: "callShift",      l: "[発話] 長押し → Shift" },
-      { k: "callShiftLatch", l: "発話長押し Shift ロック" }
+      { k: "backDel",        l: "戻る｜短押し：1文字削除" },
+      { k: "backLongBack",   l: "戻る｜長押し：通常の「戻る」" },
+      { k: "menuMode",       l: "メニュー｜短押し：文字種切替" },
+      { k: "menuPopup",      l: "メニュー｜長押し：簡易メニュー" },
+      { k: "callReverse",    l: "発話｜短押し：逆トグル" },
+      { k: "callShift",      l: "発話｜長押し：Shift" },
+      { k: "callShiftLatch", l: "発話｜Shift 長押しロック" },
+      { k: "zeroSpace",      l: "0キー｜長押し：スペース" }
     ].forEach(function (item) {
       var row = document.createElement("label");
       row.className = "lcd-wiz-switch-row";
@@ -2564,7 +2566,7 @@
         ? "[←→]行　[メニュー]あA1　[決定]選択"
         : (state.miniMenuPage === "clipboard"
           ? "[決定]貼付　[長押し/右]操作　[戻る]戻る"
-          : (state.miniMenuPage === "main" ? "[決定]実行　[戻る]閉じる" : "[決定]選択　[戻る]戻る"));
+          : (state.miniMenuPage === "main" ? "[十字キー]選択　[戻る]閉じる" : "[決定]選択　[戻る]戻る"));
     }
 
     var entries = getMiniMenuEntries();
@@ -2962,7 +2964,7 @@
         state.popupOpen = false;
         state.symbolOpen = false;
         state.miniMenuOpen = false;
-        setFeedback("ミニキー", "物理テンキー向け1列ミニキー（≡ メニュー / あA1 / 記号🍄）を表示しました");
+        setFeedback("ミニキー", "物理テンキー向け1列ミニキー（≡ メニュー / あA1 / 記号・☺）を表示しました");
       } else if (sc === "minimenu") {
         state.view = "input";
         state.kbdLayout = "minikey";

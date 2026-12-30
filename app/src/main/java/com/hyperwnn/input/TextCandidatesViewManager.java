@@ -859,8 +859,8 @@ public class TextCandidatesViewManager implements CandidatesViewManager, Gesture
 			}
 			if (mHeaderHint != null) {
 				mHeaderHint.setText(mViewType == CandidatesViewManager.VIEW_TYPE_FULL
-						? "[十字]選択　[決定]確定　[戻る]戻す"
-						: "[十字]選択　[決定]確定");
+						? "[十字キー]選択　[決定]確定　[戻る]戻す"
+						: "[十字キー]選択　[決定]確定");
 			}
 		}
 	}

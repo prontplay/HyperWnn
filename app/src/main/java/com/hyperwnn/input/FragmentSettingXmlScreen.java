@@ -294,6 +294,24 @@ public class FragmentSettingXmlScreen extends BaseSettingSubFragment {
 				}
 			});
 		}
+
+		// 12. Dynamic version display in "HyperWnnについて"
+		final Preference versionPref = findPreference("hyperwnn_version");
+		if (versionPref != null && ctx != null) {
+			String versionName = "";
+			try {
+				versionName = ctx.getPackageManager()
+						.getPackageInfo(ctx.getPackageName(), 0).versionName;
+			} catch (final Exception e) {
+				Log.w(TAG, "Failed to read package versionName", e);
+			}
+			if (versionName != null && !versionName.isEmpty()) {
+				versionPref.setSummary(
+						getString(R.string.preference_about_version_format, versionName)
+								+ "\n"
+								+ getString(R.string.hyperwnn_japanese_copyright));
+			}
+		}
 	}
 
 	private void updateFlickDependencies(

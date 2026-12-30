@@ -2544,6 +2544,7 @@ public class HyperWnn extends InputMethodService {
 
 		mCustomHardKeyHook.updateConfig(
 				pref.getBoolean(CustomHardKeyHook.PREF_BACK_SHORT_DEL, true),
+				pref.getBoolean(CustomHardKeyHook.PREF_BACK_LONG_BACK, true),
 				pref.getBoolean(CustomHardKeyHook.PREF_MENU_SHORT_MODE, true),
 				pref.getBoolean(CustomHardKeyHook.PREF_MENU_LONG_MODE_MENU, true),
 				pref.getBoolean(CustomHardKeyHook.PREF_ZERO_LONG_SPACE, true),

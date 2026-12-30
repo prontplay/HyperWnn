@@ -73,7 +73,7 @@
 			  android:layout_height="wrap_content"
 			  android:paddingLeft="6dp"
 			  android:singleLine="true"
-			  android:text="[十字]選択　[決定]確定"
+			  android:text="[十字キー]選択　[決定]確定"
 			  android:textColor="@color/theme_text_secondary"
 			  android:textSize="9.5sp"
 			  />

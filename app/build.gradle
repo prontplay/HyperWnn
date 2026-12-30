@@ -13,8 +13,8 @@ android {
         applicationId "com.hyperwnn.input"
         minSdkVersion 24
         targetSdk 36
-        versionCode 202509152
-        versionName "2025.0915.2.1305"
+        versionCode 202509153
+        versionName "1.0.0-beta.6"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         externalNativeBuild {
             ndkBuild {
