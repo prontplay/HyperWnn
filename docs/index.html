@@ -27,6 +27,7 @@
         <a href="#features">特徴</a>
         <a href="#hardkeys">物理キー操作</a>
         <a href="#setup">導入手順</a>
+        <a href="#sister-apps">姉妹アプリ</a>
         <a href="#license">ライセンス</a>
       </nav>
 
@@ -77,7 +78,7 @@
 
         <div class="hero-visual">
           <div class="hero-photo-frame">
-            <img src="assets/hero-device.jpg" alt="物理テンキー搭載のコンパクト Android 端末イメージ" width="1200" height="900">
+            <img src="assets/hero-device.jpg?v=2" alt="F21 Pro のようなバー型・物理テンキー搭載コンパクト Android 端末イメージ" width="1200" height="900">
             <div class="hero-caption">
               <span class="hero-caption-status">
                 <span class="status-char-badge" aria-hidden="true">あ</span>
@@ -491,14 +492,6 @@
                 長押し（約 0.5 秒押し続け）もマウス・タッチ操作でそのまま再現されます。「連絡先検索」シーンでは <code>← / →</code> で五十音移動、<code>3→→→3→2→2</code> で「ささき」のトグル検索も体験できます。
               </p>
             </div>
-
-            <article class="editorial-media-card">
-              <img src="assets/feature-daynight.jpg" alt="ライトモードとダークモードのコントラスト表現" width="1200" height="675">
-              <div class="editorial-media-body">
-                <h3>実機準拠の DayNight 配色とブルーハイライト</h3>
-                <p>端末上のプレビューは HyperWnn 本体の <code>colors.xml</code> / <code>values-night/colors.xml</code> の配色（選択候補ブルー <code>#1A73E8</code> / <code>#284B7A</code>＋<code>#8AB4F8</code> 枠線）をそのまま再現しています。</p>
-              </div>
-            </article>
           </div>
         </div>
       </div>
@@ -559,7 +552,7 @@
         <div class="section-header">
           <p class="section-kicker">Physical Keypad</p>
           <h2>物理テンキー・カスタムキー操作一覧</h2>
-          <p>キーボード表示中に動作する 7 つのカスタムハードキー項目（Shift 長押しロック含む）を初期状態で ON にしています。すべて設定画面または初回ウィザードから個別に ON/OFF と長押し判定時間（150〜1000ms、既定 500ms）を調整できます。</p>
+          <p>キーボード表示中に動作する 8 つのカスタムハードキー項目（戻る長押し・Shift 長押しロック含む）を初期状態で ON にしています。すべて設定画面または初回ウィザードから物理キー別に ON/OFF と長押し判定時間（150〜1000ms、既定 500ms）を調整できます。</p>
         </div>
 
         <div class="keypad-layout">
@@ -687,6 +680,55 @@
         </div>
       </div>
     </section>
+    <!-- Sister Apps -->
+    <section id="sister-apps" class="section">
+      <div class="container">
+        <div class="section-header">
+          <p class="section-kicker">Sister App</p>
+          <h2>姉妹アプリ</h2>
+          <p>物理テンキー搭載 Android 端末での操作をさらに快適にする関連アプリです。</p>
+        </div>
+
+        <article class="sister-app-card">
+          <div class="sister-app-icon" aria-hidden="true">
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+              <rect width="100" height="100" rx="22" fill="#F8F9FC"/>
+              <rect x="17" y="18" width="59" height="53" rx="7" fill="#516373"/>
+              <rect x="23" y="24" width="12.5" height="10.5" rx="2" fill="#FFFFFF"/>
+              <rect x="40.25" y="24" width="12.5" height="10.5" rx="2" fill="#FFFFFF"/>
+              <rect x="57.5" y="24" width="12.5" height="10.5" rx="2" fill="#FFFFFF"/>
+              <rect x="23" y="39.25" width="12.5" height="10.5" rx="2" fill="#FFFFFF"/>
+              <rect x="40.25" y="39.25" width="12.5" height="10.5" rx="2" fill="#FFFFFF"/>
+              <rect x="57.5" y="39.25" width="12.5" height="10.5" rx="2" fill="#FFFFFF"/>
+              <rect x="23" y="54.5" width="12.5" height="10.5" rx="2" fill="#FFFFFF"/>
+              <rect x="40.25" y="54.5" width="12.5" height="10.5" rx="2" fill="#FFFFFF"/>
+              <circle cx="67.5" cy="67.5" r="20.5" fill="#E6E9EE"/>
+              <path d="M69.6 54.5L59.5 69.2h7.1l-2.2 11.3L74.5 65.8h-7.1l2.2-11.3z" fill="#F9AB00"/>
+            </svg>
+          </div>
+
+          <div class="sister-app-body">
+            <div class="sister-app-head">
+              <h3>T9 KeyHelper</h3>
+              <span class="sister-app-badge">姉妹アプリ / Android</span>
+            </div>
+            <p>
+              物理テンキー搭載 Android 端末向けの汎用ホットキー・メディア操作・ページスクロール補助アプリ（ユーザー補助サービス）です。<code>*</code> 長押しで指定アプリ起動、<code>#</code> 長押しでマナーモード切替、十字キーでの再生／曲送り・シーク、<code>1</code>・<code>3</code> キーでのページスクロールに対応。<strong>IME 表示中は自動で一時停止するパススルー設計</strong>のため、HyperWnn の文字入力と快適に併用できます。
+            </p>
+            <div class="sister-app-tags">
+              <span>* / # 長押しショートカット</span>
+              <span>十字キー メディア操作</span>
+              <span>1・3キー ページスクロール</span>
+              <span>IME 表示中 自動パススルー</span>
+            </div>
+            <div class="sister-app-actions">
+              <a class="btn btn-primary" href="https://prontplay.github.io/T9KeyHelper/" target="_blank" rel="noopener">T9 KeyHelper 公式サイトを開く</a>
+              <a class="btn btn-secondary" href="https://github.com/prontplay/T9KeyHelper" target="_blank" rel="noopener">GitHub リポジトリ</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
   </main>
 
   <footer id="license" class="site-footer">
@@ -702,6 +744,7 @@
         <div class="footer-links">
           <a href="https://github.com/prontplay/HyperWnn" target="_blank" rel="noopener">GitHub</a>
           <a href="https://github.com/prontplay/HyperWnn/releases" target="_blank" rel="noopener">Releases</a>
+          <a href="https://prontplay.github.io/T9KeyHelper/" target="_blank" rel="noopener">T9 KeyHelper（姉妹アプリ）</a>
           <a href="https://github.com/prontplay/HyperWnn/blob/main/LICENSE" target="_blank" rel="noopener">LICENSE</a>
           <a href="https://github.com/prontplay/HyperWnn/blob/main/THIRD_PARTY_LICENSES.txt" target="_blank" rel="noopener">THIRD_PARTY_LICENSES.txt</a>
         </div>

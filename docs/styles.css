@@ -2248,34 +2248,108 @@ code {
   color: var(--ink-muted);
 }
 
-.editorial-media-card {
+/* Sister App Showcase */
+.sister-app-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+  padding: 1.75rem 1.85rem;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  overflow: hidden;
   box-shadow: var(--shadow-sm);
 }
 
-.editorial-media-card img {
+.sister-app-icon {
+  flex: 0 0 auto;
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+}
+
+.sister-app-icon svg {
+  display: block;
   width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
+  height: 100%;
 }
 
-.editorial-media-body {
-  padding: 1.15rem 1.35rem;
+.sister-app-body {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
-.editorial-media-body h3 {
-  margin: 0 0 0.4rem;
-  font-size: 1rem;
-  letter-spacing: -0.01em;
+.sister-app-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.55rem;
 }
 
-.editorial-media-body p {
+.sister-app-head h3 {
   margin: 0;
-  font-size: 0.88rem;
+  font-size: 1.25rem;
+  letter-spacing: -0.015em;
+}
+
+.sister-app-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem 0.62rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  border-radius: 999px;
+  background: var(--teal-soft);
+  color: var(--teal);
+}
+
+.sister-app-body p {
+  margin: 0 0 0.9rem;
+  font-size: 0.92rem;
+  line-height: 1.65;
   color: var(--ink-secondary);
+}
+
+.sister-app-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-bottom: 1.15rem;
+}
+
+.sister-app-tags span {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.24rem 0.62rem;
+  font-size: 0.76rem;
+  font-weight: 500;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  color: var(--ink-secondary);
+}
+
+.sister-app-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+@media (max-width: 640px) {
+  .sister-app-card {
+    flex-direction: column;
+    gap: 1.1rem;
+    padding: 1.35rem 1.25rem;
+  }
+
+  .sister-app-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 14px;
+  }
 }
 
 /* Features Grid */
